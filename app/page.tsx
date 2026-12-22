@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import TradeJournal from "./components/TradeJournal";
+import Playbook from "./components/Playbook";
 import {
   Activity, BarChart3, BookOpen, BrainCircuit, Cable, CandlestickChart,
   ChevronDown, CircleHelp, Database, LayoutDashboard, Menu, Newspaper,
@@ -137,7 +138,7 @@ export default function Home() {
       <div className="sidebar-bottom"><div className="plan-card"><div className="plan-icon"><Wallet size={16}/></div><b>Ваше пространство</b><span>Локальный прототип</span><div className="plan-line"/></div><button className="nav-item"><Languages size={17}/><span>Русский / Українська</span><ChevronDown size={14}/></button><div className="user-row"><div className="avatar">TD</div><div><b>Trader</b><span>Личный кабинет</span></div><Settings size={16}/></div></div>
     </aside>
     <main className="main-area"><Header title={title}/><button className="mobile-menu" onClick={()=>setMobileOpen(!mobileOpen)}><Menu size={19}/></button><div className="page-content">
-      {tab==="overview"?<Overview/>:tab==="ai"?<AIHub/>:tab==="mcp"?<MCPHub/>:tab==="data"?<DataHub/>:tab==="journal"?<TradeJournal/>:tab==="playbook"?<Placeholder title="ICT / CRT Playbook" desc="Библиотека торговых моделей и правил анализа."/>:<Placeholder title="Настройки" desc="Язык, профиль, безопасность и параметры платформы."/>}
+      {tab==="overview"?<Overview/>:tab==="ai"?<AIHub/>:tab==="mcp"?<MCPHub/>:tab==="data"?<DataHub/>:tab==="journal"?<TradeJournal/>:tab==="playbook"?<Playbook/>:<Placeholder title="Настройки" desc="Язык, профиль, безопасность и параметры платформы."/>}
       <footer>TRADING DESK <span>•</span> Prototype 0.1.0 <span>•</span> Реальные данные не подключены</footer>
     </div></main>
   </div>;
