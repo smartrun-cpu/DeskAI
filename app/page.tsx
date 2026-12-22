@@ -10,7 +10,7 @@ import {
   Activity, BarChart3, BookOpen, BrainCircuit, Cable, CandlestickChart,
   ChevronDown, CircleHelp, Database, LayoutDashboard, Menu, Newspaper,
   Plug, Settings, ShieldCheck, SlidersHorizontal, Sparkles, Wallet,
-  Languages, Search, Bell, Plus, ExternalLink, CheckCircle2, Circle,
+  Languages, Search, Bell, Plus, ExternalLink, CheckCircle2, Circle, LogOut,
   ArrowUpRight, ArrowDownRight, PanelLeftClose
 } from "lucide-react";
 
@@ -42,7 +42,8 @@ function Header({ title }: { title: string }) {
       <div className="market-pill"><span className="live-dot"/> Режим демонстрации</div>
       <button className="icon-btn" aria-label="Поиск"><Search size={17}/></button>
       <button className="icon-btn" aria-label="Уведомления"><Bell size={17}/></button>
-      <div className="avatar">TD</div>
+      <button className="icon-btn" aria-label="Выйти" title="Выйти" onClick={async()=>{await fetch("/api/auth/logout",{method:"POST"});window.location.assign("/login");}}><LogOut size={17}/></button>
+      <div className="avatar">ME</div>
     </div>
   </header>;
 }
