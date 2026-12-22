@@ -3,6 +3,7 @@
 import { useState } from "react";
 import TradeJournal from "./components/TradeJournal";
 import Playbook from "./components/Playbook";
+import TopDownAnalysis from "./components/TopDownAnalysis";
 import {
   Activity, BarChart3, BookOpen, BrainCircuit, Cable, CandlestickChart,
   ChevronDown, CircleHelp, Database, LayoutDashboard, Menu, Newspaper,
@@ -11,12 +12,13 @@ import {
   ArrowUpRight, ArrowDownRight, PanelLeftClose
 } from "lucide-react";
 
-type Tab = "overview" | "ai" | "mcp" | "data" | "journal" | "playbook" | "settings";
+type Tab = "overview" | "ai" | "mcp" | "data" | "topdown" | "journal" | "playbook" | "settings";
 const nav: { id: Tab; label: string; icon: any }[] = [
   { id: "overview", label: "Обзор рынка", icon: LayoutDashboard },
   { id: "ai", label: "AI Hub", icon: BrainCircuit },
   { id: "mcp", label: "MCP Hub", icon: Cable },
   { id: "data", label: "Поставщики данных", icon: Database },
+  { id: "topdown", label: "Top-Down Analysis", icon: BarChart3 },
   { id: "journal", label: "Trade Journal", icon: BookOpen },
   { id: "playbook", label: "ICT / CRT Playbook", icon: CandlestickChart },
   { id: "settings", label: "Настройки", icon: Settings }
@@ -138,7 +140,7 @@ export default function Home() {
       <div className="sidebar-bottom"><div className="plan-card"><div className="plan-icon"><Wallet size={16}/></div><b>Ваше пространство</b><span>Локальный прототип</span><div className="plan-line"/></div><button className="nav-item"><Languages size={17}/><span>Русский / Українська</span><ChevronDown size={14}/></button><div className="user-row"><div className="avatar">TD</div><div><b>Trader</b><span>Личный кабинет</span></div><Settings size={16}/></div></div>
     </aside>
     <main className="main-area"><Header title={title}/><button className="mobile-menu" onClick={()=>setMobileOpen(!mobileOpen)}><Menu size={19}/></button><div className="page-content">
-      {tab==="overview"?<Overview/>:tab==="ai"?<AIHub/>:tab==="mcp"?<MCPHub/>:tab==="data"?<DataHub/>:tab==="journal"?<TradeJournal/>:tab==="playbook"?<Playbook/>:<Placeholder title="Настройки" desc="Язык, профиль, безопасность и параметры платформы."/>}
+      {tab==="overview"?<Overview/>:tab==="ai"?<AIHub/>:tab==="mcp"?<MCPHub/>:tab==="data"?<DataHub/>:tab==="topdown"?<TopDownAnalysis/>:tab==="journal"?<TradeJournal/>:tab==="playbook"?<Playbook/>:<Placeholder title="Настройки" desc="Язык, профиль, безопасность и параметры платформы."/>}
       <footer>TRADING DESK <span>•</span> Prototype 0.1.0 <span>•</span> Реальные данные не подключены</footer>
     </div></main>
   </div>;
