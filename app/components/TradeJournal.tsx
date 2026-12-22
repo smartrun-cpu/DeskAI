@@ -41,18 +41,49 @@ export default function TradeJournal() {
   const [exitPrice, setExitPrice] = useState("");
   const [notes, setNotes] = useState("");
   const [formError, setFormError] = useState("");
+  const [syncStatus, setSyncStatus] = useState("Подключение к облачному хранилищу...");
 
   useEffect(() => {
-    try {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      if (stored) {
-        const parsed = JSON.parse(stored);
-        if (Array.isArray(parsed)) setEntries(parsed);
+    let active = true;
+    async function initialize() {
+      let localEntries: JournalEntry[] = [];
+      try {
+        const stored = localStorage.getItem(STORAGE_KEY);
+        const parsed = stored ? JSON.parse(stored) : [];
+        if (Array.isArray(parsed)) localEntries = parsed;
+      } catch { localEntries = []; }
+
+      try {
+        const response = await fetch("/api/data/journal", { cache: "no-store" });
+        if (!response.ok) throw new Error("Cloud read failed");
+        const data = await response.json() as { entries: JournalEntry[] };
+        const remote = Array.isArray(data.entries) ? data.entries : [];
+        const remoteIds = new Set(remote.map((item) => item.id));
+        const missing = localEntries.filter((item) => !remoteIds.has(item.id));
+        const migrated = await Promise.all(missing.map(async (item) => {
+          const result = await fetch("/api/data/journal", {
+            method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(item)
+          });
+          return result.ok;
+        }));
+        const combined = new Map<string, JournalEntry>();
+        localEntries.forEach((item) => combined.set(item.id, item));
+        remote.forEach((item) => combined.set(item.id, item));
+        if (active) {
+          setEntries(Array.from(combined.values()).sort((a, b) => b.date.localeCompare(a.date)));
+          setSyncStatus(migrated.every(Boolean) ? "Синхронизация с Supabase включена." : "Часть локальных записей пока не удалось перенести. Они сохранены в браузере.");
+        }
+      } catch {
+        if (active) {
+          setEntries(localEntries);
+          setSyncStatus("Облако недоступно. Данные пока сохраняются в этом браузере.");
+        }
+      } finally {
+        if (active) setReady(true);
       }
-    } catch {
-      setEntries([]);
     }
-    setReady(true);
+    initialize();
+    return () => { active = false; };
   }, []);
 
   useEffect(() => {
@@ -74,7 +105,7 @@ export default function TradeJournal() {
   const averageR = entries.length ? entries.reduce((sum, item) => sum + item.resultR, 0) / entries.length : 0;
   const winRate = wins + losses ? (wins / (wins + losses)) * 100 : 0;
 
-  function addEntry(event: FormEvent<HTMLFormElement>) {
+  async function addEntry(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const entry = Number(entryPrice);
     const stop = Number(stopPrice);
@@ -103,6 +134,16 @@ export default function TradeJournal() {
       notes: notes.trim()
     };
     setEntries((current) => [next, ...current]);
+    setSyncStatus("Сохраняю запись в Supabase...");
+    try {
+      const response = await fetch("/api/data/journal", {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(next)
+      });
+      if (!response.ok) throw new Error("Save failed");
+      setSyncStatus("Запись сохранена в Supabase.");
+    } catch {
+      setSyncStatus("Запись осталась в браузере. Облачное сохранение не удалось.");
+    }
     setInstrument("");
     setSetup("");
     setEntryPrice("");
@@ -126,21 +167,28 @@ export default function TradeJournal() {
     URL.revokeObjectURL(url);
   }
 
-  function removeEntry(id: string) {
-    setEntries((current) => current.filter((item) => item.id !== id));
+  async function removeEntry(id: string) {
+    try {
+      const response = await fetch(`/api/data/journal?id=${encodeURIComponent(id)}`, { method: "DELETE" });
+      if (!response.ok) throw new Error("Delete failed");
+      setEntries((current) => current.filter((item) => item.id !== id));
+      setSyncStatus("Запись удалена.");
+    } catch {
+      setSyncStatus("Не удалось удалить запись из облака. Она оставлена без изменений.");
+    }
   }
 
   return (
     <>
       <div className="page-heading">
-        <div><div className="eyebrow">REVIEW & LEARNING</div><h1>Trade Journal</h1><p>Журнал учебных сценариев и демо-сделок. Данные хранятся только в этом браузере.</p></div>
+        <div><div className="eyebrow">REVIEW & LEARNING</div><h1>Trade Journal</h1><p>Журнал учебных сценариев и демо-сделок с облачной синхронизацией.</p></div>
         <div className="journal-actions">
           <button className="secondary" onClick={exportCsv} disabled={!filtered.length}><Download size={15}/> Экспорт CSV</button>
           <button className="primary" onClick={() => setShowForm((value) => !value)}><Plus size={16}/> Новая запись</button>
         </div>
       </div>
 
-      <div className="notice"><span className="notice-mark">i</span><div><b>Локальное хранение</b><span>Записи не отправляются на сервер и не синхронизируются между устройствами. Не используй этот журнал как хранилище паролей или API-ключей.</span></div></div>
+      <div className="notice"><span className="notice-mark">i</span><div><b>Статус хранения</b><span>{syncStatus} Локальная копия сохраняется как резервная.</span></div></div>
 
       <div className="journal-stats">
         <div className="stat-card"><div className="stat-label">Всего записей</div><div className="stat-value">{entries.length}</div><div className="stat-change neutral">Учебные наблюдения</div></div>
