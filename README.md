@@ -34,6 +34,12 @@ npm run dev
 
 Open http://localhost:3000.
 
+## Private single-owner access
+
+The app is configured for one owner, not public sign-up or multiple accounts. Middleware protects the workspace and API routes with a signed, HTTP-only session cookie. Set DESKAI_ACCESS_PASSWORD (12+ characters) and DESKAI_AUTH_SECRET (32+ random characters) in the hosting environment before opening the app. If either value is missing or too short, the workspace fails closed and redirects to the setup/login screen. No password or secret belongs in Git.
+
+Sessions expire after 7 days; sign out clears the session cookie. This is an initial single-password gate, not a full identity provider. Keep the deployment private to your use and do not share the password. The repository itself may still be publicly readable if its GitHub visibility is public.
+
 ## Next engineering milestones
 
 1. Add Supabase Auth and Postgres schema.
