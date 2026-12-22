@@ -57,5 +57,5 @@ export async function supabaseRequest<T>(
 
 export function isSameOriginMutation(request: NextRequest): boolean {
   const origin = request.headers.get("origin");
-  return !origin || origin === request.nextUrl.origin;
+  return Boolean(origin && origin === request.nextUrl.origin);
 }
