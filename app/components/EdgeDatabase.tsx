@@ -42,16 +42,49 @@ export default function EdgeDatabase() {
   const [outcome, setOutcome] = useState<Evidence["outcome"]>("unclear");
   const [notes, setNotes] = useState("");
   const [error, setError] = useState("");
+  const [syncStatus, setSyncStatus] = useState("Подключение к облачному хранилищу...");
 
   useEffect(() => {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed)) setItems(parsed);
+    let active = true;
+    async function initialize() {
+      let localItems: Evidence[] = [];
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        if (Array.isArray(parsed)) localItems = parsed;
+      } catch { localItems = []; }
+
+      try {
+        const response = await fetch("/api/data/edge", { cache: "no-store" });
+        if (!response.ok) throw new Error("Cloud read failed");
+        const data = await response.json() as { items: Evidence[] };
+        const remote = Array.isArray(data.items) ? data.items : [];
+        const remoteIds = new Set(remote.map((item) => item.id));
+        const missing = localItems.filter((item) => !remoteIds.has(item.id));
+        const migrated = await Promise.all(missing.map(async (item) => {
+          const result = await fetch("/api/data/edge", {
+            method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(item)
+          });
+          return result.ok;
+        }));
+        const combined = new Map<string, Evidence>();
+        localItems.forEach((item) => combined.set(item.id, item));
+        remote.forEach((item) => combined.set(item.id, item));
+        if (active) {
+          setItems(Array.from(combined.values()).sort((a, b) => b.date.localeCompare(a.date)));
+          setSyncStatus(migrated.every(Boolean) ? "Синхронизация с Supabase включена." : "Часть локальных наблюдений пока не удалось перенести. Они сохранены в браузере.");
+        }
+      } catch {
+        if (active) {
+          setItems(localItems);
+          setSyncStatus("Облако недоступно. Данные пока сохраняются в этом браузере.");
+        }
+      } finally {
+        if (active) setReady(true);
       }
-    } catch { setItems([]); }
-    setReady(true);
+    }
+    initialize();
+    return () => { active = false; };
   }, []);
 
   useEffect(() => {
@@ -67,7 +100,7 @@ export default function EdgeDatabase() {
   const rejected = items.filter((item) => item.outcome === "not-confirmed").length;
   const unresolved = items.length - confirmed - rejected;
 
-  function addItem(event: FormEvent<HTMLFormElement>) {
+  async function addItem(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!instrument.trim() || !setup.trim() || !condition.trim()) {
       setError("Заполни инструмент, название модели и проверяемое условие.");
@@ -79,6 +112,16 @@ export default function EdgeDatabase() {
       outcome, notes: notes.trim()
     };
     setItems((current) => [record, ...current]);
+    setSyncStatus("Сохраняю наблюдение в Supabase...");
+    try {
+      const response = await fetch("/api/data/edge", {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(record)
+      });
+      if (!response.ok) throw new Error("Save failed");
+      setSyncStatus("Наблюдение сохранено в Supabase.");
+    } catch {
+      setSyncStatus("Наблюдение осталось в браузере. Облачное сохранение не удалось.");
+    }
     setInstrument(""); setSetup(""); setContext(""); setCondition("");
     setOutcome("unclear"); setNotes(""); setError(""); setShowForm(false);
   }
@@ -101,7 +144,7 @@ export default function EdgeDatabase() {
         <button className="primary" onClick={() => setShowForm((value) => !value)}><Plus size={16}/> Новое наблюдение</button>
       </div>
     </div>
-    <div className="notice"><span className="notice-mark">i</span><div><b>База фактов, а не сигналов</b><span>Фиксируй и подтверждённые, и не подтвердившиеся случаи. Небольшая выборка не доказывает наличие статистического преимущества. Все записи остаются в этом браузере.</span></div></div>
+    <div className="notice"><span className="notice-mark">i</span><div><b>База фактов, а не сигналов</b><span>Фиксируй подтверждённые и неподтвердившиеся случаи. {syncStatus} Локальная копия сохраняется как резервная.</span></div></div>
 
     <div className="journal-stats edge-stats">
       <div className="stat-card"><div className="stat-label">Всего наблюдений</div><div className="stat-value">{items.length}</div><div className="stat-change neutral">Все записи</div></div>
@@ -135,12 +178,19 @@ export default function EdgeDatabase() {
       </div>
       {!ready ? <div className="empty-state">Загрузка базы...</div> : filtered.length === 0 ? <div className="empty-state"><b>{items.length ? "Ничего не найдено" : "Наблюдений пока нет"}</b><span>Добавь первое наблюдение, чтобы начать собирать собственную базу.</span></div> :
         <div className="edge-list">{filtered.map((item) => <article className="edge-record" key={item.id}>
-          <div className="edge-record-top"><div><b>{item.setup}</b><span>{item.instrument} · {item.date}</span></div><span className={"edge-outcome " + item.outcome}>{outcomeLabel[item.outcome]}</span><button className="delete-entry" onClick={() => setItems((current) => current.filter((entry) => entry.id !== item.id))} aria-label="Удалить наблюдение"><Trash2 size={15}/></button></div>
+          <div className="edge-record-top"><div><b>{item.setup}</b><span>{item.instrument} · {item.date}</span></div><span className={"edge-outcome " + item.outcome}>{outcomeLabel[item.outcome]}</span><button className="delete-entry" onClick={async () => {
+            try {
+              const response = await fetch(`/api/data/edge?id=${encodeURIComponent(item.id)}`, { method: "DELETE" });
+              if (!response.ok) throw new Error("Delete failed");
+              setItems((current) => current.filter((entry) => entry.id !== item.id));
+              setSyncStatus("Наблюдение удалено.");
+            } catch { setSyncStatus("Не удалось удалить наблюдение из облака. Запись оставлена."); }
+          }} aria-label="Удалить наблюдение"><Trash2 size={15}/></button></div>
           {item.context && <p><b>Контекст:</b> {item.context}</p>}
           <p><b>Условие:</b> {item.condition}</p>
           {item.notes && <p><b>Заметки:</b> {item.notes}</p>}
         </article>)}</div>}
     </section>
-    <p className="journal-footnote">Экспортируй базу в CSV для резервной копии. Данные хранятся локально и не синхронизируются между устройствами.</p>
+    <p className="journal-footnote">Экспортируй базу в CSV для дополнительной резервной копии.</p>
   </>;
 }
