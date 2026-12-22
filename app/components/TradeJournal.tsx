@@ -22,7 +22,7 @@ const fmtR = (value: number) => `${value > 0 ? "+" : ""}${value.toFixed(2)}R`;
 
 function csvCell(value: string | number) {
   let text = String(value);
-  if (/^[=+@-]/.test(text)) text = "'" + text;
+  if (typeof value === "string" && /^[=+@\\t\\r]/.test(text)) text = "'" + text;
   return '"' + text.replace(/"/g, '""') + '"';
 }
 
