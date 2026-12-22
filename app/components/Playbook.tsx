@@ -159,7 +159,7 @@ export default function Playbook() {
         <div className="lesson-section"><h3>Что это означает</h3><p>{selected.explanation}</p></div>
         <div className="lesson-section"><h3><ClipboardCheck size={15}/> Что фиксировать в разборе</h3><ul>{selected.watch.map((item) => <li key={item}>{item}</li>)}</ul></div>
         <div className="lesson-caution"><b>Ограничение интерпретации</b><span>{selected.caution}</span></div>
-        <button className={completed.includes(selected.id) ? "secondary lesson-complete completed" : "primary lesson-complete"} onClick={() => toggleCompleted(selected.id)}>{completed.includes(selected.id) ? <CheckCircle2 size={15}/> : <BookOpen size={15}/ >}{completed.includes(selected.id) ? "Отметить как не изученное" : "Отметить тему изученной"}</button>
+        <button className={completed.includes(selected.id) ? "secondary lesson-complete completed" : "primary lesson-complete"} onClick={() => toggleCompleted(selected.id)}>{completed.includes(selected.id) ? <CheckCircle2 size={15}/> : <BookOpen size={15}/>}{completed.includes(selected.id) ? "Отметить как не изученное" : "Отметить тему изученной"}</button>
       </section>
     </div>
 
