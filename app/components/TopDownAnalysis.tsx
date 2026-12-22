@@ -21,16 +21,49 @@ export default function TopDownAnalysis() {
   const [saved, setSaved] = useState<Analysis[]>([]);
   const [ready, setReady] = useState(false);
   const [message, setMessage] = useState("");
+  const [syncStatus, setSyncStatus] = useState("Подключение к облачному хранилищу...");
 
   useEffect(() => {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const data = JSON.parse(raw);
-        if (Array.isArray(data)) setSaved(data);
+    let active = true;
+    async function initialize() {
+      let localAnalyses: Analysis[] = [];
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const data = raw ? JSON.parse(raw) : [];
+        if (Array.isArray(data)) localAnalyses = data;
+      } catch { localAnalyses = []; }
+
+      try {
+        const response = await fetch("/api/data/topdown", { cache: "no-store" });
+        if (!response.ok) throw new Error("Cloud read failed");
+        const data = await response.json() as { analyses: Analysis[] };
+        const remote = Array.isArray(data.analyses) ? data.analyses : [];
+        const remoteIds = new Set(remote.map((item) => item.id));
+        const missing = localAnalyses.filter((item) => !remoteIds.has(item.id));
+        const migrated = await Promise.all(missing.map(async (item) => {
+          const result = await fetch("/api/data/topdown", {
+            method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(item)
+          });
+          return result.ok;
+        }));
+        const combined = new Map<string, Analysis>();
+        localAnalyses.forEach((item) => combined.set(item.id, item));
+        remote.forEach((item) => combined.set(item.id, item));
+        if (active) {
+          setSaved(Array.from(combined.values()).sort((a, b) => b.date.localeCompare(a.date)));
+          setSyncStatus(migrated.every(Boolean) ? "Синхронизация с Supabase включена." : "Часть локальных разборов пока не удалось перенести. Они сохранены в браузере.");
+        }
+      } catch {
+        if (active) {
+          setSaved(localAnalyses);
+          setSyncStatus("Облако недоступно. Данные пока сохраняются в этом браузере.");
+        }
+      } finally {
+        if (active) setReady(true);
       }
-    } catch { setSaved([]); }
-    setReady(true);
+    }
+    initialize();
+    return () => { active = false; };
   }, []);
 
   useEffect(() => {
@@ -41,7 +74,7 @@ export default function TopDownAnalysis() {
     setFrames((current) => current.map((frame, i) => i === index ? { ...frame, [field]: value } : frame));
   }
 
-  function saveAnalysis() {
+  async function saveAnalysis() {
     const hasContent = frames.some((frame) => frame.bias || frame.structure || frame.levels || frame.notes) || summary.trim();
     if (!hasContent) {
       setMessage("Добавь хотя бы одно наблюдение перед сохранением.");
@@ -55,7 +88,18 @@ export default function TopDownAnalysis() {
       summary: summary.trim()
     };
     setSaved((current) => [record, ...current]);
-    setMessage("Разбор сохранён в этом браузере.");
+    setMessage("Сохраняю разбор...");
+    try {
+      const response = await fetch("/api/data/topdown", {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(record)
+      });
+      if (!response.ok) throw new Error("Save failed");
+      setMessage("Разбор сохранён в Supabase.");
+      setSyncStatus("Синхронизация с Supabase включена.");
+    } catch {
+      setMessage("Разбор сохранён в браузере. Облачное сохранение не удалось.");
+      setSyncStatus("Облако недоступно. Локальная копия сохранена.");
+    }
   }
 
   function loadAnalysis(record: Analysis) {
@@ -72,8 +116,15 @@ export default function TopDownAnalysis() {
     setMessage("");
   }
 
-  function deleteAnalysis(id: string) {
-    setSaved((current) => current.filter((item) => item.id !== id));
+  async function deleteAnalysis(id: string) {
+    try {
+      const response = await fetch(`/api/data/topdown?id=${encodeURIComponent(id)}`, { method: "DELETE" });
+      if (!response.ok) throw new Error("Delete failed");
+      setSaved((current) => current.filter((item) => item.id !== id));
+      setSyncStatus("Разбор удалён.");
+    } catch {
+      setSyncStatus("Не удалось удалить разбор из облака. Запись оставлена без изменений.");
+    }
   }
 
   return <>
@@ -102,10 +153,10 @@ export default function TopDownAnalysis() {
     </section>
 
     <section className="panel saved-analysis">
-      <div className="panel-head"><div><h2>Сохранённые разборы</h2><p>{saved.length} записей в этом браузере</p></div></div>
+      <div className="panel-head"><div><h2>Сохранённые разборы</h2><p>{saved.length} записей · {syncStatus}</p></div></div>
       {!ready ? <div className="empty-state">Загрузка...</div> : saved.length === 0 ? <div className="empty-state"><b>Пока нет сохранённых разборов</b><span>Заполни поля и сохрани первый анализ.</span></div> :
         <div className="saved-analysis-list">{saved.map((record) => <div className="saved-analysis-row" key={record.id}><div><b>{record.title}</b><span>{new Date(record.date).toLocaleString()}</span></div><button className="secondary small" onClick={() => loadAnalysis(record)}>Открыть</button><button className="delete-entry" onClick={() => deleteAnalysis(record.id)} aria-label="Удалить разбор">×</button></div>)}</div>}
     </section>
-    <p className="journal-footnote">Сохранённые разборы находятся только в localStorage этого браузера. Не являются сигналами или рекомендациями для торговли.</p>
+    <p className="journal-footnote">Локальная копия остаётся в браузере как резервная. Разборы не являются сигналами или рекомендациями для торговли.</p>
   </>;
 }
