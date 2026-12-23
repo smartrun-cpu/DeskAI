@@ -5,6 +5,7 @@ import { FormEvent, useEffect, useRef, useState } from "react";
 import { FileImage, History, LoaderCircle, Upload, X, SlidersHorizontal } from "lucide-react";
 import WorkspaceCustomizer from "./WorkspaceCustomizer";
 import { mergeWorkspaceConfig } from "@/lib/workspace-config";
+import ModuleBlockCustomizer,{useModuleBlocks,ModuleBlock} from "./ModuleBlockCustomizer";
 
 type Analysis = {
   id: string; screenshot_name: string; mime_type: string; model_name: string;
@@ -44,7 +45,11 @@ async function compressImage(file: File, targetBytes: number): Promise<File> {
   return new File([blob], file.name.replace(/\.[^.]+$/, "") + ".webp", { type: "image/webp" });
 }
 
+const moduleDefaults:ModuleBlock[]=[{id:"form",label:"Форма нового разбора",visible:true,order:0},{id:"result",label:"Последний результат",visible:true,order:1},{id:"history",label:"История разборов",visible:true,order:2}];
 export default function ScreenshotAnalysis() {
+  const [showModuleCustomizer,setShowModuleCustomizer]=useState(false);
+  const moduleBlocks=useModuleBlocks("screenshots",moduleDefaults);
+  const moduleShown=(id:string)=>moduleBlocks.find(x=>x.id===id)?.visible!==false;
   const inputRef = useRef<HTMLInputElement>(null);
   const [files, setFiles] = useState<File[]>([]);
   const [instrument, setInstrument] = useState("DAX40");
@@ -106,7 +111,7 @@ export default function ScreenshotAnalysis() {
 
   return (
     <>
-      <div className="page-heading"><div><div className="eyebrow">AI VISUAL REVIEW</div><h1>Анализ скриншотов</h1><p>Учебное сопоставление до четырёх изображений с сохранением результата в Supabase.</p></div><button className="secondary" onClick={()=>setShowCustomizer(true)}><SlidersHorizontal size={15}/> Настроить</button></div>
+      <div className="page-heading"><div><div className="eyebrow">AI VISUAL REVIEW</div><h1>Анализ скриншотов</h1><p>Учебное сопоставление до четырёх изображений с сохранением результата в Supabase.</p></div><div className="journal-actions"><button className="secondary" onClick={()=>setShowCustomizer(true)}><SlidersHorizontal size={15}/> Настроить списки</button><button className="secondary" onClick={()=>setShowModuleCustomizer(true)}>Настроить блоки</button></div></div>
       <div className="notice"><FileImage size={18}/><div><b>Приватность и ограничения</b><span>Изображения сжимаются в браузере и передаются AI-провайдеру с серверной стороны. В Supabase сохраняются только текст разбора и метаданные. Лимит: 10 запросов в день. Это учебное описание, не торговый сигнал.</span></div></div>
       <section className="panel form-panel">
         <h2>Новый разбор</h2>
