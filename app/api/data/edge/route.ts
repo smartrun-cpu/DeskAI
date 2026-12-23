@@ -10,7 +10,7 @@ type EdgeInput = {
   setup: string;
   context?: string;
   condition: string;
-  outcome: "confirmed" | "not-confirmed" | "unclear";
+  outcome: string;
   notes?: string;
   customFields?: Record<string, unknown>;
 };
@@ -24,7 +24,7 @@ function validItem(value: unknown): value is EdgeInput {
     typeof item.setup === "string" && item.setup.length > 0 && item.setup.length <= 160 &&
     typeof (item.context ?? "") === "string" && String(item.context ?? "").length <= 10000 &&
     typeof item.condition === "string" && item.condition.length > 0 && item.condition.length <= 10000 &&
-    ["confirmed", "not-confirmed", "unclear"].includes(String(item.outcome)) &&
+    typeof item.outcome === "string" && item.outcome.length > 0 && item.outcome.length <= 80 &&
     typeof (item.notes ?? "") === "string" && String(item.notes ?? "").length <= 10000 &&\n    (!item.customFields || (typeof item.customFields === "object" && !Array.isArray(item.customFields) && JSON.stringify(item.customFields).length <= 20000));
 }
 
