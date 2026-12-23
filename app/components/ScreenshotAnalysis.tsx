@@ -1,5 +1,6 @@
 "use client";
 
+import { formatSiteDateTime } from "@/lib/site-format";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { FileImage, History, LoaderCircle, Upload, X, SlidersHorizontal } from "lucide-react";
 import WorkspaceCustomizer from "./WorkspaceCustomizer";
@@ -130,7 +131,7 @@ export default function ScreenshotAnalysis() {
       <section className="panel">
         <div className="panel-head"><div><h2>История</h2><p>Последние 20 сохранённых разборов</p></div><History size={17} className="muted"/></div>
         {items.length === 0 ? <div className="empty-state"><History size={24}/><b>Сохранённых разборов пока нет</b><span>После анализа результат появится здесь.</span></div> :
-          <div className="screenshot-history">{items.map((item) => <article key={item.id}><div><b>{item.screenshot_name}</b><small>{item.instrument} · {item.timeframe} · {item.screenshot_count} изображ. · {new Date(item.created_at).toLocaleString("ru-RU")}</small></div><details><summary>Показать разбор</summary><pre>{item.analysis_text}</pre></details></article>)}</div>}
+          <div className="screenshot-history">{items.map((item) => <article key={item.id}><div><b>{item.screenshot_name}</b><small>{item.instrument} · {item.timeframe} · {item.screenshot_count} изображ. · {formatSiteDateTime(item.created_at)}</small></div><details><summary>Показать разбор</summary><pre>{item.analysis_text}</pre></details></article>)}</div>}
       </section>
       {showCustomizer&&<WorkspaceCustomizer scope="topdown" onClose={()=>setShowCustomizer(false)}/>}
     </>
