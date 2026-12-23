@@ -31,7 +31,7 @@ export default function WorkspaceCustomizer({scope="all",onClose}:{scope?:Scope;
   const [message,setMessage] = useState("");
   const [newValue,setNewValue] = useState<Record<string,string>>({});
   const visibleSections = useMemo(()=>sections.filter(s=>scope==="all"||s.scope===scope),[scope]);
-  const listGroups = scope==="all" ? ["journal.instruments","journal.setups","edge.instruments","edge.setups","edge.outcomes","screenshots.instruments","msnr.instruments","strategies.instruments"] : scope==="journal" ? ["journal.instruments","journal.setups"] : scope==="edge" ? ["edge.instruments","edge.setups","edge.outcomes"] : scope==="screenshots" ? ["screenshots.instruments"] : scope==="msnr" ? ["msnr.instruments"] : scope==="strategies" ? ["strategies.instruments"] : [];
+  const listGroups = scope==="all" ? ["journal.setups","edge.setups","edge.outcomes"] : scope==="journal" ? ["journal.setups"] : scope==="edge" ? ["edge.setups","edge.outcomes"] : [];
 
   useEffect(()=>{
     let active=true;
@@ -72,7 +72,7 @@ export default function WorkspaceCustomizer({scope="all",onClose}:{scope?:Scope;
   function reset() {
     setConfig(current=>{
       const next=clone(current);
-      if(scope==="all") return clone(DEFAULT_WORKSPACE_CONFIG);
+      if(scope==="all") return {...clone(DEFAULT_WORKSPACE_CONFIG),instrumentCatalog:clone(current.instrumentCatalog)};
       if(scope==="journal"){next.journalFields=clone(DEFAULT_WORKSPACE_CONFIG.journalFields);next.listsByBlock={...next.listsByBlock,journal:clone(DEFAULT_WORKSPACE_CONFIG.listsByBlock.journal)};}
       if(scope==="edge"){next.edgeFields=clone(DEFAULT_WORKSPACE_CONFIG.edgeFields);next.listsByBlock={...next.listsByBlock,edge:clone(DEFAULT_WORKSPACE_CONFIG.listsByBlock.edge)};}
       if(scope==="topdown"){next.topdownTimeframes=clone(DEFAULT_WORKSPACE_CONFIG.topdownTimeframes);next.topdownFields=clone(DEFAULT_WORKSPACE_CONFIG.topdownFields);}
