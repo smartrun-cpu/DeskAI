@@ -1,4 +1,5 @@
 "use client";
+import { formatSiteDateTime } from "@/lib/site-format";
 import { useEffect,useMemo,useState } from "react";
 import { Archive,BookOpen,Camera,FileImage,LoaderCircle,Plus,RefreshCw,Save,ShieldCheck,Star,Pencil,Trash2 } from "lucide-react";
 import { mergeWorkspaceConfig } from "@/lib/workspace-config";
@@ -88,6 +89,6 @@ export default function Strategies(){
   </>}
   </section>
   {error&&<p className="screenshot-error" role="alert">{error}</p>}{message&&<p className="customizer-message">{message}</p>}
-  <section className="panel"><div className="panel-head"><div><h2>История AI-разборов</h2><p>Оценки сохраняются и доступны следующим разборам.</p></div></div>{currentReports.map(r=><article className="strategy-report-history" key={r.id}><b>{r.instrument} · {r.timeframe} · {new Date(r.created_at).toLocaleString("ru-RU")}</b><p>{r.report_text.slice(0,450)}{r.report_text.length>450?"…":""}</p><small>Оценка: {r.feedback_rating??"ещё нет"} / 5 · токены: {(r.prompt_tokens??0)+(r.completion_tokens??0)}</small></article>)}</section>
+  <section className="panel"><div className="panel-head"><div><h2>История AI-разборов</h2><p>Оценки сохраняются и доступны следующим разборам.</p></div></div>{currentReports.map(r=><article className="strategy-report-history" key={r.id}><b>{r.instrument} · {r.timeframe} · {formatSiteDateTime(r.created_at)}</b><p>{r.report_text.slice(0,450)}{r.report_text.length>450?"…":""}</p><small>Оценка: {r.feedback_rating??"ещё нет"} / 5 · токены: {(r.prompt_tokens??0)+(r.completion_tokens??0)}</small></article>)}</section>
  </div>;
 }
