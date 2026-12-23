@@ -83,7 +83,7 @@ export default function WorkspaceCustomizer({scope="all",onClose}:{scope?:Scope;
         {config[section.key].map((item,index)=><div className={"customizer-item "+(!item.visible?"is-hidden":"")} key={item.id}>
           <div className="customizer-item-main">
             <input aria-label="Название" value={item.label} onChange={e=>updateItem(section.key,item.id,{label:e.target.value})}/>
-            {(section.key==="journalFields"||section.key==="edgeFields")&&<select aria-label="Тип поля" value={item.type||"text"} onChange={e=>updateItem(section.key,item.id,{type:e.target.value as CustomFieldType})}>{types.map(t=><option key={t.value} value={t.value}>{t.label}</option>)}</select>}
+            {(section.key==="journalFields"||section.key==="edgeFields")&&!item.builtin&&<select aria-label="Тип поля" value={item.type||"text"} onChange={e=>updateItem(section.key,item.id,{type:e.target.value as CustomFieldType})}>{types.map(t=><option key={t.value} value={t.value}>{t.label}</option>)}</select>}
             {item.type==="select"&&<input aria-label="Значения списка через запятую" placeholder="Значения через запятую" value={(item.options||[]).join(", ")} onChange={e=>updateItem(section.key,item.id,{options:e.target.value.split(",").map(x=>x.trim()).filter(Boolean)})}/>}
           </div>
           <div className="customizer-item-actions">
