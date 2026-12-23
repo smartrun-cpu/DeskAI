@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { DEFAULT_WORKSPACE_CONFIG, mergeWorkspaceConfig, WorkspaceConfig, ConfigItem, CustomFieldType } from "@/lib/workspace-config";
 import { Plus, RotateCcw, Save, X, ChevronUp, ChevronDown, Eye, EyeOff, Trash2 } from "lucide-react";
 
-type Scope = "all" | "journal" | "edge" | "topdown" | "layout";
+type Scope = "all" | "journal" | "edge" | "topdown" | "layout" | "overview";
 type SectionKey = "timeframes" | "journalFields" | "edgeFields" | "topdownFields" | "menuItems" | "overviewBlocks";
 const sections: Array<{key:SectionKey;title:string;scope:Scope}> = [
   {key:"timeframes",title:"Таймфреймы (Top-Down и AI)",scope:"topdown"},
@@ -12,7 +12,7 @@ const sections: Array<{key:SectionKey;title:string;scope:Scope}> = [
   {key:"edgeFields",title:"Поля Edge Database",scope:"edge"},
   {key:"topdownFields",title:"Блоки Top-Down",scope:"topdown"},
   {key:"menuItems",title:"Разделы меню",scope:"layout"},
-  {key:"overviewBlocks",title:"Блоки обзора",scope:"layout"}
+  {key:"overviewBlocks",title:"Блоки обзора",scope:"overview"}
 ];
 const types: Array<{value:CustomFieldType;label:string}> = [
   {value:"text",label:"Текст"},{value:"number",label:"Число"},{value:"date",label:"Дата"},
