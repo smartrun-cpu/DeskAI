@@ -35,3 +35,19 @@
 
 /* Single-owner access */
 .login-shell{min-height:100vh;display:grid;place-items:center;padding:24px;background:#080d13}.login-card{width:min(100%,390px);display:flex;flex-direction:column;gap:13px;padding:30px;border:1px solid #25313d;border-radius:14px;background:#101821;box-shadow:0 24px 80px #0006}.login-icon{width:44px;height:44px;display:grid;place-items:center;border:1px solid #344453;border-radius:11px;color:#9cc9b4;background:#17251f}.login-card h1{font-size:27px;margin:0;color:#eef4f8}.login-card>p{font-size:12px;color:#9baab8;margin:0 0 8px}.login-card label{font-size:11px;color:#c4d0da}.login-card input{width:100%;background:#0b1219;border:1px solid #344454;border-radius:7px;padding:12px;color:#eef4f8;outline:none}.login-card input:focus{border-color:#7bb79b}.login-submit{width:100%;justify-content:center;padding:11px}.login-foot{font-size:10px;color:#788796;text-align:center;margin-top:5px}.login-error,.login-warning{font-size:11px;line-height:1.5;padding:10px;border-radius:7px}.login-error{color:#f1aaa4;background:#382321}.login-warning{color:#f0d39a;background:#352d1d}
+
+
+/* AI screenshot analysis */
+.screenshot-drop{display:grid;justify-items:center;gap:8px;padding:28px;border:1px dashed #425263;border-radius:9px;background:#0d141c;color:#cbd6df;cursor:pointer;text-align:center}
+.screenshot-drop small,.screenshot-history small{color:#8291a0;font-size:11px}
+.screenshot-drop input{max-width:100%;font-size:12px}
+.screenshot-error{color:#f1aaa4;font-size:12px}
+.screenshot-result pre,.screenshot-history pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#c2ced9;font:12px/1.7 inherit;margin:12px 0 0}
+.screenshot-history article{padding:14px 0;border-bottom:1px solid #202833}
+.screenshot-history article:last-child{border-bottom:0}
+.screenshot-history article>div{display:grid;gap:5px}
+.screenshot-history details{margin-top:10px;color:#9eacba;font-size:12px}
+.screenshot-history summary{cursor:pointer}
+.status-pill{font-size:10px;color:#8bd5ad;background:#17342b;padding:5px 8px;border-radius:5px}
+.spin{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
