@@ -1,5 +1,6 @@
 "use client";
 
+import { t } from "@/lib/i18n";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { Download, Plus, Search, Trash2, SlidersHorizontal } from "lucide-react";
 import WorkspaceCustomizer from "./WorkspaceCustomizer";
@@ -156,9 +157,9 @@ export default function EdgeDatabase() {
     <div className="page-heading">
       <div><div className="eyebrow">RESEARCH & EVIDENCE</div><h1>Edge Database</h1><p>База наблюдений для проверки и сравнения повторяющихся рыночных сценариев.</p></div>
       <div className="journal-actions">
-        <button className="secondary" onClick={()=>setShowCustomizer(true)}><SlidersHorizontal size={15}/> Настроить</button>
-        <button className="secondary" onClick={exportCsv} disabled={!filtered.length}><Download size={15}/> Экспорт CSV</button>
-        <button className="primary" onClick={() => setShowForm((value) => !value)}><Plus size={16}/> Новое наблюдение</button>
+        <button className="secondary" onClick={()=>setShowCustomizer(true)}><SlidersHorizontal size={15}/> {t("Настроить")}</button>
+        <button className="secondary" onClick={exportCsv} disabled={!filtered.length}><Download size={15}/> {t("Экспорт CSV")}</button>
+        <button className="primary" onClick={() => setShowForm((value) => !value)}><Plus size={16}/> {t("Новое наблюдение")}</button>
       </div>
     </div>
     <div className="notice"><span className="notice-mark">i</span><div><b>База фактов, а не сигналов</b><span>Фиксируй подтверждённые и неподтвердившиеся случаи. {syncStatus} Локальная копия сохраняется как резервная.</span></div></div>
@@ -184,7 +185,7 @@ export default function EdgeDatabase() {
           {visibleFields.filter(x=>!["date","instrument","setup","context","condition","outcome","notes"].includes(x.id)).map(item=><label key={item.id}>{item.label}{item.type==="checkbox"?<input type="checkbox" checked={Boolean(customFields[item.id])} onChange={e=>setCustomFields(current=>({...current,[item.id]:e.target.checked}))}/>:item.type==="textarea"?<textarea rows={2} value={String(customFields[item.id]??"")} onChange={e=>setCustomFields(current=>({...current,[item.id]:e.target.value}))}/>:item.type==="select"?<select value={String(customFields[item.id]??"")} onChange={e=>setCustomFields(current=>({...current,[item.id]:e.target.value}))}><option value="">Не выбрано</option>{(item.options||[]).map(x=><option key={x}>{x}</option>)}</select>:<input type={item.type==="number"?"number":item.type==="date"?"date":item.type==="url"?"url":"text"} value={String(customFields[item.id]??"")} onChange={e=>setCustomFields(current=>({...current,[item.id]:e.target.value}))}/>}</label>)}
         </div>
         {error && <p className="form-error">{error}</p>}
-        <div className="form-actions"><button type="button" className="secondary" onClick={() => setShowForm(false)}>Отмена</button><button type="submit" className="primary">Сохранить наблюдение</button></div>
+        <div className="form-actions"><button type="button" className="secondary" onClick={() => setShowForm(false)}>Отмена</button><button type="submit" className="primary">{t("Сохранить наблюдение")}</button></div>
       </form>
     </section>}
 
