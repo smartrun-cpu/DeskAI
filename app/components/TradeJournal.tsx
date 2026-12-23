@@ -1,5 +1,6 @@
 "use client";
 
+import { t } from "@/lib/i18n";
 import { ChangeEvent, FormEvent, useEffect, useMemo, useState } from "react";
 import { Download, Plus, Search, Trash2, X, SlidersHorizontal } from "lucide-react";
 import WorkspaceCustomizer from "./WorkspaceCustomizer";
@@ -119,7 +120,7 @@ export default function TradeJournal(){
 
   return <>
     <div className="page-heading"><div><div className="eyebrow">REVIEW & LEARNING</div><h1>Trade Journal</h1><p>Журнал учебных сценариев и демо-записей с облачной синхронизацией.</p></div>
-      <div className="journal-actions"><button className="secondary" onClick={()=>setShowCustomizer(true)}><SlidersHorizontal size={15}/> Настроить</button><button className="secondary" onClick={exportCsv} disabled={!filtered.length}><Download size={15}/> Экспорт CSV</button><button className="primary" onClick={()=>setShowForm(v=>!v)}><Plus size={16}/> Новая запись</button></div>
+      <div className="journal-actions"><button className="secondary" onClick={()=>setShowCustomizer(true)}><SlidersHorizontal size={15}/> {t("Настроить")}</button><button className="secondary" onClick={exportCsv} disabled={!filtered.length}><Download size={15}/> {t("Экспорт CSV")}</button><button className="primary" onClick={()=>setShowForm(v=>!v)}><Plus size={16}/> {t("Новая запись")}</button></div>
     </div>
     <div className="notice"><span className="notice-mark">i</span><div><b>Статус хранения</b><span>{syncStatus} Локальная копия сохраняется как резервная.</span></div></div>
     <div className="journal-stats">
@@ -129,7 +130,7 @@ export default function TradeJournal(){
       <div className="stat-card"><div className="stat-label">Средний результат</div><div className="stat-value">{fmtR(averageR)}</div><div className="stat-change neutral">По {measured.length} записям с указанным R</div></div>
     </div>
     <div className="journal-summary"><span>Доля положительных результатов</span><b>{wins+losses?`${winRate.toFixed(1)}%`:"—"}</b><div className="summary-track"><i style={{width:`${winRate}%`}}/></div></div>
-    {showForm&&<section className="panel journal-form-panel"><div className="panel-head"><div><h2>Новая запись</h2><p>Поля можно включать и скрывать в настройках блока</p></div><button className="icon-btn" onClick={()=>setShowForm(false)} aria-label="Закрыть"><X size={17}/></button></div>
+    {showForm&&<section className="panel journal-form-panel"><div className="panel-head"><div><h2>{t("Новая запись")}</h2><p>Поля можно включать и скрывать в настройках блока</p></div><button className="icon-btn" onClick={()=>setShowForm(false)} aria-label="Закрыть"><X size={17}/></button></div>
       <form onSubmit={addEntry}><div className="journal-form-grid">
         {shown("date")&&<label>{label("date","Дата")}<input type="date" value={date} onChange={e=>setDate(e.target.value)} required/></label>}
         {shown("instrument")&&<label>{label("instrument","Инструмент")}<input list="journal-instruments" value={instrument} onChange={e=>setInstrument(e.target.value)} placeholder="Например, DAX40" required/><datalist id="journal-instruments">{config.lists.instruments.map(x=><option key={x} value={x}/>)}</datalist></label>}
@@ -143,7 +144,7 @@ export default function TradeJournal(){
         {visibleFields.filter(x=>!builtinIds.has(x.id)).map(item=><label key={item.id}>{item.label}{renderCustomInput(item,customFields[item.id],value=>setCustomFields(current=>({...current,[item.id]:value})))}</label>)}
       </div>
       <p className="helper">R рассчитывается автоматически только при заполненных входе, стопе и выходе. Иначе можно указать R вручную или оставить пустым. Пустое значение не попадёт в статистику как 0R.</p>
-      {formError&&<p className="form-error">{formError}</p>}<div className="form-actions"><button type="button" className="secondary" onClick={()=>setShowForm(false)}>Отмена</button><button type="submit" className="primary">Сохранить запись</button></div></form>
+      {formError&&<p className="form-error">{formError}</p>}<div className="form-actions"><button type="button" className="secondary" onClick={()=>setShowForm(false)}>Отмена</button><button type="submit" className="primary">{t("Сохранить запись")}</button></div></form>
     </section>}
     <section className="panel journal-table-panel"><div className="journal-toolbar"><div><h2>История</h2><p>{filtered.length} из {entries.length} записей</p></div><div className="journal-filters"><label className="search-field"><Search size={15}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Поиск по записям"/></label><select value={resultFilter} onChange={e=>setResultFilter(e.target.value)}><option value="all">Все результаты</option><option value="win">Положительные</option><option value="loss">Отрицательные</option><option value="flat">Без изменения</option></select></div></div>
       {!ready?<div className="empty-state">Загрузка журнала...</div>:filtered.length===0?<div className="empty-state"><b>{entries.length?"Ничего не найдено":"Записей пока нет"}</b><span>{entries.length?"Измени фильтр или поиск.":"Добавь первую учебную запись."}</span></div>:
