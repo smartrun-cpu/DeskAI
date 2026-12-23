@@ -138,8 +138,8 @@ export default function Home() {
   const [tab,setTab] = useState<Tab>("overview");
   const [mobileOpen,setMobileOpen] = useState(false);
   const [workspaceConfig,setWorkspaceConfig]=useState(mergeWorkspaceConfig(null));
-  useEffect(()=>{fetch("/api/data/settings",{cache:"no-store"}).then(async r=>{if(!r.ok)throw new Error("settings");return r.json();}).then(data=>{const row=(data.settings||[]).find((x:{setting_key:string})=>x.setting_key==="workspace_customization");setWorkspaceConfig(mergeWorkspaceConfig(row?.setting_value));}).catch(()=>{});},[]);
-  const customizedNav=workspaceConfig.menuItems.filter(item=>item.visible).sort((a,b)=>a.order-b.order).map(item=>{const existing=nav.find(n=>n.id===item.id);return existing?{...existing,label:item.label}:{id:item.id as Tab,label:item.label,icon:LayoutDashboard};});
+  useEffect(()=>{const load=()=>fetch("/api/data/settings",{cache:"no-store"}).then(async r=>{if(!r.ok)throw new Error("settings");return r.json();}).then(data=>{const row=(data.settings||[]).find((x:{setting_key:string})=>x.setting_key==="workspace_customization");setWorkspaceConfig(mergeWorkspaceConfig(row?.setting_value));}).catch(()=>{});load();window.addEventListener("deskai:workspace-customization-updated",load);return()=>window.removeEventListener("deskai:workspace-customization-updated",load);},[]);
+  const customizedNav=workspaceConfig.menuItems.filter(item=>item.visible||item.id==="settings").sort((a,b)=>a.order-b.order).map(item=>{const existing=nav.find(n=>n.id===item.id);return existing?{...existing,label:item.label}:{id:item.id as Tab,label:item.label,icon:LayoutDashboard};});
   const title = customizedNav.find(n=>n.id===tab)?.label || "Пользовательский раздел";
   return <div className="app-shell">
     <aside className={mobileOpen?"sidebar open":"sidebar"}>
