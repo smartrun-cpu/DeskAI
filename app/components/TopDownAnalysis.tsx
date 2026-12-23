@@ -5,15 +5,10 @@ import { ClipboardList, RotateCcw, Save, ShieldCheck, SlidersHorizontal } from "
 import WorkspaceCustomizer from "./WorkspaceCustomizer";
 import { mergeWorkspaceConfig } from "@/lib/workspace-config";
 
-type Frame = { timeframe: string; bias: string; structure: string; levels: string; notes: string };
+type Frame = { timeframe: string; bias: string; structure: string; levels: string; notes: string; customFields?: Record<string,string> };
 type Analysis = { id: string; title: string; date: string; frames: Frame[]; summary: string };
 
-const defaults: Frame[] = [
-  { timeframe: "Weekly", bias: "", structure: "", levels: "", notes: "" },
-  { timeframe: "Daily", bias: "", structure: "", levels: "", notes: "" },
-  { timeframe: "4H", bias: "", structure: "", levels: "", notes: "" },
-  { timeframe: "1H", bias: "", structure: "", levels: "", notes: "" }
-];
+const defaults: Frame[] = ["MN","W1","D1","H4","H1","M15"].map(timeframe=>({timeframe,bias:"",structure:"",levels:"",notes:""}));
 const STORAGE_KEY = "trading-desk-topdown-v1";
 
 export default function TopDownAnalysis() {
@@ -25,6 +20,13 @@ export default function TopDownAnalysis() {
   const [message, setMessage] = useState("");
   const [syncStatus, setSyncStatus] = useState("Подключение к облачному хранилищу...");
   const [showCustomizer,setShowCustomizer]=useState(false);
+  const [workspaceConfig,setWorkspaceConfig]=useState(mergeWorkspaceConfig(null));
+
+  useEffect(()=>{
+    let active=true;
+    fetch("/api/data/settings",{cache:"no-store"}).then(async r=>{if(!r.ok)throw new Error("settings");return r.json();}).then(data=>{const row=(data.settings||[]).find((x:{setting_key:string})=>x.setting_key==="workspace_customization");const config=mergeWorkspaceConfig(row?.setting_value);if(active){setWorkspaceConfig(config);const timeframes=config.timeframes.filter(x=>x.visible).sort((a,b)=>a.order-b.order);if(timeframes.length)setFrames(timeframes.map(x=>({timeframe:x.label,bias:"",structure:"",levels:"",notes:""})));}}).catch(()=>{});
+    return()=>{active=false;};
+  },[]);
 
   useEffect(() => {
     let active = true;
@@ -137,16 +139,13 @@ export default function TopDownAnalysis() {
 
     <section className="panel topdown-intro">
       <label className="topdown-title">Название разбора<input value={title} onChange={(event) => setTitle(event.target.value)} placeholder="Например, DAX40 · обзор недели"/></label>
-      <div className="topdown-flow"><span>Weekly</span><i>→</i><span>Daily</span><i>→</i><span>4H</span><i>→</i><span>1H</span></div>
+      <div className="topdown-flow">{frames.map((frame,index)=><span key={frame.timeframe}>{index>0&&<i>→</i>}{frame.timeframe}</span>)}</div>
     </section>
 
     <div className="topdown-grid">
       {frames.map((frame, index) => <section className="panel topdown-frame" key={frame.timeframe}>
         <div className="topdown-frame-head"><div><span className="frame-index">0{index + 1}</span><h2>{frame.timeframe}</h2></div><span className="frame-role">{index === 0 ? "Общий контекст" : index === 1 ? "Дневная структура" : index === 2 ? "Рабочий диапазон" : "Локальная картина"}</span></div>
-        <label>Наблюдаемый контекст<textarea rows={2} value={frame.bias} onChange={(event) => updateFrame(index, "bias", event.target.value)} placeholder="Что видно на этом масштабе?"/></label>
-        <label>Структура<textarea rows={2} value={frame.structure} onChange={(event) => updateFrame(index, "structure", event.target.value)} placeholder="Последовательность swing high / swing low, пробои..."/></label>
-        <label>Уровни и диапазоны<textarea rows={2} value={frame.levels} onChange={(event) => updateFrame(index, "levels", event.target.value)} placeholder="Уровни, границы диапазона, экстремумы..."/></label>
-        <label>Дополнительные заметки<textarea rows={2} value={frame.notes} onChange={(event) => updateFrame(index, "notes", event.target.value)} placeholder="Что важно проверить на следующем масштабе?"/></label>
+        {workspaceConfig.topdownFields.filter(item=>item.visible).sort((a,b)=>a.order-b.order).map(item=><label key={item.id}>{item.label}<textarea rows={2} value={["bias","structure","levels","notes"].includes(item.id)?String((frame as Record<string,unknown>)[item.id]||""):String(frame.customFields?.[item.id]||"")} onChange={event=>{if(["bias","structure","levels","notes"].includes(item.id))updateFrame(index,item.id as keyof Frame,event.target.value);else setFrames(current=>current.map((row,i)=>i===index?{...row,customFields:{...(row.customFields||{}),[item.id]:event.target.value}}:row));}} placeholder="Добавь наблюдение или заметку..."/></label>)}
       </section>)}
     </div>
 
