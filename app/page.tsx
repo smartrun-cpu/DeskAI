@@ -6,7 +6,7 @@ import Playbook from "./components/Playbook";
 import TopDownAnalysis from "./components/TopDownAnalysis";
 import MarketProfile from "./components/MarketProfile";
 import EdgeDatabase from "./components/EdgeDatabase";
-import ScreenshotAnalysis from "./components/ScreenshotAnalysis";
+import ScreenshotAnalysis from "./components/ScreenshotAnalysis";\nimport WorkspaceCustomizer from "./components/WorkspaceCustomizer";
 import {
   Activity, BarChart3, BookOpen, BrainCircuit, Cable, CandlestickChart, FileImage,
   ChevronDown, CircleHelp, Database, LayoutDashboard, Menu, Newspaper,
@@ -147,7 +147,7 @@ export default function Home() {
       <div className="sidebar-bottom"><div className="plan-card"><div className="plan-icon"><Wallet size={16}/></div><b>Ваше пространство</b><span>Локальный прототип</span><div className="plan-line"/></div><button className="nav-item"><Languages size={17}/><span>Русский / Українська</span><ChevronDown size={14}/></button><div className="user-row"><div className="avatar">TD</div><div><b>Trader</b><span>Личный кабинет</span></div><Settings size={16}/></div></div>
     </aside>
     <main className="main-area"><Header title={title}/><button className="mobile-menu" onClick={()=>setMobileOpen(!mobileOpen)}><Menu size={19}/></button><div className="page-content">
-      {tab==="overview"?<Overview/>:tab==="ai"?<AIHub/>:tab==="mcp"?<MCPHub/>:tab==="data"?<DataHub/>:tab==="topdown"?<TopDownAnalysis/>:tab==="journal"?<TradeJournal/>:tab==="playbook"?<Playbook/>:tab==="marketprofile"?<MarketProfile/>:tab==="edge"?<EdgeDatabase/>:tab==="screenshots"?<ScreenshotAnalysis/>:<Placeholder title="Настройки" desc="Язык, профиль, безопасность и параметры платформы."/>}
+      {tab==="overview"?<Overview/>:tab==="ai"?<AIHub/>:tab==="mcp"?<MCPHub/>:tab==="data"?<DataHub/>:tab==="topdown"?<TopDownAnalysis/>:tab==="journal"?<TradeJournal/>:tab==="playbook"?<Playbook/>:tab==="marketprofile"?<MarketProfile/>:tab==="edge"?<EdgeDatabase/>:tab==="screenshots"?<ScreenshotAnalysis/>:<WorkspaceCustomizer scope="all"/>}
       <footer>TRADING DESK <span>•</span> Prototype 0.1.0 <span>•</span> Реальные данные не подключены</footer>
     </div></main>
   </div>;
