@@ -5,11 +5,61 @@ import { Plus, Save, Trash2, RotateCcw, Upload, Image as ImageIcon } from "lucid
 
 type RecordItem={id:string;instrument:string;timeframe:string;level_type:string;price:number|null;status:string;storyline:string;note:string;checklist:Record<string,boolean>;screenshot_path?:string|null;deleted_at?:string|null;imageUrl?:string};
 const defaultRuleGroups=[
- {title:"Основа и цена",items:["OHLC: Open, High, Low, Close","Price Rejection: длинный фитиль и закрытие в сторону отклонения","Линейный график: анализ тел, без фитилей","Уровни A/V по закрытию и открытию тел"]},
- {title:"Типы SNR",items:["Classic / Regular SNR","RBS: Resistance Becomes Support","SBR: Support Becomes Resistance","QML: Quasimodo Level","Gap SNR: HTF Gap = LTF Breakout"]},
- {title:"Состояние и касания",items:["Fresh / Unfresh","Touch: первый контакт фитилём","Miss: фитили не касаются уровня до возврата","Первый контакт телом отмечен как недействительный сетап"]},
- {title:"Паттерны и подтверждения",items:["Engulfing: тело первой свечи полностью поглощено второй","Hidden Engulfing: HTF Gap содержит LTF Engulfing","Trendline: точки 1 и 3, точка 2 для перемещения","Confluences: совпадение 2–3 факторов"]},
- {title:"Контекст",items:["Storyline между уровнями старшего ТФ","MTF: Weekly направление, Daily ретрейсмент, H4/H1 подтверждение","Roadblocks на младшем ТФ","Правило 2 TF: Weekly→H4, Daily→H1"]}
+ {title:"OHLC и Price Rejection",items:[
+  "Свечной график показывает Open, High, Low и Close (OHLC).",
+  "Линейный график отображает тела через Open/Close и игнорирует фитили.",
+  "Price Rejection: рынок пытается дойти до зоны, но отклоняется; остаётся длинный верхний или нижний фитиль.",
+  "Свеча Price Rejection имеет более толстое тело, закрывающееся в направлении отклонения."
+ ]},
+ {title:"Построение SNR и типы",items:[
+  "Фокус уровней SNR: закрытие предыдущей свечи и открытие следующей; фитили игнорируются.",
+  "Resistance A: линия от Close бычьей свечи к Open следующей медвежьей свечи.",
+  "Support V: линия от Close медвежьей свечи к Open следующей бычьей свечи.",
+  "Classic / Regular SNR: обычный уровень, где цена касается и отскакивает.",
+  "Flipped SNR: пробитый уровень меняет роль.",
+  "RBS: Resistance Becomes Support.",
+  "SBR: Support Becomes Resistance.",
+  "QML: пик головы формирует уровень, который затем ретестуется.",
+  "Gap SNR: HTF Gap является скрытой зоной; на LTF проявляется как breakout. HTF Gap SNR = LTF Breakout."
+ ]},
+ {title:"Fresh / Unfresh, Touch и Miss",items:[
+  "Fresh SNR: не пробит фитилём; пробой телом всё ещё считается Fresh.",
+  "Unfresh SNR: уровень пробит фитилём.",
+  "Touch: первый контакт уровня должен быть фитилём, не телом.",
+  "Первый Touch телом считается недействительным; второй и третий Touch фитилём считаются действительными.",
+  "Liquidity Sweep может служить дополнительным подтверждением Touch.",
+  "Miss: после формирования SNR цена отходит, а фитили следующих свечей не касаются уровня до возврата.",
+  "При новом Touch первая свеча может закрыться за уровнем, но вторая не должна закрыться за ним.",
+  "При HTF Price Rejection на Weekly/Daily/H4 можно перейти на младший ТФ и искать breakout, не ожидая закрытия HTF свечи."
+ ]},
+ {title:"Engulfing и Hidden Engulfing",items:[
+  "Engulfing: всё тело первой свечи полностью поглощено телом второй.",
+  "Engulfing используется для разметки зоны и подтверждения входа при её ретесте.",
+  "Вариации: Bullish Engulfing, Bearish Engulfing и Gap Engulfing.",
+  "Hidden Engulfing: HTF Gap содержит LTF Engulfing. HTF Gap SNR = LTF Engulfing."
+ ]},
+ {title:"Trendline и Confluences",items:[
+  "Trendline — угловой SNR; пересечение Trendline и SNR описано как Marriage Concept.",
+  "Для Trendline сначала используется линейный график, затем свечной.",
+  "В Trendline важны точки 1 и 3; точка 2 используется для перемещения линии.",
+  "Trendline соединяет минимум два уровня SNR вверх или вниз.",
+  "Контакт для сетапа: Touch фитилём SNR в точке 3 Trendline.",
+  "Типы Trendline: Regular, Breakout и Trendline Divergence.",
+  "Confluence: два или три совпадающих фактора, например SNR + Trendline или два SNR.",
+  "QML + Trendline: пик QML является Engulfing и затем ретестуется."
+ ]},
+ {title:"Storyline, MTF, Roadblocks и 2 TF",items:[
+  "Storyline: направление движения от одного уровня к следующему; Monthly→Monthly, Weekly→Weekly, Daily→Daily и далее H4/H1/M30.",
+  "Направление Storyline подтверждается BO (RBS/SBR) на один или два ТФ ниже HTF KL.",
+  "MTF: Monthly — непоследовательный для направления; Weekly — главный; Daily — ретрейсмент и препятствия для Weekly.",
+  "MTF: H4 — подтверждение и препятствия (Gap) для Daily/Weekly; H1 — проверка действительности направления через фитиль или Gap candle.",
+  "MTF: M30/M15 — уточнение входов; M5 — скальпинг.",
+  "Roadblocks: препятствия или pullbacks внутри Storyline на младшем ТФ, на один шаг ниже HTF.",
+  "Правило 2 TF: после Touch свежего HTF SNR с wick rejection перейти на два ТФ ниже для breakout; LTF SNR не обязательно должен быть Fresh.",
+  "Weekly Setup = H4 Confirmation.",
+  "Daily Setup = H1 Confirmation.",
+  "После LTF breakout ожидается pullback к правому плечу или QML."
+ ]}
 ];
 export default function MSNR(){
  const [items,setItems]=useState<RecordItem[]>([]),[deleted,setDeleted]=useState<RecordItem[]>([]);
