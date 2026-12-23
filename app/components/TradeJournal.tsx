@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useEffect, useMemo, useState } from "react";
+import { ChangeEvent, FormEvent, useEffect, useMemo, useState } from "react";
 import { Download, Plus, Search, Trash2, X, SlidersHorizontal } from "lucide-react";
 import WorkspaceCustomizer from "./WorkspaceCustomizer";
 import { DEFAULT_WORKSPACE_CONFIG, mergeWorkspaceConfig, WorkspaceConfig, ConfigItem } from "@/lib/workspace-config";
@@ -16,7 +16,7 @@ const fmtR=(value:number|null)=>value===null?"—":`${value>0?"+":""}${value.toF
 const builtinIds=new Set(["date","instrument","direction","setup","entry","stop","exit","resultR","notes"]);
 function csvCell(value:unknown){let text=String(value??"");if(typeof value==="string"&&/^[=+@\\t\\r]/.test(text))text="'"+text;return '"'+text.replace(/"/g,'""')+'"';}
 function renderCustomInput(field:ConfigItem,value:unknown,onChange:(value:unknown)=>void){
-  const common={value:String(value??""),onChange:(e:React.ChangeEvent<HTMLInputElement|HTMLTextAreaElement|HTMLSelectElement>)=>onChange(field.type==="checkbox"?(e.target as HTMLInputElement).checked:e.target.value)};
+  const common={value:String(value??""),onChange:(e:ChangeEvent<HTMLInputElement|HTMLTextAreaElement|HTMLSelectElement>)=>onChange(field.type==="checkbox"?(e.target as HTMLInputElement).checked:e.target.value)};
   if(field.type==="checkbox")return <input type="checkbox" checked={Boolean(value)} onChange={e=>onChange(e.target.checked)}/>;
   if(field.type==="select")return <select {...common}><option value="">Не выбрано</option>{(field.options||[]).map(option=><option key={option} value={option}>{option}</option>)}</select>;
   if(field.type==="textarea")return <textarea rows={2} {...common}/>;
