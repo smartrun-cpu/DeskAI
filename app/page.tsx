@@ -1,12 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import TradeJournal from "./components/TradeJournal";
 import Playbook from "./components/Playbook";
 import TopDownAnalysis from "./components/TopDownAnalysis";
 import MarketProfile from "./components/MarketProfile";
 import EdgeDatabase from "./components/EdgeDatabase";
 import ScreenshotAnalysis from "./components/ScreenshotAnalysis";\nimport WorkspaceCustomizer from "./components/WorkspaceCustomizer";
+import { mergeWorkspaceConfig } from "@/lib/workspace-config";
 import {
   Activity, BarChart3, BookOpen, BrainCircuit, Cable, CandlestickChart, FileImage,
   ChevronDown, CircleHelp, Database, LayoutDashboard, Menu, Newspaper,
@@ -138,16 +139,19 @@ function Placeholder({ title, desc }: { title: string; desc: string }) {
 export default function Home() {
   const [tab,setTab] = useState<Tab>("overview");
   const [mobileOpen,setMobileOpen] = useState(false);
-  const title = nav.find(n=>n.id===tab)?.label || "Обзор рынка";
+  const [workspaceConfig,setWorkspaceConfig]=useState(mergeWorkspaceConfig(null));
+  useEffect(()=>{fetch("/api/data/settings",{cache:"no-store"}).then(async r=>{if(!r.ok)throw new Error("settings");return r.json();}).then(data=>{const row=(data.settings||[]).find((x:{setting_key:string})=>x.setting_key==="workspace_customization");setWorkspaceConfig(mergeWorkspaceConfig(row?.setting_value));}).catch(()=>{});},[]);
+  const customizedNav=workspaceConfig.menuItems.filter(item=>item.visible).sort((a,b)=>a.order-b.order).map(item=>{const existing=nav.find(n=>n.id===item.id);return existing?{...existing,label:item.label}:{id:item.id as Tab,label:item.label,icon:LayoutDashboard};});
+  const title = customizedNav.find(n=>n.id===tab)?.label || "Пользовательский раздел";
   return <div className="app-shell">
     <aside className={mobileOpen?"sidebar open":"sidebar"}>
       <div className="brand"><div className="brand-symbol"><Activity size={19}/></div><div><b>TRADING DESK</b><span>AI MARKET WORKSPACE</span></div><button className="collapse" onClick={()=>setMobileOpen(false)}><PanelLeftClose size={17}/></button></div>
       <div className="workspace-label">WORKSPACE</div>
-      <nav>{nav.map(n=>{const Icon=n.icon;return <button key={n.id} onClick={()=>{setTab(n.id);setMobileOpen(false)}} className={tab===n.id?"nav-item active":"nav-item"}><Icon size={17}/><span>{n.label}</span>{n.id==="ai"||n.id==="mcp"?<i className="nav-new"/>:null}</button>})}</nav>
+      <nav>{customizedNav.map(n=>{const Icon=n.icon;return <button key={n.id} onClick={()=>{setTab(n.id);setMobileOpen(false)}} className={tab===n.id?"nav-item active":"nav-item"}><Icon size={17}/><span>{n.label}</span>{n.id==="ai"||n.id==="mcp"?<i className="nav-new"/>:null}</button>})}</nav>
       <div className="sidebar-bottom"><div className="plan-card"><div className="plan-icon"><Wallet size={16}/></div><b>Ваше пространство</b><span>Локальный прототип</span><div className="plan-line"/></div><button className="nav-item"><Languages size={17}/><span>Русский / Українська</span><ChevronDown size={14}/></button><div className="user-row"><div className="avatar">TD</div><div><b>Trader</b><span>Личный кабинет</span></div><Settings size={16}/></div></div>
     </aside>
     <main className="main-area"><Header title={title}/><button className="mobile-menu" onClick={()=>setMobileOpen(!mobileOpen)}><Menu size={19}/></button><div className="page-content">
-      {tab==="overview"?<Overview/>:tab==="ai"?<AIHub/>:tab==="mcp"?<MCPHub/>:tab==="data"?<DataHub/>:tab==="topdown"?<TopDownAnalysis/>:tab==="journal"?<TradeJournal/>:tab==="playbook"?<Playbook/>:tab==="marketprofile"?<MarketProfile/>:tab==="edge"?<EdgeDatabase/>:tab==="screenshots"?<ScreenshotAnalysis/>:<WorkspaceCustomizer scope="all"/>}
+      {tab==="overview"?<Overview/>:tab==="ai"?<AIHub/>:tab==="mcp"?<MCPHub/>:tab==="data"?<DataHub/>:tab==="topdown"?<TopDownAnalysis/>:tab==="journal"?<TradeJournal/>:tab==="playbook"?<Playbook/>:tab==="marketprofile"?<MarketProfile/>:tab==="edge"?<EdgeDatabase/>:tab==="screenshots"?<ScreenshotAnalysis/>:tab==="settings"?<WorkspaceCustomizer scope="all"/>:<Placeholder title={title} desc="Пользовательский раздел рабочего пространства."/>}
       <footer>TRADING DESK <span>•</span> Prototype 0.1.0 <span>•</span> Реальные данные не подключены</footer>
     </div></main>
   </div>;
