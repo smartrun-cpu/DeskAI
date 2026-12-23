@@ -155,7 +155,7 @@ export default function EdgeDatabase() {
 
   return <>
     <div className="page-heading">
-      <div><div className="eyebrow">RESEARCH & EVIDENCE</div><h1>Edge Database</h1><p>База наблюдений для проверки и сравнения повторяющихся рыночных сценариев.</p></div>
+      <div><div className="eyebrow">RESEARCH & EVIDENCE</div><h1>{t("Edge Database")}</h1><p>База наблюдений для проверки и сравнения повторяющихся рыночных сценариев.</p></div>
       <div className="journal-actions">
         <button className="secondary" onClick={()=>setShowCustomizer(true)}><SlidersHorizontal size={15}/> {t("Настроить")}</button>
         <button className="secondary" onClick={exportCsv} disabled={!filtered.length}><Download size={15}/> {t("Экспорт CSV")}</button>
@@ -190,7 +190,7 @@ export default function EdgeDatabase() {
     </section>}
 
     <section className="panel journal-table-panel">
-      <div className="journal-toolbar"><div><h2>База наблюдений</h2><p>{filtered.length} из {items.length} записей</p></div>
+      <div className="journal-toolbar"><div><h2>{t("База наблюдений")}</h2><p>{filtered.length} из {items.length} записей</p></div>
         <div className="journal-filters"><label className="search-field"><Search size={15}/><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Поиск по модели, контексту..." /></label>
           <select value={filter} onChange={(e) => setFilter(e.target.value)}><option value="all">Все результаты</option><option value="confirmed">Подтверждено</option><option value="not-confirmed">Не подтвердилось</option><option value="unclear">Неясно</option></select>
         </div>
