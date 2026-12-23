@@ -71,6 +71,8 @@ function Stat({ label, value, change, positive }: { label: string; value: string
 
 function Overview({config}:{config:ReturnType<typeof mergeWorkspaceConfig>}) {
   const [showCustomizer,setShowCustomizer]=useState(false);
+  const [instrument,setInstrument]=useState(config.instrumentCatalog.find(x=>x.visible)?.label||"");
+  useEffect(()=>{const symbols=config.instrumentCatalog.filter(x=>x.visible).sort((a,b)=>a.order-b.order);if(symbols.length&&!symbols.some(x=>x.label===instrument))setInstrument(symbols[0].label);},[config.instrumentCatalog,instrument]);
   const item=(id:string)=>config.overviewBlocks.find(x=>x.id===id);
   const visible=(id:string)=>item(id)?.visible!==false;
   const order=(id:string)=>item(id)?.order??0;
@@ -85,7 +87,7 @@ function Overview({config}:{config:ReturnType<typeof mergeWorkspaceConfig>}) {
       {visible("chart")&&<section className="panel overview-block" style={{order:order("chart")}}>
         <div className="panel-head"><div><h2>{label("chart","Market workspace")}</h2><p>График и рабочие инструменты</p></div><div className="settings-actions"><button className="icon-btn" title="Настроить этот блок" onClick={()=>setShowCustomizer(true)}><SlidersHorizontal size={14}/></button><button className="tag-btn">TradingView <ExternalLink size={13}/></button></div></div>
         <div className="chart-placeholder"><div className="chart-watermark"><CandlestickChart size={32}/><b>График будет подключён здесь</b><span>TradingView Widget или собственный Datafeed</span></div><div className="chart-grid-lines"><i/><i/><i/><i/></div></div>
-        <div className="chart-foot"><span>Источник данных: не выбран</span><span>Таймфрейм: 1H</span><span>Инструмент: выбрать</span></div>
+        <div className="chart-foot"><span>Источник данных: не выбран</span><span>Таймфрейм: 1H</span><label>{t("Инструмент")} <select value={instrument} onChange={e=>setInstrument(e.target.value)}>{config.instrumentCatalog.filter(x=>x.visible).sort((a,b)=>a.order-b.order).map(x=><option key={x.id} value={x.label}>{x.label}</option>)}</select></label></div>
       </section>}
       {visible("connections")&&<section className="panel overview-block" style={{order:order("connections")}}>
         <div className="panel-head"><div><h2>{label("connections","Подключения")}</h2><p>Состояние интеграций</p></div><div className="settings-actions"><button className="icon-btn" title="Настроить этот блок" onClick={()=>setShowCustomizer(true)}><SlidersHorizontal size={14}/></button><Plug size={17} className="muted"/></div></div>
