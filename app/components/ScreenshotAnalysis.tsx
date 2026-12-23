@@ -57,7 +57,8 @@ export default function ScreenshotAnalysis() {
   const [showCustomizer,setShowCustomizer]=useState(false);
 
   useEffect(() => {
-    fetch("/api/data/settings",{cache:"no-store"}).then(async r=>{if(!r.ok)throw new Error("settings");return r.json();}).then(data=>{const row=(data.settings||[]).find((x:{setting_key:string})=>x.setting_key==="workspace_customization");const config=mergeWorkspaceConfig(row?.setting_value);const list=config.timeframes.filter(x=>x.visible).sort((a,b)=>a.order-b.order).map(x=>x.label);const symbols=config.lists.instruments;if(list.length){setTimeframes(list);setTimeframe(list[0]);}if(symbols.length){setInstruments(symbols);setInstrument(symbols[0]);}}).catch(()=>{});
+    const loadConfig=()=>fetch("/api/data/settings",{cache:"no-store"}).then(async r=>{if(!r.ok)throw new Error("settings");return r.json();}).then(data=>{const row=(data.settings||[]).find((x:{setting_key:string})=>x.setting_key==="workspace_customization");const config=mergeWorkspaceConfig(row?.setting_value);const list=config.timeframes.filter(x=>x.visible).sort((a,b)=>a.order-b.order).map(x=>x.label);const symbols=config.lists.instruments;if(list.length){setTimeframes(list);setTimeframe(current=>list.includes(current)?current:list[0]);}if(symbols.length){setInstruments(symbols);setInstrument(current=>symbols.includes(current)?current:symbols[0]);}}).catch(()=>{});
+    loadConfig();window.addEventListener("deskai:workspace-customization-updated",loadConfig);
     fetch("/api/ai/screenshot-analysis")
       .then(async (response) => {
         if (!response.ok) throw new Error("Не удалось загрузить историю.");
