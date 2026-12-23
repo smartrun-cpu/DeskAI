@@ -5,7 +5,7 @@ import { DEFAULT_WORKSPACE_CONFIG, mergeWorkspaceConfig, WorkspaceConfig, Config
 import { Plus, RotateCcw, Save, X, ChevronUp, ChevronDown, Eye, EyeOff, Trash2 } from "lucide-react";
 import { t } from "@/lib/i18n";
 
-type Scope = "all" | "journal" | "edge" | "topdown" | "layout" | "overview" | "screenshots" | "msnr";
+type Scope = "all" | "journal" | "edge" | "topdown" | "layout" | "overview" | "screenshots" | "msnr" | "strategies";
 type SectionKey = "topdownTimeframes" | "screenshotTimeframes" | "msnrTimeframes" | "strategyTimeframes" | "journalFields" | "edgeFields" | "topdownFields" | "menuItems" | "overviewBlocks";
 const sections: Array<{key:SectionKey;title:string;scope:Scope}> = [
   {key:"topdownTimeframes",title:"Таймфреймы",scope:"topdown"},
