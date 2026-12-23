@@ -16,7 +16,8 @@ export default function Strategies(){
  const active=useMemo(()=>strategies.find(x=>x.id===selected),[strategies,selected]);
  const currentMaterials=materials.filter(x=>x.strategy_id===selected),currentExamples=examples.filter(x=>x.strategy_id===selected),currentReports=reports.filter(x=>x.strategy_id===selected);
  async function load(){const r=await fetch(api,{cache:"no-store"});const d=await r.json();if(!r.ok)throw new Error(d.error||"Не удалось загрузить данные.");setStrategies(d.strategies||[]);setMaterials(d.materials||[]);setExamples(d.examples||[]);setReports(d.reports||[]);setSelected(v=>v||d.strategies?.find((x:Strategy)=>x.status==="active")?.id||"");}
- useEffect(()=>{load().catch(e=>setError(e.message));},[]);\n useEffect(()=>{if(active){setTitle(active.title);setDescription(active.description);}},[active?.id,active?.title,active?.description]);
+ useEffect(()=>{load().catch(e=>setError(e.message));},[]);
+ useEffect(()=>{if(active){setTitle(active.title);setDescription(active.description);}},[active?.id,active?.title,active?.description]);
  async function send(body:any){const r=await fetch(api,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});const d=await r.json();if(!r.ok)throw new Error(d.error||"Ошибка сохранения.");return d;}
  async function createStrategy(){setBusy(true);setError("");try{const d=await send({action:"create",title:newTitle,description:newDescription});setNewTitle("");setNewDescription("");await load();setSelected(d.item.id);setMessage("Стратегия создана.");}catch(e:any){setError(e.message);}finally{setBusy(false);}}
  async function saveStrategy(){if(!active)return;setBusy(true);try{await send({action:"update",id:selected,title,description});await load();setMessage("Изменения сохранены.");}catch(e:any){setError(e.message);}finally{setBusy(false);}}
