@@ -135,7 +135,8 @@ function MCPHub() {
     {shown("servers")&&<><div className="section-title"><h2>Подключённые серверы</h2><span>{servers.length} в этом сеансе</span></div>
     {servers.length===0?<div className="panel empty-state wide"><Cable size={26}/><b>Серверы ещё не добавлены</b><span>Добавьте TradingView MCP или собственный MCP endpoint.</span></div>:servers.map((s,i)=><div className="panel server-row" key={i}><div className="connection-icon"><Cable size={17}/></div><div className="connection-text"><b>{s.name}</b><span>{s.url}</span><small>{s.status}</small></div><span className="read-only">READ ONLY</span></div>)}
     </>}
-    {shown("guide")&&<section className="panel info-panel"><h2>Как будет работать подключение</h2><ol><li>Сервер регистрируется в MCP Hub.</li><li>Платформа получает список доступных инструментов.</li><li>Администратор разрешает конкретные инструменты.</li><li>AI-модели вызывают только разрешённые инструменты через серверный шлюз.</li></ol></section>
+    {shown("guide")&&<section className="panel info-panel"><h2>Как будет работать подключение</h2><ol><li>Сервер регистрируется в MCP Hub.</li><li>Платформа получает список доступных инструментов.</li><li>Администратор разрешает конкретные инструменты.</li><li>AI-модели вызывают только разрешённые инструменты через серверный шлюз.</li></ol></section>}
+    {showCustomizer&&<ModuleBlockCustomizer moduleKey="mcp" title="Настроить MCP Hub" defaults={mcpBlockDefaults} onClose={()=>setShowCustomizer(false)}/>}
   </>;
 }
 
