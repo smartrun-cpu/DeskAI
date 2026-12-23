@@ -11,7 +11,8 @@ const ALLOWED_KEYS = new Set([
   "display_preferences",
   "workspace_customization",
   "site_preferences",
-  "msnr_rules"
+  "msnr_rules",
+  "module_customization"
 ]);
 
 function validValue(value: unknown): boolean {
