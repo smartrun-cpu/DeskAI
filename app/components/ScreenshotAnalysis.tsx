@@ -113,7 +113,7 @@ export default function ScreenshotAnalysis() {
     <>
       <div className="page-heading"><div><div className="eyebrow">AI VISUAL REVIEW</div><h1>Анализ скриншотов</h1><p>Учебное сопоставление до четырёх изображений с сохранением результата в Supabase.</p></div><div className="journal-actions"><button className="secondary" onClick={()=>setShowCustomizer(true)}><SlidersHorizontal size={15}/> Настроить списки</button><button className="secondary" onClick={()=>setShowModuleCustomizer(true)}>Настроить блоки</button></div></div>
       <div className="notice"><FileImage size={18}/><div><b>Приватность и ограничения</b><span>Изображения сжимаются в браузере и передаются AI-провайдеру с серверной стороны. В Supabase сохраняются только текст разбора и метаданные. Лимит: 10 запросов в день. Это учебное описание, не торговый сигнал.</span></div></div>
-      <section className="panel form-panel">
+      {moduleShown("form")&&<section className="panel form-panel">
         <h2>Новый разбор</h2>
         <form onSubmit={submit}>
           <div className="screenshot-fields">
@@ -131,14 +131,15 @@ export default function ScreenshotAnalysis() {
           <div className="form-actions"><button className="primary" type="submit" disabled={files.length === 0 || busy}>{busy ? <><LoaderCircle size={16} className="spin"/> Сжатие и анализ...</> : <><FileImage size={16}/> Разобрать изображения</>}</button></div>
         </form>
         {error && <p role="alert" className="screenshot-error">{error}</p>}
-      </section>
-      {latest && <section className="panel screenshot-result"><div className="panel-head"><div><h2>Результат</h2><p>{latest.screenshot_name} · {latest.instrument} · {latest.timeframe} · {latest.model_name}</p></div><span className="status-pill">Сохранено</span></div><pre>{latest.analysis_text}</pre></section>}
-      <section className="panel">
+      </section>}
+      {moduleShown("result")&&latest && <section className="panel screenshot-result"><div className="panel-head"><div><h2>Результат</h2><p>{latest.screenshot_name} · {latest.instrument} · {latest.timeframe} · {latest.model_name}</p></div><span className="status-pill">Сохранено</span></div><pre>{latest.analysis_text}</pre></section>}
+      {moduleShown("history")&&<section className="panel">
         <div className="panel-head"><div><h2>История</h2><p>Последние 20 сохранённых разборов</p></div><History size={17} className="muted"/></div>
         {items.length === 0 ? <div className="empty-state"><History size={24}/><b>Сохранённых разборов пока нет</b><span>После анализа результат появится здесь.</span></div> :
           <div className="screenshot-history">{items.map((item) => <article key={item.id}><div><b>{item.screenshot_name}</b><small>{item.instrument} · {item.timeframe} · {item.screenshot_count} изображ. · {formatSiteDateTime(item.created_at)}</small></div><details><summary>Показать разбор</summary><pre>{item.analysis_text}</pre></details></article>)}</div>}
-      </section>
+      </section>}
       {showCustomizer&&<WorkspaceCustomizer scope="screenshots" onClose={()=>setShowCustomizer(false)}/>}
+      {showModuleCustomizer&&<ModuleBlockCustomizer moduleKey="screenshots" title="Настроить анализ скриншотов" defaults={moduleDefaults} onClose={()=>setShowModuleCustomizer(false)}/>}
     </>
   );
 }
