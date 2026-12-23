@@ -166,9 +166,9 @@ export default function EdgeDatabase() {
 
     <div className="journal-stats edge-stats">
       <div className="stat-card"><div className="stat-label">Всего наблюдений</div><div className="stat-value">{items.length}</div><div className="stat-change neutral">Все записи</div></div>
-      <div className="stat-card"><div className="stat-label">Подтверждено</div><div className="stat-value">{confirmed}</div><div className="stat-change up">Отмечено вручную</div></div>
-      <div className="stat-card"><div className="stat-label">Не подтвердилось</div><div className="stat-value">{rejected}</div><div className="stat-change down">Отмечено вручную</div></div>
-      <div className="stat-card"><div className="stat-label">Неясный результат</div><div className="stat-value">{unresolved}</div><div className="stat-change neutral">Требует дополнительной проверки</div></div>
+      <div className="stat-card"><div className="stat-label">{t("Подтверждено")}</div><div className="stat-value">{confirmed}</div><div className="stat-change up">Отмечено вручную</div></div>
+      <div className="stat-card"><div className="stat-label">{t("Не подтвердилось")}</div><div className="stat-value">{rejected}</div><div className="stat-change down">Отмечено вручную</div></div>
+      <div className="stat-card"><div className="stat-label">{t("Неясно")}</div><div className="stat-value">{unresolved}</div><div className="stat-change neutral">Требует дополнительной проверки</div></div>
     </div>
 
     {showForm && <section className="panel journal-form-panel">
