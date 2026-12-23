@@ -144,7 +144,7 @@ export default function TopDownAnalysis() {
     <div className="notice"><ShieldCheck size={18}/><div><b>Ручной режим анализа</b><span>Поля заполняются самостоятельно. Платформа не подставляет котировки, не формирует торговые сигналы и не оценивает вероятность движения.</span></div></div>
 
     <section className="panel topdown-intro">
-      <label className="topdown-title">Название разбора<input value={title} onChange={(event) => setTitle(event.target.value)} placeholder="Например, DAX40 · обзор недели"/></label>
+      <label className="topdown-title">Название разбора<input value={title} onChange={(event) => setTitle(event.target.value)} placeholder="Например, DAX40 · обзор недели"/></label><label>{t("Инструмент")}<select value={instrument} onChange={event=>setInstrument(event.target.value)}>{workspaceConfig.instrumentCatalog.filter(x=>x.visible).sort((a,b)=>a.order-b.order).map(x=><option key={x.id} value={x.label}>{x.label}</option>)}</select></label>
       <div className="topdown-flow">{frames.map((frame,index)=><span key={frame.timeframe}>{index>0&&<i>→</i>}{frame.timeframe}</span>)}</div>
     </section>
 
