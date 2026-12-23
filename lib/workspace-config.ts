@@ -18,7 +18,7 @@ export const DEFAULT_WORKSPACE_CONFIG: WorkspaceConfig = {
   topdownFields: items([["bias","Наблюдаемый контекст","textarea"],["structure","Структура","textarea"],["levels","Уровни и диапазоны","textarea"],["notes","Дополнительные заметки","textarea"]]),
   menuItems: items([["overview","Обзор рынка"],["ai","AI Hub"],["mcp","MCP Hub"],["data","Поставщики данных"],["topdown","Top-Down Analysis"],["journal","Trade Journal"],["playbook","ICT / CRT Playbook"],["marketprofile","TPO / Order Flow"],["edge","Edge Database"],["screenshots","Анализ скриншотов"],["settings","Настройки"]]),
   overviewBlocks: items([["marketStats","Рыночные показатели"],["chart","График"],["connections","Подключения"],["aiAnalysis","AI Analysis"],["observations","Последние наблюдения"]]),
-  lists: { instruments: ["DAX40","NASDAQ","GOLD","EURUSD","BTC"], setups: ["Sweep + BOS","Breakout","Retest","Range"], outcomes: ["Подтверждено","Не подтвердилось","Неясно"] }
+  lists: { instruments: ["DAX40","NASDAQ","GOLD","EURUSD","BTC"], setups: ["Sweep + BOS","Breakout","Retest","Range"], outcomes: ["confirmed","not-confirmed","unclear"] }
 };
 export function mergeWorkspaceConfig(value: unknown): WorkspaceConfig {
   const source = value && typeof value === "object" ? value as Partial<WorkspaceConfig> : {};
