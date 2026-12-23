@@ -4,6 +4,19 @@ import { DESKAI_OWNER_ID, hasValidDeskAISession, isSameOriginMutation, supabaseR
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
+const BUCKET = "strategy-library";
+async function removePrivateObjects(paths: string[]) {
+  const base=(process.env.SUPABASE_URL||"").replace(/\\/+$/,"");
+  const key=process.env.SUPABASE_SERVICE_ROLE_KEY||"";
+  if(!base||!key) throw new Error("Storage not configured");
+  for(const path of paths){
+    const safePath=path.split("/").map(encodeURIComponent).join("/");
+    const response=await fetch(`${base}/storage/v1/object/${BUCKET}/${safePath}`,{method:"DELETE",headers:{apikey:key,Authorization:`Bearer ${key}`}});
+    if(!response.ok && response.status!==404) throw new Error("Storage delete failed");
+  }
+}
+
+
 export async function GET(request: NextRequest) {
   if (!hasValidDeskAISession(request)) return NextResponse.json({error:"Unauthorized"},{status:401});
   try {
@@ -49,6 +62,38 @@ export async function POST(request: NextRequest) {
       if (!/^[0-9a-f-]{36}$/i.test(strategyId)||!instrument||instrument.length>40||!timeframe||timeframe.length>12||!["good","error"].includes(body.quality)) return NextResponse.json({error:"Проверь инструмент, таймфрейм и пометку примера."},{status:400});
       const rows=await supabaseRequest<any[]>("strategy_examples",{method:"POST",headers:{Prefer:"return=representation"},body:JSON.stringify([{user_id:DESKAI_OWNER_ID,strategy_id:strategyId,instrument,timeframe,quality:body.quality,comment:String(body.comment||"").slice(0,4000),result:String(body.result||"").slice(0,1000)}])});
       return NextResponse.json({item:rows[0]});
+    }
+
+    if (body.action==="updateMaterial") {
+      const id=String(body.id||""),title=String(body.title||"").trim(),content=String(body.content||"").trim();
+      if(!/^[0-9a-f-]{36}$/i.test(id)||title.length>160||content.length>12000) return NextResponse.json({error:"Проверь название и текст материала."},{status:400});
+      const rows=await supabaseRequest<any[]>(`strategy_materials?id=eq.${id}&user_id=eq.${DESKAI_OWNER_ID}`,{method:"PATCH",headers:{Prefer:"return=representation"},body:JSON.stringify({title,content})});
+      return NextResponse.json({item:rows[0]||null});
+    }
+    if (body.action==="deleteMaterial") {
+      const id=String(body.id||"");
+      if(!/^[0-9a-f-]{36}$/i.test(id)) return NextResponse.json({error:"Некорректный материал."},{status:400});
+      const rows=await supabaseRequest<any[]>(`strategy_materials?id=eq.${id}&user_id=eq.${DESKAI_OWNER_ID}&select=id,storage_path`);
+      const item=rows[0]; if(!item) return NextResponse.json({error:"Материал не найден."},{status:404});
+      if(item.storage_path) await removePrivateObjects([item.storage_path]);
+      await supabaseRequest<any[]>(`strategy_materials?id=eq.${id}&user_id=eq.${DESKAI_OWNER_ID}`,{method:"DELETE"});
+      return NextResponse.json({deleted:true});
+    }
+    if (body.action==="updateExample") {
+      const id=String(body.id||""),instrument=String(body.instrument||"").trim(),timeframe=String(body.timeframe||"").trim();
+      if(!/^[0-9a-f-]{36}$/i.test(id)||!instrument||instrument.length>40||!timeframe||timeframe.length>12||!["good","error"].includes(body.quality)) return NextResponse.json({error:"Проверь инструмент, таймфрейм и оценку примера."},{status:400});
+      const rows=await supabaseRequest<any[]>(`strategy_examples?id=eq.${id}&user_id=eq.${DESKAI_OWNER_ID}`,{method:"PATCH",headers:{Prefer:"return=representation"},body:JSON.stringify({instrument,timeframe,quality:body.quality,comment:String(body.comment||"").slice(0,4000),result:String(body.result||"").slice(0,1000)})});
+      return NextResponse.json({item:rows[0]||null});
+    }
+    if (body.action==="deleteExample") {
+      const id=String(body.id||"");
+      if(!/^[0-9a-f-]{36}$/i.test(id)) return NextResponse.json({error:"Некорректный пример."},{status:400});
+      const images=await supabaseRequest<any[]>(`strategy_materials?example_id=eq.${id}&user_id=eq.${DESKAI_OWNER_ID}&select=id,storage_path`);
+      const paths=images.map(x=>x.storage_path).filter(Boolean);
+      if(paths.length) await removePrivateObjects(paths);
+      if(images.length) await supabaseRequest<any[]>(`strategy_materials?example_id=eq.${id}&user_id=eq.${DESKAI_OWNER_ID}`,{method:"DELETE"});
+      await supabaseRequest<any[]>(`strategy_examples?id=eq.${id}&user_id=eq.${DESKAI_OWNER_ID}`,{method:"DELETE"});
+      return NextResponse.json({deleted:true});
     }
     if (body.action==="feedback") {
       const id=String(body.reportId||""),rating=Number(body.rating);
