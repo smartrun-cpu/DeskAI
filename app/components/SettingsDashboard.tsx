@@ -1,36 +1,199 @@
 "use client";
-import { useEffect,useState } from "react";
+
+import { useEffect, useState } from "react";
 import WorkspaceCustomizer from "./WorkspaceCustomizer";
-import { Download,Upload,Copy,LogOut,FileJson,FileSpreadsheet } from "lucide-react";
-type Prefs={workspaceName:string;startSection:string;theme:"dark"|"light"|"system";density:"comfortable"|"compact";textSize:"small"|"normal"|"large";language:"uk"|"ru"|"en";timezone:string;timeFormat:"24h"|"12h";dateFormat:"DD.MM.YYYY"|"YYYY-MM-DD"|"MM/DD/YYYY";weekStart:"monday"|"sunday";sessionHours:number};
-const defaults:Prefs={workspaceName:"Trading Desk",startSection:"overview",theme:"dark",density:"comfortable",textSize:"normal",language:"ru",timezone:"Europe/Kyiv",timeFormat:"24h",dateFormat:"DD.MM.YYYY",weekStart:"monday",sessionHours:24};
-export default function SettingsDashboard(){
- const [p,setP]=useState<Prefs>(defaults),[ready,setReady]=useState(false),[msg,setMsg]=useState("");\n const [backup,setBackup]=useState<any>(null),[backupCounts,setBackupCounts]=useState<Record<string,number>|null>(null),[importBusy,setImportBusy]=useState(false);
- useEffect(()=>{fetch("/api/data/settings").then(r=>r.json()).then(d=>{const row=(d.settings||[]).find((x:any)=>x.setting_key==="site_preferences");if(row?.setting_value)setP({...defaults,...row.setting_value});}).catch(()=>{}).finally(()=>setReady(true));},[]);
- async function save(){setMsg("");const r=await fetch("/api/data/settings",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({key:"site_preferences",value:p})});setMsg(r.ok?"Общие настройки сохранены.":"Не удалось сохранить настройки.");if(r.ok){document.documentElement.dataset.theme=p.theme;document.documentElement.dataset.density=p.density;document.documentElement.dataset.textSize=p.textSize;document.documentElement.lang=p.language;}}
- function exportPrefs(){const blob=new Blob([JSON.stringify({exportedAt:new Date().toISOString(),site_preferences:p},null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="deskai-settings.json";a.click();URL.revokeObjectURL(a.href);}
- async function importPrefs(file:File){try{const data=JSON.parse(await file.text());if(!data.site_preferences)throw new Error();setP({...defaults,...data.site_preferences});setMsg("Предпросмотр загружен. Нажми «Сохранить», чтобы применить.");}catch{setMsg("Файл не распознан. Ожидается JSON-экспорт DeskAI.");}}
- async function diagnostics(){const [settings,health]=await Promise.all([fetch("/api/data/settings").then(r=>({status:r.status})).catch(()=>({status:0})),fetch("/api/system/status").then(r=>r.json()).catch(()=>({}))]);const safe={app:"DeskAI",version:"0.2.0",settingsHttp:settings.status,serverStatus:health.status||"unknown",browser:navigator.userAgent,timezone:Intl.DateTimeFormat().resolvedOptions().timeZone};await navigator.clipboard.writeText(JSON.stringify(safe,null,2));setMsg("Диагностика без ключей скопирована.");}
- if(!ready)return <div className="panel empty-state">Загрузка настроек...</div>;
- return <div className="settings-page">
-  <div className="page-heading"><div><div className="eyebrow">PREFERENCES</div><h1>Настройки</h1><p>Общие параметры всего рабочего пространства.</p></div><button className="primary" onClick={save}>Сохранить</button></div>
-  <section className="panel settings-section"><h2>Общие</h2><div className="settings-grid">
-   <label>Название workspace<input value={p.workspaceName} onChange={e=>setP({...p,workspaceName:e.target.value})}/></label>
-   <label>Стартовый раздел<select value={p.startSection} onChange={e=>setP({...p,startSection:e.target.value})}>{["overview","journal","topdown","marketprofile","msnr","strategies"].map(x=><option key={x} value={x}>{x}</option>)}</select></label>
-   <label>Тема<select value={p.theme} onChange={e=>setP({...p,theme:e.target.value as Prefs["theme"]})}><option value="dark">Тёмная</option><option value="light">Светлая</option><option value="system">Системная</option></select></label>
-   <label>Плотность<select value={p.density} onChange={e=>setP({...p,density:e.target.value as Prefs["density"]})}><option value="comfortable">Обычная</option><option value="compact">Компактная</option></select></label>
-   <label>Размер текста<select value={p.textSize} onChange={e=>setP({...p,textSize:e.target.value as Prefs["textSize"]})}><option value="small">Маленький</option><option value="normal">Обычный</option><option value="large">Большой</option></select></label>
-   <label>Язык интерфейса<select value={p.language} onChange={e=>setP({...p,language:e.target.value as Prefs["language"]})}><option value="uk">Українська</option><option value="ru">Русский</option><option value="en">English</option></select><small>Пользовательские тексты не переводятся.</small></label>
-   <label>Часовой пояс<select value={p.timezone} onChange={e=>setP({...p,timezone:e.target.value})}><option value="Europe/Kyiv">Киев (авто летнее/зимнее)</option>{Array.from({length:25},(_,i)=>i-10).map(h=><option key={h} value={"UTC"+(h>=0?"+":"")+h}>UTC{h>=0?"+":""}{h}</option>)}</select></label>
-   <label>Формат времени<select value={p.timeFormat} onChange={e=>setP({...p,timeFormat:e.target.value as Prefs["timeFormat"]})}><option value="24h">24 часа</option><option value="12h">12 часов</option></select></label>
-   <label>Формат даты<select value={p.dateFormat} onChange={e=>setP({...p,dateFormat:e.target.value as Prefs["dateFormat"]})}><option>DD.MM.YYYY</option><option>YYYY-MM-DD</option><option>MM/DD/YYYY</option></select></label>
-   <label>Начало недели<select value={p.weekStart} onChange={e=>setP({...p,weekStart:e.target.value as Prefs["weekStart"]})}><option value="monday">Понедельник</option><option value="sunday">Воскресенье</option></select></label>
-   <label>Срок сессии<select value={p.sessionHours} onChange={e=>setP({...p,sessionHours:Number(e.target.value)})}><option value={1}>1 час</option><option value={8}>8 часов</option><option value={24}>24 часа</option><option value={72}>3 дня</option><option value={168}>7 дней</option></select></label>
-  </div><p className="helper">Время событий хранится в базе в UTC. Часовой пояс применяется только при отображении.</p></section>
-  <section className="panel settings-section"><h2>Безопасность</h2><p>Выход завершает текущую сессию. Пароль меняется в Vercel → Project → Settings → Environment Variables → DESKAI_ACCESS_PASSWORD, затем нужен redeploy. Срок сессии задаётся при входе; выбор срока здесь сохраняется как предпочтение, но пока не меняет токен авторизации.</p><button className="secondary" onClick={async()=>{await fetch("/api/auth/logout",{method:"POST"});location.assign("/login");}}><LogOut size={14}/> Выйти</button></section>
-  <section className="panel settings-section"><h2>Данные</h2><div className="settings-actions"><button className="secondary" onClick={()=>exportData("json")}><FileJson size={14}/> Экспорт JSON</button><button className="secondary" onClick={()=>exportData("csv")}><FileSpreadsheet size={14}/> Экспорт журнала CSV</button><label className="secondary upload-label"><Upload size={14}/> Импорт JSON<input type="file" accept="application/json" hidden onChange={e=>e.target.files?.[0]&&importBackup(e.target.files[0])}/></label><button className="secondary" onClick={diagnostics}><Copy size={14}/> Копировать диагностику</button></div>{backupCounts&&<div className="backup-preview"><b>Предпросмотр резервной копии</b>{Object.entries(backupCounts).map(([k,v])=><span key={k}>{k}: {v}</span>)}<button className="primary" disabled={importBusy} onClick={commitImport}>{importBusy?"Импорт...":"Подтвердить импорт"}</button><button className="secondary" onClick={()=>{setBackup(null);setBackupCounts(null);}}>Отмена</button></div>}<p>Импорт добавляет отсутствующие записи и не перезаписывает существующие. Скриншоты и файлы Storage в JSON не входят. Удалённые карточки MSNR можно восстановить в разделе MSNR.</p></section>
-  <section className="panel settings-section"><h2>Подключения</h2><p>Секреты и ключи не отображаются в интерфейсе. Статус будет «подключён» только после успешной проверки доступа.</p><p>Контакт поддержки пока не настроен.</p><p>Версия интерфейса: 0.2.0</p></section><section className="panel settings-section"><h2>Поддержка и FAQ</h2><details><summary>Где меняется пароль?</summary><p>В Vercel: Project → Settings → Environment Variables → DESKAI_ACCESS_PASSWORD. После изменения нужен новый deployment.</p></details><details><summary>Где хранятся даты и время?</summary><p>Временные отметки записываются в UTC. Часовой пояс нужен только для отображения. Даты сделок без времени хранятся как календарная дата.</p></details><details><summary>Что входит в экспорт?</summary><p>JSON содержит доступные записи и настройки. CSV содержит журнал сделок. Файлы из приватного Storage не включаются.</p></details><details><summary>Почему поставщик не отмечен как подключённый?</summary><p>Загрузка CSV не означает подключение к счёту. Статус API можно менять только после успешной проверки доступа.</p></details></section>
-  <section className="panel settings-section"><h2>Настройки блоков и списки значений</h2><WorkspaceCustomizer scope="all"/></section>
-  {msg&&<p className="customizer-message">{msg}</p>}
- </div>;
+import { Copy, FileJson, FileSpreadsheet, LogOut, Upload } from "lucide-react";
+
+type Prefs = {
+  workspaceName: string;
+  startSection: string;
+  theme: "dark" | "light" | "system";
+  density: "comfortable" | "compact";
+  textSize: "small" | "normal" | "large";
+  language: "uk" | "ru" | "en";
+  timezone: string;
+  timeFormat: "24h" | "12h";
+  dateFormat: "DD.MM.YYYY" | "YYYY-MM-DD" | "MM/DD/YYYY";
+  weekStart: "monday" | "sunday";
+  sessionHours: number;
+};
+
+const defaults: Prefs = {
+  workspaceName: "Trading Desk", startSection: "overview", theme: "dark",
+  density: "comfortable", textSize: "normal", language: "ru", timezone: "Europe/Kyiv",
+  timeFormat: "24h", dateFormat: "DD.MM.YYYY", weekStart: "monday", sessionHours: 24
+};
+
+const sections = [
+  ["overview", "Обзор рынка"], ["ai", "AI Hub"], ["mcp", "MCP Hub"],
+  ["data", "Поставщики данных"], ["topdown", "Top-Down Analysis"],
+  ["journal", "Trade Journal"], ["playbook", "ICT / CRT Playbook"],
+  ["marketprofile", "TPO / Order Flow"], ["msnr", "MSNR"],
+  ["edge", "Edge Database"], ["screenshots", "Анализ скриншотов"],
+  ["strategies", "Стратегии"]
+];
+
+export default function SettingsDashboard() {
+  const [p, setP] = useState<Prefs>(defaults);
+  const [ready, setReady] = useState(false);
+  const [msg, setMsg] = useState("");
+  const [backup, setBackup] = useState<any>(null);
+  const [backupCounts, setBackupCounts] = useState<Record<string, number> | null>(null);
+  const [importBusy, setImportBusy] = useState(false);
+
+  useEffect(() => {
+    fetch("/api/data/settings", { cache: "no-store" })
+      .then(r => r.json())
+      .then(d => {
+        const row = (d.settings || []).find((x: any) => x.setting_key === "site_preferences");
+        if (row?.setting_value) {
+          const next = { ...defaults, ...row.setting_value };
+          setP(next);
+          applyPreferences(next);
+        }
+      })
+      .catch(() => setMsg("Не удалось загрузить настройки."))
+      .finally(() => setReady(true));
+  }, []);
+
+  function applyPreferences(value: Prefs) {
+    document.documentElement.dataset.theme = value.theme;
+    document.documentElement.dataset.density = value.density;
+    document.documentElement.dataset.textSize = value.textSize;
+    document.documentElement.lang = value.language;
+  }
+
+  async function save() {
+    setMsg("");
+    const r = await fetch("/api/data/settings", {
+      method: "PUT", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ key: "site_preferences", value: p })
+    });
+    if (!r.ok) { setMsg("Не удалось сохранить настройки."); return; }
+    applyPreferences(p);
+    window.dispatchEvent(new Event("deskai:workspace-customization-updated"));
+    setMsg("Настройки сохранены. Срок сессии применится после следующего входа.");
+  }
+
+  function exportData(format: "json" | "csv") {
+    window.location.assign("/api/data/export" + (format === "csv" ? "?format=csv" : ""));
+  }
+
+  async function importBackup(file: File) {
+    try {
+      const data = JSON.parse(await file.text());
+      const r = await fetch("/api/data/export", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ data, preview: true })
+      });
+      const result = await r.json();
+      if (!r.ok) throw new Error(result.error || "Файл не распознан.");
+      setBackup(data);
+      setBackupCounts(result.counts || {});
+      setMsg("Предпросмотр готов. Существующие записи не будут перезаписаны.");
+    } catch (error) {
+      setMsg(error instanceof Error ? error.message : "Не удалось прочитать резервную копию.");
+    }
+  }
+
+  async function commitImport() {
+    if (!backup) return;
+    setImportBusy(true);
+    try {
+      const r = await fetch("/api/data/export", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ data: backup, preview: false })
+      });
+      const result = await r.json();
+      if (!r.ok) throw new Error(result.error || "Импорт не выполнен.");
+      setBackup(null);
+      setBackupCounts(null);
+      setMsg("Импорт завершён. Добавлены отсутствовавшие записи; существующие сохранены.");
+    } catch (error) {
+      setMsg(error instanceof Error ? error.message : "Ошибка импорта.");
+    } finally {
+      setImportBusy(false);
+    }
+  }
+
+  async function diagnostics() {
+    try {
+      const [settings, health] = await Promise.all([
+        fetch("/api/data/settings").then(r => ({ status: r.status })).catch(() => ({ status: 0 })),
+        fetch("/api/system/status").then(r => r.json()).catch(() => ({}))
+      ]);
+      const safe = {
+        app: "DeskAI", version: "0.2.0", settingsHttp: settings.status,
+        serverStatus: health.status || "unknown", browser: navigator.userAgent,
+        timezone: Intl.DateTimeFormat().resolvedOptions().timeZone
+      };
+      await navigator.clipboard.writeText(JSON.stringify(safe, null, 2));
+      setMsg("Диагностика без ключей скопирована.");
+    } catch {
+      setMsg("Не удалось скопировать диагностику. Проверь разрешение буфера обмена.");
+    }
+  }
+
+  if (!ready) return <div className="panel empty-state">Загрузка настроек...</div>;
+
+  return <div className="settings-page">
+    <div className="page-heading">
+      <div><div className="eyebrow">PREFERENCES</div><h1>Настройки</h1><p>Общие параметры рабочего пространства.</p></div>
+      <button className="primary" onClick={save}>Сохранить</button>
+    </div>
+
+    <section className="panel settings-section">
+      <h2>Общие</h2>
+      <div className="settings-grid">
+        <label>Название workspace<input value={p.workspaceName} onChange={e => setP({ ...p, workspaceName: e.target.value })} /></label>
+        <label>Стартовый раздел<select value={p.startSection} onChange={e => setP({ ...p, startSection: e.target.value })}>{sections.map(([id, label]) => <option key={id} value={id}>{label}</option>)}</select></label>
+        <label>Тема<select value={p.theme} onChange={e => setP({ ...p, theme: e.target.value as Prefs["theme"] })}><option value="dark">Тёмная</option><option value="light">Светлая</option><option value="system">Системная</option></select></label>
+        <label>Плотность<select value={p.density} onChange={e => setP({ ...p, density: e.target.value as Prefs["density"] })}><option value="comfortable">Обычная</option><option value="compact">Компактная</option></select></label>
+        <label>Размер текста<select value={p.textSize} onChange={e => setP({ ...p, textSize: e.target.value as Prefs["textSize"] })}><option value="small">Маленький</option><option value="normal">Обычный</option><option value="large">Большой</option></select></label>
+        <label>Язык интерфейса<select value={p.language} onChange={e => setP({ ...p, language: e.target.value as Prefs["language"] })}><option value="uk">Українська</option><option value="ru">Русский</option><option value="en">English</option></select><small>Пользовательские тексты не переводятся. Полный перевод всех модулей ещё не включён.</small></label>
+        <label>Часовой пояс<select value={p.timezone} onChange={e => setP({ ...p, timezone: e.target.value })}><option value="Europe/Kyiv">Киев (авто летнее/зимнее)</option>{Array.from({ length: 25 }, (_, i) => i - 10).map(h => <option key={h} value={"UTC" + (h >= 0 ? "+" : "") + h}>UTC{h >= 0 ? "+" : ""}{h}</option>)}</select></label>
+        <label>Формат времени<select value={p.timeFormat} onChange={e => setP({ ...p, timeFormat: e.target.value as Prefs["timeFormat"] })}><option value="24h">24 часа</option><option value="12h">12 часов</option></select></label>
+        <label>Формат даты<select value={p.dateFormat} onChange={e => setP({ ...p, dateFormat: e.target.value as Prefs["dateFormat"] })}><option value="DD.MM.YYYY">DD.MM.YYYY</option><option value="YYYY-MM-DD">YYYY-MM-DD</option><option value="MM/DD/YYYY">MM/DD/YYYY</option></select></label>
+        <label>Начало недели<select value={p.weekStart} onChange={e => setP({ ...p, weekStart: e.target.value as Prefs["weekStart"] })}><option value="monday">Понедельник</option><option value="sunday">Воскресенье</option></select></label>
+        <label>Срок сессии<select value={p.sessionHours} onChange={e => setP({ ...p, sessionHours: Number(e.target.value) })}><option value={1}>1 час</option><option value={8}>8 часов</option><option value={24}>24 часа</option><option value={72}>3 дня</option><option value={168}>7 дней</option></select></label>
+      </div>
+      <p className="helper">Временные отметки хранятся в UTC. Часовой пояс применяется при отображении; часть старых экранов пока использует прежний формат даты.</p>
+    </section>
+
+    <section className="panel settings-section">
+      <h2>Безопасность</h2>
+      <p>Выход завершает текущую сессию. Пароль меняется в Vercel → Project → Settings → Environment Variables → DESKAI_ACCESS_PASSWORD, затем нужен новый deployment. Срок сессии задаётся при входе; после изменения выйди и войди снова.</p>
+      <button className="secondary" onClick={async () => { await fetch("/api/auth/logout", { method: "POST" }); location.assign("/login"); }}><LogOut size={14} /> Выйти</button>
+    </section>
+
+    <section className="panel settings-section">
+      <h2>Данные</h2>
+      <div className="settings-actions">
+        <button className="secondary" onClick={() => exportData("json")}><FileJson size={14} /> Экспорт JSON</button>
+        <button className="secondary" onClick={() => exportData("csv")}><FileSpreadsheet size={14} /> Экспорт журнала CSV</button>
+        <label className="secondary upload-label"><Upload size={14} /> Импорт JSON<input type="file" accept="application/json" hidden onChange={e => e.target.files?.[0] && importBackup(e.target.files[0])} /></label>
+        <button className="secondary" onClick={diagnostics}><Copy size={14} /> Копировать диагностику</button>
+      </div>
+      {backupCounts && <div className="backup-preview"><b>Предпросмотр резервной копии</b>{Object.entries(backupCounts).map(([key, count]) => <span key={key}>{key}: {count}</span>)}<button className="primary" disabled={importBusy} onClick={commitImport}>{importBusy ? "Импорт..." : "Подтвердить импорт"}</button><button className="secondary" onClick={() => { setBackup(null); setBackupCounts(null); }}>Отмена</button></div>}
+      <p>Импорт добавляет отсутствующие записи и не перезаписывает существующие. Скриншоты и файлы Storage в JSON не входят. Удалённые карточки MSNR можно восстановить в разделе MSNR.</p>
+    </section>
+
+    <section className="panel settings-section">
+      <h2>Подключения и версия</h2>
+      <p>Ключи и секреты не отображаются. Статус «подключён» допустим только после успешной проверки доступа.</p>
+      <p>Контакт поддержки пока не настроен.</p>
+      <p>Версия интерфейса: 0.2.0</p>
+    </section>
+
+    <section className="panel settings-section">
+      <h2>Поддержка и FAQ</h2>
+      <details><summary>Где меняется пароль?</summary><p>В Vercel: Project → Settings → Environment Variables → DESKAI_ACCESS_PASSWORD. После изменения нужен новый deployment.</p></details>
+      <details><summary>Где хранятся даты и время?</summary><p>Временные отметки хранятся в UTC. Часовой пояс нужен только для отображения. Даты сделок без времени хранятся как календарная дата.</p></details>
+      <details><summary>Что входит в экспорт?</summary><p>JSON содержит доступные записи и настройки; CSV содержит журнал сделок. Файлы приватного Storage не включаются.</p></details>
+      <details><summary>Почему поставщик не отмечен как подключённый?</summary><p>CSV-импорт не означает подключение к счёту. Статус API можно менять только после успешной проверки доступа.</p></details>
+    </section>
+
+    <section className="panel settings-section"><h2>Настройки блоков и списки значений</h2><WorkspaceCustomizer scope="all" /></section>
+    {msg && <p className="customizer-message">{msg}</p>}
+  </div>;
 }
