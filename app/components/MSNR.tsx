@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Plus, Save, Trash2, RotateCcw, Upload, Image as ImageIcon } from "lucide-react";
+import { Plus, Save, Trash2, RotateCcw, Upload, Image as ImageIcon, SlidersHorizontal } from "lucide-react";
+import WorkspaceCustomizer from "./WorkspaceCustomizer";
+import { mergeWorkspaceConfig, WorkspaceConfig } from "@/lib/workspace-config";
 
 type RecordItem={id:string;instrument:string;timeframe:string;level_type:string;price:number|null;status:string;storyline:string;note:string;checklist:Record<string,boolean>;screenshot_path?:string|null;deleted_at?:string|null;imageUrl?:string};
 const defaultRuleGroups=[
@@ -67,8 +69,10 @@ export default function MSNR(){
  const [instrument,setInstrument]=useState(""),[timeframe,setTimeframe]=useState(""),[levelType,setLevelType]=useState("Classic"),[price,setPrice]=useState(""),[status,setStatus]=useState("Fresh"),[storyline,setStoryline]=useState(""),[note,setNote]=useState(""),[checklist,setChecklist]=useState<Record<string,boolean>>({});
  const [image,setImage]=useState<File|null>(null);
  const [ruleGroups,setRuleGroups]=useState(defaultRuleGroups),[editingRules,setEditingRules]=useState(false);
+ const [showCustomizer,setShowCustomizer]=useState(false),[workspaceConfig,setWorkspaceConfig]=useState<WorkspaceConfig>(mergeWorkspaceConfig(null));
+ const instruments=workspaceConfig.lists.instruments,timeframes=workspaceConfig.timeframes.filter(x=>x.visible).sort((a,b)=>a.order-b.order).map(x=>x.label);
  async function load(){const r=await fetch("/api/data/msnr",{cache:"no-store"});if(!r.ok)throw new Error("Не удалось загрузить MSNR");const d=await r.json();setItems(d.records||[]);setDeleted(d.deleted||[]);}
- useEffect(()=>{load().catch(e=>setMessage(e.message));fetch("/api/data/settings",{cache:"no-store"}).then(r=>r.json()).then(d=>{const row=(d.settings||[]).find((x:any)=>x.setting_key==="msnr_rules");if(Array.isArray(row?.setting_value))setRuleGroups(row.setting_value);}).catch(()=>{});},[]);
+ useEffect(()=>{const loadSettings=()=>fetch("/api/data/settings",{cache:"no-store"}).then(r=>r.json()).then(d=>{const configRow=(d.settings||[]).find((x:any)=>x.setting_key==="workspace_customization");setWorkspaceConfig(mergeWorkspaceConfig(configRow?.setting_value));const row=(d.settings||[]).find((x:any)=>x.setting_key==="msnr_rules");if(Array.isArray(row?.setting_value))setRuleGroups(row.setting_value);}).catch(()=>{});load().catch(e=>setMessage(e.message));loadSettings();window.addEventListener("deskai:workspace-customization-updated",loadSettings);return()=>window.removeEventListener("deskai:workspace-customization-updated",loadSettings);},[]);
  async function saveRules(){const r=await fetch("/api/data/settings",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({key:"msnr_rules",value:ruleGroups})});if(!r.ok){setMessage("Не удалось сохранить правила MSNR.");return;}setEditingRules(false);window.dispatchEvent(new Event("deskai:workspace-customization-updated"));setMessage("Чек-лист MSNR сохранён в Supabase.");}
  function changeRule(groupIndex:number,ruleIndex:number,value:string){setRuleGroups(v=>v.map((g,i)=>i===groupIndex?{...g,items:g.items.map((x,j)=>j===ruleIndex?value:x)}:g));}
  function addRule(groupIndex:number){setRuleGroups(v=>v.map((g,i)=>i===groupIndex?{...g,items:[...g.items,"Новое правило"]}:g));}
@@ -81,14 +85,14 @@ export default function MSNR(){
  async function restore(id:string){const r=await fetch("/api/data/msnr/restore",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id})});if(!r.ok){setMessage("Не удалось восстановить карточку.");return;}await load();}
  const completed=useMemo(()=>Object.values(checklist).filter(Boolean).length,[checklist]);
  return <div className="msnr-page">
-  <div className="page-heading"><div><div className="eyebrow">MALAYSIAN SUPPORT & RESISTANCE</div><h1>MSNR</h1><p>Карточки уровней и чек-лист сетапа. Это база заметок, не источник котировок.</p></div><button className="secondary" onClick={resetForm}>Новая карточка</button></div>
+  <div className="page-heading"><div><div className="eyebrow">MALAYSIAN SUPPORT & RESISTANCE</div><h1>MSNR</h1><p>Карточки уровней и чек-лист сетапа. Это база заметок, не источник котировок.</p></div><div className="journal-actions"><button className="secondary" onClick={()=>setShowCustomizer(true)}><SlidersHorizontal size={15}/> Настроить</button><button className="secondary" onClick={resetForm}>Новая карточка</button></div></div>
   <div className="notice"><ImageIcon size={18}/><div><b>Правила из твоего экспорта</b><span>Формулировки и связи сохранены по исходному материалу. Неоднозначные элементы отмечай заметкой, не подменяя их автоматическим сигналом.</span></div></div>
   <div className="msnr-grid">
    <section className="panel">
     <div className="panel-head"><div><h2>{selected?"Редактирование карточки":"Новая карточка уровня"}</h2><p>Все поля можно изменить после сохранения.</p></div></div>
     <div className="msnr-fields">
-     <label>Инструмент<input value={instrument} onChange={e=>setInstrument(e.target.value)} placeholder="Например, DAX40"/></label>
-     <label>Таймфрейм<input value={timeframe} onChange={e=>setTimeframe(e.target.value)} placeholder="Например, H4"/></label>
+     <label>Инструмент<input list="msnr-instruments" value={instrument} onChange={e=>setInstrument(e.target.value)} placeholder="Например, DAX40"/><datalist id="msnr-instruments">{instruments.map(x=><option key={x} value={x}/>)}</datalist></label>
+     <label>Таймфрейм<select value={timeframe} onChange={e=>setTimeframe(e.target.value)}><option value="">Выбрать</option>{timeframes.map(x=><option key={x} value={x}>{x}</option>)}</select></label>
      <label>Тип уровня<select value={levelType} onChange={e=>setLevelType(e.target.value)}>{["Classic","RBS","SBR","QML","Gap","Trendline"].map(x=><option key={x}>{x}</option>)}</select></label>
      <label>Цена<input type="number" step="any" value={price} onChange={e=>setPrice(e.target.value)} placeholder="Необязательно"/></label>
      <label>Статус<select value={status} onChange={e=>setStatus(e.target.value)}>{["Fresh","Unfresh","Touch","Miss","Engulfing","Hidden","Archived"].map(x=><option key={x}>{x}</option>)}</select></label>
@@ -107,5 +111,6 @@ export default function MSNR(){
     <div className="msnr-trash"><b>Удалённые карточки</b>{deleted.length===0?<span>Корзина пуста</span>:deleted.map(x=><div key={x.id}><span>{x.instrument} · {x.timeframe} · {x.level_type}</span><button className="secondary small" onClick={()=>restore(x.id)}><RotateCcw size={13}/> Восстановить</button></div>)}</div>
    </section>
   </div>
+  {showCustomizer&&<WorkspaceCustomizer scope="msnr" onClose={()=>setShowCustomizer(false)}/>}
  </div>;
 }
