@@ -1,5 +1,6 @@
 export type CustomFieldType = "text" | "number" | "date" | "select" | "checkbox" | "url" | "textarea";
 export type ConfigItem = { id: string; label: string; visible: boolean; order: number; type?: CustomFieldType; options?: string[]; builtin?: boolean };
+export type BlockValueLists = {instruments:string[];setups:string[];outcomes:string[]};
 export type WorkspaceConfig = {
   timeframes: ConfigItem[];
   journalFields: ConfigItem[];
@@ -8,6 +9,7 @@ export type WorkspaceConfig = {
   menuItems: ConfigItem[];
   overviewBlocks: ConfigItem[];
   lists: { instruments: string[]; setups: string[]; outcomes: string[] };
+  listsByBlock: { journal: BlockValueLists; edge: BlockValueLists; screenshots: BlockValueLists; msnr: BlockValueLists; strategies: BlockValueLists };
 };
 const items = (rows: Array<[string,string,CustomFieldType?]>): ConfigItem[] =>
   rows.map(([id,label,type="text"],order)=>({id,label,type,visible:true,order,builtin:true}));
@@ -18,7 +20,14 @@ export const DEFAULT_WORKSPACE_CONFIG: WorkspaceConfig = {
   topdownFields: items([["bias","Наблюдаемый контекст","textarea"],["structure","Структура","textarea"],["levels","Уровни и диапазоны","textarea"],["notes","Дополнительные заметки","textarea"]]),
   menuItems: items([["overview","Обзор рынка"],["ai","AI Hub"],["mcp","MCP Hub"],["data","Поставщики данных"],["topdown","Top-Down Analysis"],["journal","Trade Journal"],["playbook","ICT / CRT Playbook"],["marketprofile","TPO / Order Flow"],["msnr","MSNR"],["edge","Edge Database"],["screenshots","Анализ скриншотов"],["strategies","Стратегии"],["settings","Настройки"]]),
   overviewBlocks: items([["marketStats","Рыночные показатели"],["chart","График"],["connections","Подключения"],["aiAnalysis","AI Analysis"],["observations","Последние наблюдения"]]),
-  lists: { instruments: ["DAX40","NASDAQ100","SP500","GOLD","EURUSD","BTCUSD"], setups: ["Sweep + BOS","Breakout","Retest","Range"], outcomes: ["Подтверждено","Не подтвердилось","Неясно"] }
+  lists: { instruments: ["DAX40","NASDAQ100","SP500","GOLD","EURUSD","BTCUSD"], setups: ["Sweep + BOS","Breakout","Retest","Range"], outcomes: ["Подтверждено","Не подтвердилось","Неясно"] },
+  listsByBlock: {
+    journal:{instruments:["DAX40","NASDAQ100","SP500","GOLD","EURUSD","BTCUSD"],setups:["Sweep + BOS","Breakout","Retest","Range"],outcomes:[]},
+    edge:{instruments:["DAX40","NASDAQ100","SP500","GOLD","EURUSD","BTCUSD"],setups:["Sweep + BOS","Breakout","Retest","Range"],outcomes:["Подтверждено","Не подтвердилось","Неясно"]},
+    screenshots:{instruments:["DAX40","NASDAQ100","SP500","GOLD","EURUSD","BTCUSD"],setups:[],outcomes:[]},
+    msnr:{instruments:["DAX40","NASDAQ100","SP500","GOLD","EURUSD","BTCUSD"],setups:[],outcomes:[]},
+    strategies:{instruments:["DAX40","NASDAQ100","SP500","GOLD","EURUSD","BTCUSD"],setups:[],outcomes:[]}
+  }
 };
 export function mergeWorkspaceConfig(value: unknown): WorkspaceConfig {
   const source = value && typeof value === "object" ? value as Partial<WorkspaceConfig> : {};
@@ -39,6 +48,7 @@ export function mergeWorkspaceConfig(value: unknown): WorkspaceConfig {
       instruments: Array.isArray(lists.instruments) ? lists.instruments : DEFAULT_WORKSPACE_CONFIG.lists.instruments,
       setups: Array.isArray(lists.setups) ? lists.setups : DEFAULT_WORKSPACE_CONFIG.lists.setups,
       outcomes: Array.isArray(lists.outcomes) ? lists.outcomes : DEFAULT_WORKSPACE_CONFIG.lists.outcomes
-    }
+    },
+    listsByBlock: (()=>{const incoming=(source as any).listsByBlock||{};const legacy={instruments:Array.isArray(lists.instruments)?lists.instruments:DEFAULT_WORKSPACE_CONFIG.lists.instruments,setups:Array.isArray(lists.setups)?lists.setups:DEFAULT_WORKSPACE_CONFIG.lists.setups,outcomes:Array.isArray(lists.outcomes)?lists.outcomes:DEFAULT_WORKSPACE_CONFIG.lists.outcomes};const copy=(key:string,defaults:BlockValueLists)=>{const saved=incoming[key]||{};return {instruments:Array.isArray(saved.instruments)?saved.instruments:legacy.instruments,setups:Array.isArray(saved.setups)?saved.setups:legacy.setups,outcomes:Array.isArray(saved.outcomes)?saved.outcomes:defaults.outcomes.length?defaults.outcomes:legacy.outcomes};};return {journal:copy("journal",DEFAULT_WORKSPACE_CONFIG.listsByBlock.journal),edge:copy("edge",DEFAULT_WORKSPACE_CONFIG.listsByBlock.edge),screenshots:copy("screenshots",DEFAULT_WORKSPACE_CONFIG.listsByBlock.screenshots),msnr:copy("msnr",DEFAULT_WORKSPACE_CONFIG.listsByBlock.msnr),strategies:copy("strategies",DEFAULT_WORKSPACE_CONFIG.listsByBlock.strategies)};})()
   };
 }
