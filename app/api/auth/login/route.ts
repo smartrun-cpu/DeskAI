@@ -68,13 +68,20 @@ export async function POST(request: NextRequest) {
   }
   if (diff !== 0) return NextResponse.json({ error: "Неверный пароль." }, { status: 401 });
 
-  const payload = base64url(encoder.encode(JSON.stringify({ exp: Date.now() + 7 * 24 * 60 * 60 * 1000 })));
+  let sessionHours = 168;
+  try {
+    const prefs = await supabaseRequest<Array<{setting_value: {sessionHours?: number}}>>("app_settings?setting_key=eq.site_preferences&select=setting_value&limit=1");
+    const configured = Number(prefs[0]?.setting_value?.sessionHours);
+    if ([1,8,24,72,168].includes(configured)) sessionHours = configured;
+  } catch { /* Keep the secure seven-day default if preferences cannot be read. */ }
+  const maxAge = sessionHours * 60 * 60;
+  const payload = base64url(encoder.encode(JSON.stringify({ exp: Date.now() + maxAge * 1000 })));
   const key = await crypto.subtle.importKey("raw", encoder.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   const signature = base64url(new Uint8Array(await crypto.subtle.sign("HMAC", key, encoder.encode(payload))));
   const response = NextResponse.json({ ok: true });
   response.cookies.set(COOKIE_NAME, payload + "." + signature, {
     httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "strict",
-    path: "/", maxAge: 7 * 24 * 60 * 60
+    path: "/", maxAge
   });
   return response;
 }
