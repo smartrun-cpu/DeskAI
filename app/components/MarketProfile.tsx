@@ -123,7 +123,7 @@ export default function MarketProfile() {
       )}
       </>}
       {shown("guide")&&<section className="panel mp-guide">
-        <div className="panel-head"><div><h2>Как читать эти данные</h2><p>Краткая справка по основным понятиям</p></div><RefreshCw size={16} className="muted"/></div>
+        <div className="panel-head"><div><h2>{t("Как читать эти данные")}</h2><p>Краткая справка по основным понятиям</p></div><RefreshCw size={16} className="muted"/></div>
         <div className="mp-guide-grid">
           <div><b>TPO</b><span>Time Price Opportunity: отметки времени, проведённого рынком на каждом ценовом уровне.</span></div>
           <div><b>POC</b><span>Price с наибольшим количеством TPO или объёма, в зависимости от выбранного профиля.</span></div>
