@@ -1,0 +1,80 @@
+import { NextRequest, NextResponse } from "next/server";
+import { hasValidDeskAISession, isSameOriginMutation, supabaseRequest } from "@/lib/server-data";
+
+export const runtime = "nodejs";
+
+const ALLOWED_KEYS = new Set([
+  "workspace_preferences",
+  "market_overview",
+  "data_source_preferences",
+  "ai_task_routing",
+  "display_preferences"
+]);
+
+function validValue(value: unknown): boolean {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  try {
+    return JSON.stringify(value).length <= 20000;
+  } catch {
+    return false;
+  }
+}
+
+export async function GET(request: NextRequest) {
+  if (!hasValidDeskAISession(request)) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+  try {
+    const rows = await supabaseRequest<{ setting_key: string; setting_value: unknown; updated_at: string }[]>(
+      "app_settings?select=setting_key,setting_value,updated_at&order=setting_key.asc"
+    );
+    return NextResponse.json({
+      settings: rows.filter((row) => ALLOWED_KEYS.has(row.setting_key))
+    });
+  } catch {
+    return NextResponse.json({ error: "Не удалось загрузить настройки." }, { status: 503 });
+  }
+}
+
+export async function PUT(request: NextRequest) {
+  if (!hasValidDeskAISession(request)) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+  if (!isSameOriginMutation(request)) {
+    return NextResponse.json({ error: "Invalid origin" }, { status: 403 });
+  }
+
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: "Некорректный JSON." }, { status: 400 });
+  }
+
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return NextResponse.json({ error: "Ожидается объект настройки." }, { status: 400 });
+  }
+
+  const input = body as Record<string, unknown>;
+  if (typeof input.key !== "string" || !ALLOWED_KEYS.has(input.key) || !validValue(input.value)) {
+    return NextResponse.json({ error: "Недопустимый ключ или значение настройки." }, { status: 400 });
+  }
+
+  try {
+    const rows = await supabaseRequest<{ setting_key: string; setting_value: unknown; updated_at: string }[]>(
+      "app_settings?on_conflict=setting_key",
+      {
+        method: "POST",
+        headers: { Prefer: "resolution=merge-duplicates,return=representation" },
+        body: JSON.stringify([{
+          setting_key: input.key,
+          setting_value: input.value,
+          updated_at: new Date().toISOString()
+        }])
+      }
+    );
+    return NextResponse.json({ setting: rows[0] ?? { setting_key: input.key, setting_value: input.value } });
+  } catch {
+    return NextResponse.json({ error: "Не удалось сохранить настройку." }, { status: 503 });
+  }
+}
