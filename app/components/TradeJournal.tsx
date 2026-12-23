@@ -67,7 +67,7 @@ export default function TradeJournal(){
       }catch(reason){if(active){setEntries(localEntries);setSyncStatus(`Ошибка загрузки облачных записей: ${reason instanceof Error?reason.message:"неизвестная ошибка"}. Локальная копия показана отдельно.`);}}
       finally{if(active)setReady(true);}
     }
-    initialize();return()=>{active=false;};
+    initialize();return()=>{active=false;window.removeEventListener("deskai:workspace-customization-updated",loadConfig);};
   },[]);
   useEffect(()=>{if(ready)localStorage.setItem(STORAGE_KEY,JSON.stringify(entries));},[entries,ready]);
 
