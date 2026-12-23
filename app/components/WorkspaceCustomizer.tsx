@@ -27,6 +27,7 @@ export default function WorkspaceCustomizer({scope="all",onClose}:{scope?:Scope;
   const [message,setMessage] = useState("");
   const [newValue,setNewValue] = useState<Record<string,string>>({});
   const visibleSections = useMemo(()=>sections.filter(s=>scope==="all"||s.scope===scope),[scope]);
+  const listGroups = scope==="all" ? ["instruments","setups","outcomes"] as const : scope==="journal"||scope==="edge" ? ["instruments","setups","outcomes"] as const : [] as const;
 
   useEffect(()=>{
     let active=true;
@@ -111,8 +112,8 @@ export default function WorkspaceCustomizer({scope="all",onClose}:{scope?:Scope;
         </div>)}
         <div className="customizer-add"><input value={newValue[section.key]||""} onChange={e=>setNewValue(current=>({...current,[section.key]:e.target.value}))} placeholder={section.key==="timeframes"?"Например, M5": "Добавить своё поле или блок"}/><button className="secondary small" onClick={()=>addItem(section.key)} disabled={!(newValue[section.key]||"").trim()}><Plus size={14}/> Добавить</button></div>
       </section>)}
-      {scope==="all"&&<section className="customizer-section"><div className="customizer-section-title"><h3>Списки значений</h3><span>Для повторного выбора в формах</span></div>
-        {(["instruments","setups","outcomes"] as const).map(key=><div className="customizer-list" key={key}><b>{key==="instruments"?"Инструменты":key==="setups"?"Сетапы":"Исходы"}</b><div>{config.lists[key].map((value,index)=><span className="customizer-chip" key={key+index}><input value={value} onChange={e=>updateList(key,config.lists[key].map((item,i)=>i===index?e.target.value:item))}/><button onClick={()=>updateList(key,config.lists[key].filter((_,i)=>i!==index))} aria-label="Удалить значение">×</button></span>)}</div><div className="customizer-add"><input value={newValue[key]||""} onChange={e=>setNewValue(current=>({...current,[key]:e.target.value}))} placeholder="Новое значение"/><button className="secondary small" onClick={()=>{const value=(newValue[key]||"").trim();if(value&&!config.lists[key].includes(value))updateList(key,[...config.lists[key],value]);setNewValue(current=>({...current,[key]:""}));}}><Plus size={14}/> Добавить</button></div></div>)}
+      {listGroups.length>0&&<section className="customizer-section"><div className="customizer-section-title"><h3>Списки значений</h3><span>Настройки только выбранного блока</span></div>
+        {listGroups.map(key=><div className="customizer-list" key={key}><b>{key==="instruments"?"Инструменты":key==="setups"?"Сетапы":"Исходы"}</b><div>{config.lists[key].map((value,index)=><span className="customizer-chip" key={key+index}><input value={value} onChange={e=>updateList(key,config.lists[key].map((item,i)=>i===index?e.target.value:item))}/><button onClick={()=>updateList(key,config.lists[key].filter((_,i)=>i!==index))} aria-label="Удалить значение">×</button></span>)}</div><div className="customizer-add"><input value={newValue[key]||""} onChange={e=>setNewValue(current=>({...current,[key]:e.target.value}))} placeholder="Новое значение"/><button className="secondary small" onClick={()=>{const value=(newValue[key]||"").trim();if(value&&!config.lists[key].includes(value))updateList(key,[...config.lists[key],value]);setNewValue(current=>({...current,[key]:""}));}}><Plus size={14}/> Добавить</button></div></div>)}
       </section>}
       <div className="customizer-footer"><button className="secondary" onClick={reset}><RotateCcw size={14}/> По умолчанию</button><button className="primary" onClick={save} disabled={saving}><Save size={14}/>{saving?"Сохраняю...":"Сохранить"}</button></div>
     </>}
