@@ -39,13 +39,14 @@ export async function POST(request:NextRequest){
   const allowedInstruments=config.lists.instruments;
   const allowedTimeframes=config.timeframes.filter((x:any)=>x.visible).sort((a:any,b:any)=>a.order-b.order).map((x:any)=>x.label);
   if(!allowedInstruments.includes(instrument)||!allowedTimeframes.includes(timeframe)) return NextResponse.json({error:"Инструмент или таймфрейм больше не входит в твои настройки. Обнови список и выбери значение из него."},{status:400});
+  const strategy=strategies[0];if(!strategy)return NextResponse.json({error:"Стратегия не найдена или архивирована."},{status:404});
   const ownerHash=await getOwnerQuotaHash(authSecret);
   let quotaAvailable=false;
   try{
    quotaAvailable=await supabaseRequest<boolean>("rpc/consume_screenshot_daily_quota",{method:"POST",body:JSON.stringify({p_owner_hash:ownerHash,p_daily_limit:DAILY_LIMIT,p_user_id:DESKAI_OWNER_ID})});
   }catch{return NextResponse.json({error:"Не удалось проверить общий дневной лимит AI-разборов в Supabase."},{status:503});}
   if(!quotaAvailable) return NextResponse.json({error:"Общий дневной лимит исчерпан (10 разборов в день, включая обычный анализ скриншотов). Попробуй завтра."},{status:429});
-  const strategy=strategies[0];if(!strategy)return NextResponse.json({error:"Стратегия не найдена или архивирована."},{status:404});
+
   const rules=materials.filter(x=>x.kind==="rule"&&x.content).slice(0,20);
   const relevant=examples.filter(x=>x.instrument.toLowerCase()===instrument.toLowerCase()&&x.timeframe.toLowerCase()===timeframe.toLowerCase()).slice(0,3);
   const selectedIds=new Set(relevant.map(x=>x.id));
