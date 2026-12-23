@@ -6,7 +6,8 @@ import Playbook from "./components/Playbook";
 import TopDownAnalysis from "./components/TopDownAnalysis";
 import MarketProfile from "./components/MarketProfile";
 import EdgeDatabase from "./components/EdgeDatabase";
-import ScreenshotAnalysis from "./components/ScreenshotAnalysis";\nimport WorkspaceCustomizer from "./components/WorkspaceCustomizer";
+import ScreenshotAnalysis from "./components/ScreenshotAnalysis";
+import WorkspaceCustomizer from "./components/WorkspaceCustomizer";
 import { mergeWorkspaceConfig } from "@/lib/workspace-config";
 import {
   Activity, BarChart3, BookOpen, BrainCircuit, Cable, CandlestickChart, FileImage,
