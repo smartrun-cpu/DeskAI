@@ -60,6 +60,10 @@ export default function SettingsDashboard() {
     document.documentElement.dataset.density = value.density;
     document.documentElement.dataset.textSize = value.textSize;
     document.documentElement.lang = value.language;
+    document.documentElement.dataset.timezone = value.timezone;
+    document.documentElement.dataset.timeFormat = value.timeFormat;
+    document.documentElement.dataset.dateFormat = value.dateFormat;
+    document.documentElement.dataset.weekStart = value.weekStart;
   }
 
   async function save() {
