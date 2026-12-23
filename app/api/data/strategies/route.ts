@@ -67,7 +67,8 @@ export async function POST(request: NextRequest) {
     }
     if (body.action==="example") {
       const strategyId=String(body.strategyId||""),instrument=String(body.instrument||"").trim(),timeframe=String(body.timeframe||"").trim();
-      if (!/^[0-9a-f-]{36}$/i.test(strategyId)||!instrument||instrument.length>40||!timeframe||timeframe.length>12||!["good","error"].includes(body.quality)) return NextResponse.json({error:"Проверь инструмент, таймфрейм и пометку примера."},{status:400});\n      if(!await isConfiguredPair(instrument,timeframe)) return NextResponse.json({error:"Выбери инструмент и таймфрейм из своих настроек."},{status:400});
+      if (!/^[0-9a-f-]{36}$/i.test(strategyId)||!instrument||instrument.length>40||!timeframe||timeframe.length>12||!["good","error"].includes(body.quality)) return NextResponse.json({error:"Проверь инструмент, таймфрейм и пометку примера."},{status:400});
+            if(!await isConfiguredPair(instrument,timeframe)) return NextResponse.json({error:"Выбери инструмент и таймфрейм из своих настроек."},{status:400});
       const rows=await supabaseRequest<any[]>("strategy_examples",{method:"POST",headers:{Prefer:"return=representation"},body:JSON.stringify([{user_id:DESKAI_OWNER_ID,strategy_id:strategyId,instrument,timeframe,quality:body.quality,comment:String(body.comment||"").slice(0,4000),result:String(body.result||"").slice(0,1000)}])});
       return NextResponse.json({item:rows[0]});
     }
@@ -89,7 +90,8 @@ export async function POST(request: NextRequest) {
     }
     if (body.action==="updateExample") {
       const id=String(body.id||""),instrument=String(body.instrument||"").trim(),timeframe=String(body.timeframe||"").trim();
-      if(!/^[0-9a-f-]{36}$/i.test(id)||!instrument||instrument.length>40||!timeframe||timeframe.length>12||!["good","error"].includes(body.quality)) return NextResponse.json({error:"Проверь инструмент, таймфрейм и оценку примера."},{status:400});\n      if(!await isConfiguredPair(instrument,timeframe)) return NextResponse.json({error:"Выбери инструмент и таймфрейм из своих настроек."},{status:400});
+      if(!/^[0-9a-f-]{36}$/i.test(id)||!instrument||instrument.length>40||!timeframe||timeframe.length>12||!["good","error"].includes(body.quality)) return NextResponse.json({error:"Проверь инструмент, таймфрейм и оценку примера."},{status:400});
+            if(!await isConfiguredPair(instrument,timeframe)) return NextResponse.json({error:"Выбери инструмент и таймфрейм из своих настроек."},{status:400});
       const rows=await supabaseRequest<any[]>(`strategy_examples?id=eq.${id}&user_id=eq.${DESKAI_OWNER_ID}`,{method:"PATCH",headers:{Prefer:"return=representation"},body:JSON.stringify({instrument,timeframe,quality:body.quality,comment:String(body.comment||"").slice(0,4000),result:String(body.result||"").slice(0,1000)})});
       return NextResponse.json({item:rows[0]||null});
     }
