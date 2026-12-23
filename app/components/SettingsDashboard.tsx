@@ -142,7 +142,7 @@ export default function SettingsDashboard() {
 
   return <div className="settings-page">
     <div className="page-heading">
-      <div><div className="eyebrow">PREFERENCES</div><h1>{t("Настройки")}</h1><p>Общие параметры рабочего пространства.</p></div>
+      <div><div className="eyebrow">PREFERENCES</div><h1>{t("Настройки")}</h1><p>{t("Общие параметры рабочего пространства.")}</p></div>
       <button className="primary" onClick={save}>{t("Сохранить")}</button>
     </div>
 
@@ -154,19 +154,19 @@ export default function SettingsDashboard() {
         <label>{t("Тема")}<select value={p.theme} onChange={e => setP({ ...p, theme: e.target.value as Prefs["theme"] })}><option value="dark">{t("Тёмная")}</option><option value="light">{t("Светлая")}</option><option value="system">{t("Системная")}</option></select></label>
         <label>{t("Плотность")}<select value={p.density} onChange={e => setP({ ...p, density: e.target.value as Prefs["density"] })}><option value="comfortable">{t("Обычная")}</option><option value="compact">{t("Компактная")}</option></select></label>
         <label>{t("Размер текста")}<select value={p.textSize} onChange={e => setP({ ...p, textSize: e.target.value as Prefs["textSize"] })}><option value="small">{t("Маленький")}</option><option value="normal">{t("Обычный")}</option><option value="large">{t("Большой")}</option></select></label>
-        <label>{t("Язык интерфейса")}<select value={p.language} onChange={e => setP({ ...p, language: e.target.value as Prefs["language"] })}><option value="uk">Українська</option><option value="ru">Русский</option><option value="en">English</option></select><small>{t("Пользовательские тексты не переводятся. Полный перевод всех модулей ещё не включён.")}</small></label>
+        <label>{t("Язык интерфейса")}<select value={p.language} onChange={e => setP({ ...p, language: e.target.value as Prefs["language"] })}><option value="uk">Українська</option><option value="ru">Русский</option><option value="en">English</option></select><small>{t("{t("Пользовательские тексты не переводятся. Основные элементы переведены; отдельные справочные описания ещё могут оставаться на русском.")}")}</small></label>
         <label>{t("Часовой пояс")}<select value={p.timezone} onChange={e => setP({ ...p, timezone: e.target.value })}><option value="Europe/Kyiv">{t("Киев (авто летнее/зимнее)")}</option>{Array.from({ length: 25 }, (_, i) => i - 10).map(h => <option key={h} value={"UTC" + (h >= 0 ? "+" : "") + h}>UTC{h >= 0 ? "+" : ""}{h}</option>)}</select></label>
         <label>{t("Формат времени")}<select value={p.timeFormat} onChange={e => setP({ ...p, timeFormat: e.target.value as Prefs["timeFormat"] })}><option value="24h">{t("24 часа")}</option><option value="12h">{t("12 часов")}</option></select></label>
         <label>{t("Формат даты")}<select value={p.dateFormat} onChange={e => setP({ ...p, dateFormat: e.target.value as Prefs["dateFormat"] })}><option value="DD.MM.YYYY">DD.MM.YYYY</option><option value="YYYY-MM-DD">YYYY-MM-DD</option><option value="MM/DD/YYYY">MM/DD/YYYY</option></select></label>
         <label>{t("Начало недели")}<select value={p.weekStart} onChange={e => setP({ ...p, weekStart: e.target.value as Prefs["weekStart"] })}><option value="monday">{t("Понедельник")}</option><option value="sunday">{t("Воскресенье")}</option></select></label>
         <label>{t("Срок сессии")}<select value={p.sessionHours} onChange={e => setP({ ...p, sessionHours: Number(e.target.value) })}><option value={1}>{t("1 час")}</option><option value={8}>{t("8 часов")}</option><option value={24}>{t("24 часа")}</option><option value={72}>{t("3 дня")}</option><option value={168}>{t("7 дней")}</option></select></label>
       </div>
-      <p className="helper">{t("Временные отметки хранятся в UTC. Часовой пояс применяется при отображении; часть старых экранов пока использует прежний формат даты.")}</p>
+      <p className="helper">{t("Временные отметки хранятся в UTC. Часовой пояс и формат даты применяются при отображении.")}</p>
     </section>
 
     <section className="panel settings-section">
       <h2>{t("Безопасность")}</h2>
-      <p>Выход завершает текущую сессию. Пароль меняется в Vercel → Project → Settings → Environment Variables → DESKAI_ACCESS_PASSWORD, затем нужен новый deployment. Срок сессии задаётся при входе; после изменения выйди и войди снова.</p>
+      <p>{t("Выход завершает текущую сессию. Пароль меняется в Vercel → Project → Settings → Environment Variables → DESKAI_ACCESS_PASSWORD, затем нужен новый deployment. Срок сессии задаётся при входе; после изменения выйди и войди снова.")}</p>
       <button className="secondary" onClick={async () => { await fetch("/api/auth/logout", { method: "POST" }); location.assign("/login"); }}><LogOut size={14} /> {t("Выйти")}</button>
     </section>
 
@@ -184,17 +184,17 @@ export default function SettingsDashboard() {
 
     <section className="panel settings-section">
       <h2>{t("Подключения и версия")}</h2>
-      <p>Ключи и секреты не отображаются. Статус «подключён» допустим только после успешной проверки доступа.</p>
+      <p>{t("Ключи и секреты не отображаются. Статус «подключён» допустим только после успешной проверки доступа.")}</p>
       <p>Поддержка проекта: <a href="https://github.com/smartrun-cpu/DeskAI/issues" target="_blank" rel="noreferrer">сообщить о проблеме в GitHub Issues</a>. Перед отправкой не прикладывай ключи, пароли и приватные данные.</p>
       <p>Версия интерфейса: 0.2.0</p>
     </section>
 
     <section className="panel settings-section">
       <h2>{t("Поддержка и FAQ")}</h2>
-      <details><summary>Где меняется пароль?</summary><p>В Vercel: Project → Settings → Environment Variables → DESKAI_ACCESS_PASSWORD. После изменения нужен новый deployment.</p></details>
-      <details><summary>Где хранятся даты и время?</summary><p>Временные отметки хранятся в UTC. Часовой пояс нужен только для отображения. Даты сделок без времени хранятся как календарная дата.</p></details>
-      <details><summary>Что входит в экспорт?</summary><p>JSON содержит доступные записи и настройки; CSV содержит журнал сделок. Файлы приватного Storage не включаются.</p></details>
-      <details><summary>Почему поставщик не отмечен как подключённый?</summary><p>CSV-импорт не означает подключение к счёту. Статус API можно менять только после успешной проверки доступа.</p></details>
+      <details><summary>{t("Где меняется пароль?")}</summary><p>В Vercel: Project → Settings → Environment Variables → DESKAI_ACCESS_PASSWORD. После изменения нужен новый deployment.</p></details>
+      <details><summary>{t("Где хранятся даты и время?")}</summary><p>{t("Временные отметки хранятся в UTC. Часовой пояс нужен только для отображения. Даты сделок без времени хранятся как календарная дата.")}</p></details>
+      <details><summary>{t("Что входит в экспорт?")}</summary><p>{t("JSON содержит доступные записи и настройки; CSV содержит журнал сделок. Файлы приватного Storage не включаются.")}</p></details>
+      <details><summary>{t("Почему поставщик не отмечен как подключённый?")}</summary><p>{t("CSV-импорт не означает подключение к счёту. Статус API можно менять только после успешной проверки доступа.")}</p></details>
     </section>
 
     {msg && <p className="customizer-message">{msg}</p>}
