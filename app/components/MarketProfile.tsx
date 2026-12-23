@@ -1,5 +1,6 @@
 "use client";
 
+import { t } from "@/lib/i18n";
 import { useMemo, useState } from "react";
 import { Activity, BarChart3, Info, Layers3, RefreshCw, SlidersHorizontal } from "lucide-react";
 import ModuleBlockCustomizer, {useModuleBlocks, ModuleBlock} from "./ModuleBlockCustomizer";
@@ -76,7 +77,7 @@ export default function MarketProfile() {
     <div className="market-profile-page">
       <div className="page-heading">
         <div><div className="eyebrow">AUCTION & VOLUME STUDY</div><h1>TPO / Market Profile & Order Flow</h1><p>Учебный разбор распределения времени и объёма по ценовым уровням.</p></div>
-        <div className="journal-actions"><button className="secondary" onClick={()=>setShowCustomizer(true)}><SlidersHorizontal size={15}/> Настроить</button><div className="mp-periods">{["1D", "4H"].map((item) => <button key={item} className={period === item ? "active" : ""} onClick={() => setPeriod(item)}>{item}</button>)}</div></div>
+        <div className="journal-actions"><button className="secondary" onClick={()=>setShowCustomizer(true)}><SlidersHorizontal size={15}/> {t("Настроить")}</button><div className="mp-periods">{["1D", "4H"].map((item) => <button key={item} className={period === item ? "active" : ""} onClick={() => setPeriod(item)}>{item}</button>)}</div></div>
       </div>
       <div className="notice"><Info size={18}/><div><b>Демонстрационные данные</b><span>Все значения синтетические и нужны только для изучения интерфейса. Это не рыночные котировки, не прогноз и не торговый сигнал.</span></div></div>
       {shown("stats")&&<div className="mp-stats">
