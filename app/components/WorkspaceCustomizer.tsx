@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { DEFAULT_WORKSPACE_CONFIG, mergeWorkspaceConfig, WorkspaceConfig, ConfigItem, CustomFieldType } from "@/lib/workspace-config";
 import { Plus, RotateCcw, Save, X, ChevronUp, ChevronDown, Eye, EyeOff, Trash2 } from "lucide-react";
 
-type Scope = "all" | "journal" | "edge" | "topdown" | "layout" | "overview";
+type Scope = "all" | "journal" | "edge" | "topdown" | "layout" | "overview" | "screenshots" | "msnr";
 type SectionKey = "timeframes" | "journalFields" | "edgeFields" | "topdownFields" | "menuItems" | "overviewBlocks";
 const sections: Array<{key:SectionKey;title:string;scope:Scope}> = [
   {key:"timeframes",title:"Таймфреймы (Top-Down и AI)",scope:"topdown"},
@@ -26,8 +26,8 @@ export default function WorkspaceCustomizer({scope="all",onClose}:{scope?:Scope;
   const [saving,setSaving] = useState(false);
   const [message,setMessage] = useState("");
   const [newValue,setNewValue] = useState<Record<string,string>>({});
-  const visibleSections = useMemo(()=>sections.filter(s=>scope==="all"||s.scope===scope),[scope]);
-  const listGroups = scope==="all" ? ["instruments","setups","outcomes"] as const : scope==="journal"||scope==="edge" ? ["instruments","setups","outcomes"] as const : [] as const;
+  const visibleSections = useMemo(()=>sections.filter(s=>scope==="all"||s.scope===scope||(s.key==="timeframes"&&(scope==="screenshots"||scope==="msnr"))),[scope]);
+  const listGroups = scope==="all" ? ["instruments","setups","outcomes"] as const : scope==="journal"||scope==="edge" ? ["instruments","setups","outcomes"] as const : scope==="screenshots"||scope==="msnr" ? ["instruments"] as const : [] as const;
 
   useEffect(()=>{
     let active=true;
