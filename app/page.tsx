@@ -7,6 +7,7 @@ import TopDownAnalysis from "./components/TopDownAnalysis";
 import MarketProfile from "./components/MarketProfile";
 import EdgeDatabase from "./components/EdgeDatabase";
 import ScreenshotAnalysis from "./components/ScreenshotAnalysis";
+import Strategies from "./components/Strategies";
 import WorkspaceCustomizer from "./components/WorkspaceCustomizer";
 import { mergeWorkspaceConfig } from "@/lib/workspace-config";
 import {
@@ -17,7 +18,7 @@ import {
   ArrowUpRight, ArrowDownRight, PanelLeftClose
 } from "lucide-react";
 
-type Tab = "overview" | "ai" | "mcp" | "data" | "topdown" | "journal" | "playbook" | "marketprofile" | "edge" | "screenshots" | "settings";
+type Tab = "overview" | "ai" | "mcp" | "data" | "topdown" | "journal" | "playbook" | "marketprofile" | "edge" | "screenshots" | "strategies" | "settings";
 const nav: { id: Tab; label: string; icon: any }[] = [
   { id: "overview", label: "Обзор рынка", icon: LayoutDashboard },
   { id: "ai", label: "AI Hub", icon: BrainCircuit },
@@ -29,6 +30,7 @@ const nav: { id: Tab; label: string; icon: any }[] = [
   { id: "marketprofile", label: "TPO / Order Flow", icon: Activity },
   { id: "edge", label: "Edge Database", icon: Database },
   { id: "screenshots", label: "Анализ скриншотов", icon: FileImage },
+  { id: "strategies", label: "Стратегии", icon: BookOpen },
   { id: "settings", label: "Настройки", icon: Settings }
 ];
 
@@ -151,7 +153,7 @@ export default function Home() {
       <div className="sidebar-bottom"><div className="plan-card"><div className="plan-icon"><Wallet size={16}/></div><b>Ваше пространство</b><span>Локальный прототип</span><div className="plan-line"/></div><button className="nav-item"><Languages size={17}/><span>Русский / Українська</span><ChevronDown size={14}/></button><div className="user-row"><div className="avatar">TD</div><div><b>Trader</b><span>Личный кабинет</span></div><Settings size={16}/></div></div>
     </aside>
     <main className="main-area"><Header title={title}/><button className="mobile-menu" onClick={()=>setMobileOpen(!mobileOpen)}><Menu size={19}/></button><div className="page-content">
-      {tab==="overview"?<Overview config={workspaceConfig}/>:tab==="ai"?<AIHub/>:tab==="mcp"?<MCPHub/>:tab==="data"?<DataHub/>:tab==="topdown"?<TopDownAnalysis/>:tab==="journal"?<TradeJournal/>:tab==="playbook"?<Playbook/>:tab==="marketprofile"?<MarketProfile/>:tab==="edge"?<EdgeDatabase/>:tab==="screenshots"?<ScreenshotAnalysis/>:tab==="settings"?<WorkspaceCustomizer scope="all"/>:<Placeholder title={title} desc="Пользовательский раздел рабочего пространства."/>}
+      {tab==="overview"?<Overview config={workspaceConfig}/>:tab==="ai"?<AIHub/>:tab==="mcp"?<MCPHub/>:tab==="data"?<DataHub/>:tab==="topdown"?<TopDownAnalysis/>:tab==="journal"?<TradeJournal/>:tab==="playbook"?<Playbook/>:tab==="marketprofile"?<MarketProfile/>:tab==="edge"?<EdgeDatabase/>:tab==="screenshots"?<ScreenshotAnalysis/>:tab==="strategies"?<Strategies/>:tab==="settings"?<WorkspaceCustomizer scope="all"/>:<Placeholder title={title} desc="Пользовательский раздел рабочего пространства."/>}
       <footer>TRADING DESK <span>•</span> Prototype 0.1.0 <span>•</span> Реальные данные не подключены</footer>
     </div></main>
   </div>;
