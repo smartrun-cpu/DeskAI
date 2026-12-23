@@ -12,6 +12,7 @@ import WorkspaceCustomizer from "./components/WorkspaceCustomizer";
 import MSNR from "./components/MSNR";
 import SettingsDashboard from "./components/SettingsDashboard";
 import ProviderDataHub from "./components/ProviderDataHub";
+import ModuleBlockCustomizer,{useModuleBlocks,ModuleBlock} from "./components/ModuleBlockCustomizer";
 import { mergeWorkspaceConfig } from "@/lib/workspace-config";
 import {
   Activity, BarChart3, BookOpen, BrainCircuit, Cable, CandlestickChart, FileImage,
@@ -97,34 +98,44 @@ function Overview({config}:{config:ReturnType<typeof mergeWorkspaceConfig>}) {
     {showCustomizer&&<WorkspaceCustomizer scope="overview" onClose={()=>setShowCustomizer(false)}/>}
   </>;
 }
+const aiBlockDefaults:ModuleBlock[]=[{id:"catalog",label:"Каталог AI-провайдеров",visible:true,order:0},{id:"routing",label:"Распределение задач",visible:true,order:1}];
+const mcpBlockDefaults:ModuleBlock[]=[{id:"add",label:"Добавление MCP-сервера",visible:true,order:0},{id:"servers",label:"Список серверов",visible:true,order:1},{id:"guide",label:"Как работает подключение",visible:true,order:2}];
 function AIHub() {
+  const [showCustomizer,setShowCustomizer]=useState(false);
+  const blocks=useModuleBlocks("ai",aiBlockDefaults);const shown=(id:string)=>blocks.find(x=>x.id===id)?.visible!==false;
   const [providers, setProviders] = useState(initialProviders);
   const [showForm, setShowForm] = useState(false);
   const [providerName, setProviderName] = useState("");
   const [endpoint, setEndpoint] = useState("");
   return <>
-    <div className="page-heading"><div><div className="eyebrow">INTELLIGENCE LAYER</div><h1>AI Hub</h1><p>Подключайте разные модели и назначайте их для отдельных задач.</p></div><button className="primary" onClick={()=>setShowForm(!showForm)}><Plus size={16}/> Добавить провайдера</button></div>
+    <div className="page-heading"><div><div className="eyebrow">INTELLIGENCE LAYER</div><h1>AI Hub</h1><p>Подключайте разные модели и назначайте их для отдельных задач.</p></div><div className="journal-actions"><button className="secondary" onClick={()=>setShowCustomizer(true)}>Настроить</button><button className="primary" onClick={()=>setShowForm(!showForm)}><Plus size={16}/> Добавить провайдера</button></div></div>
     <div className="notice"><ShieldCheck size={18}/><div><b>Безопасное хранение ключей</b><span>В рабочей версии ключи будут передаваться только серверу и храниться в зашифрованном виде. Не вставляйте реальные ключи в этот прототип.</span></div></div>
     {showForm && <section className="panel form-panel"><h2>Новый AI-провайдер</h2><div className="form-grid"><label>Название<input value={providerName} onChange={e=>setProviderName(e.target.value)} placeholder="Например, Mistral"/></label><label>API endpoint<input value={endpoint} onChange={e=>setEndpoint(e.target.value)} placeholder="https://api.example.com/v1"/></label></div><div className="form-actions"><button className="secondary" onClick={()=>setShowForm(false)}>Отмена</button><button className="primary" onClick={()=>{if(providerName.trim()){setProviders([...providers,{name:providerName,models:endpoint||"Совместимый API",status:"Черновик подключения",color:"purple"}]);setProviderName("");setEndpoint("");setShowForm(false)}}}>Добавить в список</button></div></section>}
-    <div className="section-title"><h2>Провайдеры</h2><span>{providers.length} доступно в каталоге</span></div>
+    {shown("catalog")&&<><div className="section-title"><h2>Провайдеры</h2><span>{providers.length} доступно в каталоге</span></div>
     <div className="provider-grid">{providers.map((p,i)=><div className="panel provider-card" key={p.name}><div className={"provider-mark "+p.color}>{p.name.slice(0,1)}</div><div className="provider-main"><b>{p.name}</b><span>{p.models}</span></div><div className="provider-status"><Circle size={8}/>{p.status}</div><button className="secondary small" onClick={()=>alert("Подключение будет реализовано на серверном этапе. Сейчас это интерфейсный прототип.")}>Настроить</button></div>)}</div>
-    <section className="panel routing-panel"><div className="panel-head"><div><h2>Распределение задач</h2><p>Назначение AI-модели на тип анализа</p></div><SlidersHorizontal size={17} className="muted"/></div>
+    </>}
+    {shown("routing")&&<section className="panel routing-panel"><div className="panel-head"><div><h2>Распределение задач</h2><p>Назначение AI-модели на тип анализа</p></div><SlidersHorizontal size={17} className="muted"/></div>
       {["Анализ скриншотов","Рыночная структура","Проверка сценариев","Сводка новостей"].map(x=><div className="route-row" key={x}><span>{x}</span><select defaultValue=""><option value="">Модель не назначена</option><option>OpenAI</option><option>Anthropic</option><option>Google</option></select></div>)}
-    </section>
+    </section>}
+    {showCustomizer&&<ModuleBlockCustomizer moduleKey="ai" title="Настроить AI Hub" defaults={aiBlockDefaults} onClose={()=>setShowCustomizer(false)}/>}
   </>;
 }
 
 function MCPHub() {
+  const [showCustomizer,setShowCustomizer]=useState(false);
+  const blocks=useModuleBlocks("mcp",mcpBlockDefaults);const shown=(id:string)=>blocks.find(x=>x.id===id)?.visible!==false;
   const [url,setUrl] = useState("https://mcp.tradingview.com/mcp");
   const [name,setName] = useState("TradingView MCP");
   const [servers,setServers] = useState<{name:string;url:string;status:string}[]>([]);
   return <>
-    <div className="page-heading"><div><div className="eyebrow">INTEGRATION LAYER</div><h1>MCP Hub</h1><p>Единая точка подключения MCP-серверов и внешних инструментов.</p></div><span className="badge">MCP-ready</span></div>
+    <div className="page-heading"><div><div className="eyebrow">INTEGRATION LAYER</div><h1>MCP Hub</h1><p>Единая точка подключения MCP-серверов и внешних инструментов.</p></div><div className="journal-actions"><button className="secondary" onClick={()=>setShowCustomizer(true)}>Настроить</button><span className="badge">MCP-ready</span></div></div>
     <div className="notice"><ShieldCheck size={18}/><div><b>Контроль разрешений</b><span>Каждый сервер будет иметь отдельные разрешения. По умолчанию новые инструменты работают только в режиме чтения.</span></div></div>
-    <section className="panel form-panel"><h2>Добавить MCP-сервер</h2><div className="form-grid"><label>Название<input value={name} onChange={e=>setName(e.target.value)}/></label><label>URL сервера<input value={url} onChange={e=>setUrl(e.target.value)}/></label></div><div className="form-actions"><button className="primary" onClick={()=>{if(name.trim()&&url.trim()){setServers([...servers,{name,url,status:"Ожидает серверной авторизации"}]);}}}><Plus size={15}/> Добавить сервер</button></div><p className="helper">Добавление в список пока локальное. Реальный MCP-клиент, OAuth и проксирование запросов требуют серверной реализации.</p></section>
-    <div className="section-title"><h2>Подключённые серверы</h2><span>{servers.length} в этом сеансе</span></div>
+    {shown("add")&&<section className="panel form-panel"><h2>Добавить MCP-сервер</h2><div className="form-grid"><label>Название<input value={name} onChange={e=>setName(e.target.value)}/></label><label>URL сервера<input value={url} onChange={e=>setUrl(e.target.value)}/></label></div><div className="form-actions"><button className="primary" onClick={()=>{if(name.trim()&&url.trim()){setServers([...servers,{name,url,status:"Ожидает серверной авторизации"}]);}}}><Plus size={15}/> Добавить сервер</button></div><p className="helper">Добавление в список пока локальное. Реальный MCP-клиент, OAuth и проксирование запросов требуют серверной реализации.</p></section>
+    </section>}
+    {shown("servers")&&<><div className="section-title"><h2>Подключённые серверы</h2><span>{servers.length} в этом сеансе</span></div>
     {servers.length===0?<div className="panel empty-state wide"><Cable size={26}/><b>Серверы ещё не добавлены</b><span>Добавьте TradingView MCP или собственный MCP endpoint.</span></div>:servers.map((s,i)=><div className="panel server-row" key={i}><div className="connection-icon"><Cable size={17}/></div><div className="connection-text"><b>{s.name}</b><span>{s.url}</span><small>{s.status}</small></div><span className="read-only">READ ONLY</span></div>)}
-    <section className="panel info-panel"><h2>Как будет работать подключение</h2><ol><li>Сервер регистрируется в MCP Hub.</li><li>Платформа получает список доступных инструментов.</li><li>Администратор разрешает конкретные инструменты.</li><li>AI-модели вызывают только разрешённые инструменты через серверный шлюз.</li></ol></section>
+    </>}
+    {shown("guide")&&<section className="panel info-panel"><h2>Как будет работать подключение</h2><ol><li>Сервер регистрируется в MCP Hub.</li><li>Платформа получает список доступных инструментов.</li><li>Администратор разрешает конкретные инструменты.</li><li>AI-модели вызывают только разрешённые инструменты через серверный шлюз.</li></ol></section>
   </>;
 }
 
