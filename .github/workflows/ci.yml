@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main, feature/trade-journal]
+    branches: [main, feature/trade-journal, stage-3.7/settings-msnr-data-providers]
 
 permissions:
   contents: read
