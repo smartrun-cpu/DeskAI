@@ -1,7 +1,9 @@
 "use client";
 
 import { FormEvent, useEffect, useRef, useState } from "react";
-import { FileImage, History, LoaderCircle, Upload, X } from "lucide-react";
+import { FileImage, History, LoaderCircle, Upload, X, SlidersHorizontal } from "lucide-react";
+import WorkspaceCustomizer from "./WorkspaceCustomizer";
+import { mergeWorkspaceConfig } from "@/lib/workspace-config";
 
 type Analysis = {
   id: string; screenshot_name: string; mime_type: string; model_name: string;
@@ -50,8 +52,11 @@ export default function ScreenshotAnalysis() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [latest, setLatest] = useState<Analysis | null>(null);
+  const [timeframes,setTimeframes]=useState(["MN","W1","D1","H4","H1","M15"]);
+  const [showCustomizer,setShowCustomizer]=useState(false);
 
   useEffect(() => {
+    fetch("/api/data/settings",{cache:"no-store"}).then(async r=>{if(!r.ok)throw new Error("settings");return r.json();}).then(data=>{const row=(data.settings||[]).find((x:{setting_key:string})=>x.setting_key==="workspace_customization");const config=mergeWorkspaceConfig(row?.setting_value);const list=config.timeframes.filter(x=>x.visible).sort((a,b)=>a.order-b.order).map(x=>x.label);if(list.length){setTimeframes(list);setTimeframe(list[0]);}}).catch(()=>{});
     fetch("/api/ai/screenshot-analysis")
       .then(async (response) => {
         if (!response.ok) throw new Error("Не удалось загрузить историю.");
@@ -97,7 +102,7 @@ export default function ScreenshotAnalysis() {
 
   return (
     <>
-      <div className="page-heading"><div><div className="eyebrow">AI VISUAL REVIEW</div><h1>Анализ скриншотов</h1><p>Учебное сопоставление до четырёх изображений с сохранением результата в Supabase.</p></div></div>
+      <div className="page-heading"><div><div className="eyebrow">AI VISUAL REVIEW</div><h1>Анализ скриншотов</h1><p>Учебное сопоставление до четырёх изображений с сохранением результата в Supabase.</p></div><button className="secondary" onClick={()=>setShowCustomizer(true)}><SlidersHorizontal size={15}/> Настроить</button></div>
       <div className="notice"><FileImage size={18}/><div><b>Приватность и ограничения</b><span>Изображения сжимаются в браузере и передаются AI-провайдеру с серверной стороны. В Supabase сохраняются только текст разбора и метаданные. Лимит: 10 запросов в день. Это учебное описание, не торговый сигнал.</span></div></div>
       <section className="panel form-panel">
         <h2>Новый разбор</h2>
@@ -107,7 +112,7 @@ export default function ScreenshotAnalysis() {
               <option value="DAX40">DAX 40</option><option value="NASDAQ100">NASDAQ 100</option><option value="SP500">S&amp;P 500</option><option value="GOLD">Gold</option><option value="EURUSD">EUR/USD</option><option value="BTCUSD">BTC/USD</option><option value="OTHER">Другой / не уверен</option>
             </select></label>
             <label>Таймфрейм<select value={timeframe} onChange={(event) => setTimeframe(event.target.value)}>
-              <option value="1m">1m</option><option value="5m">5m</option><option value="15m">15m</option><option value="30m">30m</option><option value="1h">1H</option><option value="4h">4H</option><option value="1d">1D</option><option value="1w">1W</option><option value="unknown">Неизвестен</option>
+              {timeframes.map(frame=><option key={frame} value={frame}>{frame}</option>)}<option value="unknown">Неизвестен</option>
             </select></label>
           </div>
           <label className="screenshot-drop"><Upload size={20}/><span>{files.length ? `Выбрано скриншотов: ${files.length}` : "Выбери от 1 до 4 скриншотов"}</span><small>PNG, JPEG или WebP. Сжатие в браузере, общий размер до 4 МБ.</small>
@@ -124,6 +129,7 @@ export default function ScreenshotAnalysis() {
         {items.length === 0 ? <div className="empty-state"><History size={24}/><b>Сохранённых разборов пока нет</b><span>После анализа результат появится здесь.</span></div> :
           <div className="screenshot-history">{items.map((item) => <article key={item.id}><div><b>{item.screenshot_name}</b><small>{item.instrument} · {item.timeframe} · {item.screenshot_count} изображ. · {new Date(item.created_at).toLocaleString("ru-RU")}</small></div><details><summary>Показать разбор</summary><pre>{item.analysis_text}</pre></details></article>)}</div>}
       </section>
+      {showCustomizer&&<WorkspaceCustomizer scope="topdown" onClose={()=>setShowCustomizer(false)}/>}
     </>
   );
 }
