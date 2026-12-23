@@ -136,3 +136,6 @@ html[data-density="compact"] .nav-item{height:36px}
 html[data-text-size="small"] body{font-size:12px}
 html[data-text-size="large"] body{font-size:16px}
 @media(prefers-color-scheme:light){html[data-theme="system"]{--bg:#f3f6f8;--panel:#fff;--panel2:#edf1f5;--line:#d9e0e7;--text:#1d2935;--muted:#657383;--accent:#168b69;color-scheme:light}html[data-theme="system"] body{background:var(--bg);color:var(--text)}html[data-theme="system"] .sidebar{background:#e9eef2}html[data-theme="system"] .topbar{background:rgba(255,255,255,.94)}html[data-theme="system"] .nav-item{color:#526171}html[data-theme="system"] .nav-item:hover,html[data-theme="system"] .nav-item.active{background:#dce7e5;color:#172b27}html[data-theme="system"] .crumb b{color:#263441}html[data-theme="system"] .secondary,html[data-theme="system"] .tag-btn{background:#f1f4f7;color:#263441;border-color:#d1dae3}html[data-theme="system"] input,html[data-theme="system"] select,html[data-theme="system"] textarea{background:#fff;color:#1d2935;border-color:#cbd5df}html[data-theme="system"] .panel,html[data-theme="system"] .stat-card{background:#fff;border-color:#d9e0e7}}
+
+html[data-text-size="small"] body{zoom:.92}
+html[data-text-size="large"] body{zoom:1.08}
