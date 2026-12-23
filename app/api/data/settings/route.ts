@@ -79,7 +79,7 @@ export async function PUT(request: NextRequest) {
   } catch (error) {
     const rawMessage = error instanceof Error ? error.message : String(error);
     console.error("[settings:PUT] Supabase save failed:", rawMessage);
-    const statusMatch = rawMessage.match(/\\((\\d{3})\\)/);
+    const statusMatch = rawMessage.match(/\((\d{3})\)/);
     let diagnostic = rawMessage.slice(0, 700);
     try {
       const jsonStart = rawMessage.indexOf("{");
