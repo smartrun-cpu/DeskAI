@@ -22,7 +22,10 @@ const today = () => new Date().toISOString().slice(0, 10);
 const outcomeLabel: Record<string, string> = {
   confirmed: "Подтверждено",
   "not-confirmed": "Не подтвердилось",
-  unclear: "Неясно"
+  unclear: "Неясно",
+  "Подтверждено": "Подтверждено",
+  "Не подтвердилось": "Не подтвердилось",
+  "Неясно": "Неясно"
 };
 
 function csvCell(value: string) {
@@ -42,7 +45,7 @@ export default function EdgeDatabase() {
   const [setup, setSetup] = useState("");
   const [context, setContext] = useState("");
   const [condition, setCondition] = useState("");
-  const [outcome, setOutcome] = useState<Evidence["outcome"]>("unclear");
+  const [outcome, setOutcome] = useState<Evidence["outcome"]>("Неясно");
   const [notes, setNotes] = useState("");
   const [error, setError] = useState("");
   const [syncStatus, setSyncStatus] = useState("Подключение к облачному хранилищу...");
@@ -107,8 +110,8 @@ export default function EdgeDatabase() {
     return text.includes(query.toLowerCase()) && (filter === "all" || item.outcome === filter);
   }).sort((a, b) => b.date.localeCompare(a.date)), [items, query, filter]);
 
-  const confirmed = items.filter((item) => item.outcome === "confirmed").length;
-  const rejected = items.filter((item) => item.outcome === "not-confirmed").length;
+  const confirmed = items.filter((item) => item.outcome === "confirmed" || item.outcome === "Подтверждено").length;
+  const rejected = items.filter((item) => item.outcome === "not-confirmed" || item.outcome === "Не подтвердилось").length;
   const unresolved = items.length - confirmed - rejected;
 
   async function addItem(event: FormEvent<HTMLFormElement>) {
@@ -134,7 +137,7 @@ export default function EdgeDatabase() {
       setSyncStatus(`Ошибка облачного сохранения: ${reason instanceof Error ? reason.message : "неизвестная ошибка"}. Наблюдение пока только в этом браузере.`);
     }
     setInstrument(""); setSetup(""); setContext(""); setCondition("");
-    setOutcome("unclear"); setNotes(""); setCustomFields({}); setError(""); setShowForm(false);
+    setOutcome("Неясно"); setNotes(""); setCustomFields({}); setError(""); setShowForm(false);
   }
 
   function exportCsv() {
@@ -191,7 +194,7 @@ export default function EdgeDatabase() {
       </div>
       {!ready ? <div className="empty-state">Загрузка базы...</div> : filtered.length === 0 ? <div className="empty-state"><b>{items.length ? "Ничего не найдено" : "Наблюдений пока нет"}</b><span>Добавь первое наблюдение, чтобы начать собирать собственную базу.</span></div> :
         <div className="edge-list">{filtered.map((item) => <article className="edge-record" key={item.id}>
-          <div className="edge-record-top"><div><b>{item.setup}</b><span>{item.instrument} · {item.date}</span></div><span className={"edge-outcome " + item.outcome}>{outcomeLabel[item.outcome]||item.outcome}</span><button className="delete-entry" onClick={async () => {
+          <div className="edge-record-top"><div><b>{item.setup}</b><span>{item.instrument} · {item.date}</span></div><span className={"edge-outcome " + (item.outcome==="confirmed"||item.outcome==="Подтверждено"?"confirmed":item.outcome==="not-confirmed"||item.outcome==="Не подтвердилось"?"not-confirmed":"unclear")}>{outcomeLabel[item.outcome]||item.outcome}</span><button className="delete-entry" onClick={async () => {
             try {
               const response = await fetch(`/api/data/edge?id=${encodeURIComponent(item.id)}`, { method: "DELETE" });
               if (!response.ok) throw new Error("Delete failed");
