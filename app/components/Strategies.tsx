@@ -5,6 +5,7 @@ import { useEffect,useMemo,useState } from "react";
 import { Archive,BookOpen,Camera,FileImage,LoaderCircle,Plus,RefreshCw,Save,ShieldCheck,Star,Pencil,Trash2 } from "lucide-react";
 import { mergeWorkspaceConfig } from "@/lib/workspace-config";
 import ModuleBlockCustomizer, {useModuleBlocks, ModuleBlock} from "./ModuleBlockCustomizer";
+import WorkspaceCustomizer from "./WorkspaceCustomizer";
 
 type Strategy={id:string;title:string;description:string;status:"active"|"archived"};
 type Material={id:string;strategy_id:string;example_id:string|null;kind:string;title:string;content:string;storage_path:string|null};
@@ -49,7 +50,7 @@ const MSNR_RULES=[
 ];
 const moduleDefaults:ModuleBlock[]=[{id:"create",label:"Создание стратегии",visible:true,order:0},{id:"workspace",label:"Стратегия, материалы и примеры",visible:true,order:1},{id:"reports",label:"История AI-разборов",visible:true,order:2}];
 export default function Strategies(){
- const [showCustomizer,setShowCustomizer]=useState(false);
+ const [showCustomizer,setShowCustomizer]=useState(false),[showListCustomizer,setShowListCustomizer]=useState(false);
  const blocks=useModuleBlocks("strategies",moduleDefaults);
  const shown=(id:string)=>blocks.find(x=>x.id===id)?.visible!==false;
  const [strategies,setStrategies]=useState<Strategy[]>([]),[materials,setMaterials]=useState<Material[]>([]),[examples,setExamples]=useState<Example[]>([]),[reports,setReports]=useState<Report[]>([]);
@@ -79,7 +80,7 @@ export default function Strategies(){
  async function analyze(){if(!chartFile||!selected)return;setBusy(true);setError("");setLatest(null);try{const f=new FormData();f.set("screenshot",chartFile);f.set("strategyId",selected);f.set("instrument",instrument);f.set("timeframe",timeframe);const r=await fetch("/api/ai/strategy-analysis",{method:"POST",body:f});const d=await r.json();if(!r.ok)throw new Error(d.error||"Разбор не выполнен.");setLatest(d.report);setReports(v=>[d.report,...v.filter(x=>x.id!==d.report.id)]);setMessage("Разбор сохранён.");}catch(e:any){setError(e.message);}finally{setBusy(false);}}
  async function saveFeedback(){if(!latest)return;try{await send({action:"feedback",reportId:latest.id,rating,feedback});const updated={...latest,feedback_rating:rating,feedback_text:feedback};setLatest(updated);setReports(v=>v.map(x=>x.id===latest.id?updated:x));setMessage("Оценка сохранена и будет учитываться в следующих разборах.");}catch(e:any){setError(e.message);}}
  return <div className="strategies-page">
-  <div className="page-heading"><div><div className="eyebrow">PERSONAL KNOWLEDGE BASE</div><h1>{t("Стратегии")}</h1><p>Правила, заметки, примеры и учебные AI-разборы с сохранением обратной связи.</p></div><div className="journal-actions"><button className="secondary" onClick={()=>setShowCustomizer(true)}>{t("Настроить")}</button><span className="status-pill">Закрытое хранилище</span></div></div>
+  <div className="page-heading"><div><div className="eyebrow">PERSONAL KNOWLEDGE BASE</div><h1>{t("Стратегии")}</h1><p>Правила, заметки, примеры и учебные AI-разборы с сохранением обратной связи.</p></div><div className="journal-actions"><button className="secondary" onClick={()=>setShowListCustomizer(true)}>{t("Настроить списки")}</button><button className="secondary" onClick={()=>setShowCustomizer(true)}>{t("Настроить блоки")}</button><span className="status-pill">Закрытое хранилище</span></div></div>
   <div className="notice"><ShieldCheck size={18}/><div><b>Приватность материалов</b><span>Изображения хранятся в закрытом Supabase Storage. AI получает ограниченный временный доступ только к выбранным материалам.</span></div></div>
   {shown("create")&&<section className="panel form-panel"><h2>{t("Новая стратегия")}</h2><div className="form-grid"><label>Название<input value={newTitle} onChange={e=>setNewTitle(e.target.value)} placeholder="Например, London range"/></label><label>Описание<input value={newDescription} onChange={e=>setNewDescription(e.target.value)} placeholder="Краткое описание"/></label></div><div className="form-actions"><button className="primary" disabled={busy||!newTitle.trim()} onClick={createStrategy}><Plus size={15}/> {t("Создать стратегию")}</button></div></section>}
   {shown("workspace")&&<section className="panel form-panel"><div className="panel-head"><div><h2>{t("База стратегий")}</h2><p>Активные и архивные материалы</p></div><button className="secondary small" onClick={()=>load().catch(e=>setError(e.message))}><RefreshCw size={14}/> Обновить</button></div><label>{t("Выбрать стратегию")}<select value={selected} onChange={e=>{setSelected(e.target.value);setLatest(null);}}><option value="">Не выбрана</option>{strategies.map(s=><option key={s.id} value={s.id}>{s.title}{s.status==="archived"?" (архив)":""}</option>)}</select></label>
@@ -96,6 +97,7 @@ export default function Strategies(){
   </section>}
   {error&&<p className="screenshot-error" role="alert">{error}</p>}{message&&<p className="customizer-message">{message}</p>}
   {shown("reports")&&<section className="panel"><div className="panel-head"><div><h2>{t("История AI-разборов")}</h2><p>Оценки сохраняются и доступны следующим разборам.</p></div></div>{currentReports.map(r=><article className="strategy-report-history" key={r.id}><b>{r.instrument} · {r.timeframe} · {formatSiteDateTime(r.created_at)}</b><p>{r.report_text.slice(0,450)}{r.report_text.length>450?"…":""}</p><small>Оценка: {r.feedback_rating??"ещё нет"} / 5 · токены: {(r.prompt_tokens??0)+(r.completion_tokens??0)}</small></article>)}</section>}
+  {showListCustomizer&&<WorkspaceCustomizer scope="strategies" onClose={()=>setShowListCustomizer(false)}/>}
   {showCustomizer&&<ModuleBlockCustomizer moduleKey="strategies" title="Настроить раздел Стратегии" defaults={moduleDefaults} onClose={()=>setShowCustomizer(false)}/>}
  </div>;
 }
