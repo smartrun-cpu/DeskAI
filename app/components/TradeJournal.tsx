@@ -5,7 +5,7 @@ import { ChangeEvent, FormEvent, useEffect, useMemo, useState } from "react";
 import { Download, Plus, Search, Trash2, X, SlidersHorizontal } from "lucide-react";
 import WorkspaceCustomizer from "./WorkspaceCustomizer";
 import { DEFAULT_WORKSPACE_CONFIG, mergeWorkspaceConfig, WorkspaceConfig, ConfigItem } from "@/lib/workspace-config";
-import { siteToday } from "@/lib/site-format";
+import { siteToday, formatSiteDate } from "@/lib/site-format";
 
 type JournalEntry = {
   id:string; date:string; instrument:string; direction:"Long"|"Short"; setup:string;
@@ -149,7 +149,7 @@ export default function TradeJournal(){
     <section className="panel journal-table-panel"><div className="journal-toolbar"><div><h2>История</h2><p>{filtered.length} из {entries.length} записей</p></div><div className="journal-filters"><label className="search-field"><Search size={15}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Поиск по записям"/></label><select value={resultFilter} onChange={e=>setResultFilter(e.target.value)}><option value="all">Все результаты</option><option value="win">Положительные</option><option value="loss">Отрицательные</option><option value="flat">Без изменения</option></select></div></div>
       {!ready?<div className="empty-state">Загрузка журнала...</div>:filtered.length===0?<div className="empty-state"><b>{entries.length?"Ничего не найдено":"Записей пока нет"}</b><span>{entries.length?"Измени фильтр или поиск.":"Добавь первую учебную запись."}</span></div>:
       <div className="journal-table-wrap"><table className="journal-table"><thead><tr>{["Дата","Инструмент","Направление","Сетап","Вход / Стоп / Выход","Результат",...config.journalFields.filter(x=>!x.builtin&&x.visible).map(x=>x.label)," "].map(x=><th key={x}>{x}</th>)}</tr></thead><tbody>
-        {filtered.map(item=><tr key={item.id}><td>{item.date}</td><td><b>{item.instrument||"—"}</b></td><td>{item.direction}</td><td>{item.setup}<small className="journal-notes">{item.notes}</small></td><td className="price-cell">{item.entry??"—"} / {item.stop??"—"} / {item.exit??"—"}</td><td><b className={item.resultR===null?"result-flat":item.resultR>0?"result-positive":item.resultR<0?"result-negative":"result-flat"}>{fmtR(item.resultR)}</b></td>
+        {filtered.map(item=><tr key={item.id}><td>{formatSiteDate(item.date)}</td><td><b>{item.instrument||"—"}</b></td><td>{item.direction}</td><td>{item.setup}<small className="journal-notes">{item.notes}</small></td><td className="price-cell">{item.entry??"—"} / {item.stop??"—"} / {item.exit??"—"}</td><td><b className={item.resultR===null?"result-flat":item.resultR>0?"result-positive":item.resultR<0?"result-negative":"result-flat"}>{fmtR(item.resultR)}</b></td>
           {config.journalFields.filter(x=>!x.builtin&&x.visible).map(x=><td key={x.id}>{String(item.customFields?.[x.id]??"—")}</td>)}<td><button className="delete-entry" onClick={()=>removeEntry(item.id)} aria-label="Удалить запись"><Trash2 size={15}/></button></td></tr>)}
       </tbody></table></div>}
     </section>
