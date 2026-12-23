@@ -26,7 +26,7 @@ export default function ProviderDataHub(){
    <article className="panel"><b>FXCM</b><span>Официально описаны FIX, Java и ForexConnect. Их совместимость с Vercel не подтверждена; пока используется CSV.</span><small>API: не проверен · CSV: импорт</small></article>
    <article className="panel"><b>FTMO</b><span>Подтверждённого публичного API FTMO для котировок нет. История сделок загружается из CSV.</span><small>API: не подключён · CSV: импорт</small></article>
   </div>}
-  {shown("import")&&<section className="panel form-panel"><h2>{t("Импорт истории сделок")}</h2><div className="settings-grid">
+  {shown("import")&&<section className="panel form-panel"><h2>{t("Импорт истории сделок")}</h2><p className="helper"><b>{t("Статус проверки CSV")}: {t("Не проверен")}.</b> {t("Функция импорта сохранена, но ещё не проверена на реальных файлах OANDA, FXCM и FTMO. Проверка перенесена на последний этап.")}</p><div className="settings-grid">
    <label>{t("Источник")}<select value={source} onChange={e=>{setSource(e.target.value);setPreview([]);}}><option>OANDA</option><option>FXCM</option><option>FTMO</option></select></label>
    <label>{t("CSV-файл")}<input type="file" accept=".csv,text/csv" onChange={e=>read(e.target.files?.[0])}/><small>{fileName||"Файл не выбран"}</small></label>
   </div><p className="helper">Поддерживаются разделители запятая, точка с запятой и табуляция. Можно вручную сопоставить заголовки CSV с полями журнала. Обязательны дата, инструмент, направление, вход и выход.</p>
