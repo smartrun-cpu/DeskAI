@@ -10,6 +10,9 @@ alter table public.journal_entries
 alter table public.edge_observations
   add column if not exists custom_fields jsonb not null default '{}'::jsonb;
 
+-- Outcome labels are user-managed values, so do not restrict them to the starter set.
+alter table public.edge_observations drop constraint if exists edge_observations_outcome_check;
+
 create index if not exists app_settings_owner_key_updated_idx
   on public.app_settings(user_id, setting_key, updated_at desc);
 
