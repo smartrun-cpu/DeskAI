@@ -137,7 +137,7 @@ export default function TopDownAnalysis() {
   }
 
   return <>
-    <div className="page-heading"><div><div className="eyebrow">MULTI-TIMEFRAME WORKSPACE</div><h1>Top-Down Analysis</h1><p>Последовательный разбор контекста от старшего таймфрейма к младшему.</p></div><div className="journal-actions"><button className="secondary" onClick={()=>setShowCustomizer(true)}><SlidersHorizontal size={15}/> {t("Настроить")}</button><button className="primary" onClick={saveAnalysis}><Save size={15}/> {t("Сохранить разбор")}</button></div></div>
+    <div className="page-heading"><div><div className="eyebrow">MULTI-TIMEFRAME WORKSPACE</div><h1>{t("Top-Down Analysis")}</h1><p>Последовательный разбор контекста от старшего таймфрейма к младшему.</p></div><div className="journal-actions"><button className="secondary" onClick={()=>setShowCustomizer(true)}><SlidersHorizontal size={15}/> {t("Настроить")}</button><button className="primary" onClick={saveAnalysis}><Save size={15}/> {t("Сохранить разбор")}</button></div></div>
     <div className="notice"><ShieldCheck size={18}/><div><b>Ручной режим анализа</b><span>Поля заполняются самостоятельно. Платформа не подставляет котировки, не формирует торговые сигналы и не оценивает вероятность движения.</span></div></div>
 
     <section className="panel topdown-intro">
