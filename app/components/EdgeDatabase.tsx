@@ -12,7 +12,7 @@ type Evidence = {
   setup: string;
   context: string;
   condition: string;
-  outcome: "confirmed" | "not-confirmed" | "unclear";
+  outcome: string;
   notes: string;
   customFields?: Record<string, unknown>;
 };
