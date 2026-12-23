@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { hasValidDeskAISession, isSameOriginMutation, supabaseRequest } from "@/lib/server-data";
+import { DESKAI_OWNER_ID, hasValidDeskAISession, isSameOriginMutation, supabaseRequest } from "@/lib/server-data";
 
 export const runtime = "nodejs";
 
@@ -30,7 +30,7 @@ function mapRow(row: Record<string, unknown>) {
 export async function GET(request: NextRequest) {
   if (!hasValidDeskAISession(request)) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   try {
-    const rows = await supabaseRequest<Record<string, unknown>[]>("topdown_analyses?select=*&order=analysis_date.desc,created_at.desc");
+    const rows = await supabaseRequest<Record<string, unknown>[]>(`topdown_analyses?select=*&user_id=eq.${DESKAI_OWNER_ID}&order=analysis_date.desc,created_at.desc`);
     return NextResponse.json({ analyses: rows.map(mapRow) });
   } catch {
     return NextResponse.json({ error: "Не удалось загрузить разборы из Supabase." }, { status: 503 });
@@ -49,7 +49,7 @@ export async function POST(request: NextRequest) {
       method: "POST",
       headers: { Prefer: "resolution=merge-duplicates,return=representation" },
       body: JSON.stringify([{
-        id: item.id, title: item.title, analysis_date: item.date,
+        user_id: DESKAI_OWNER_ID, id: item.id, title: item.title, analysis_date: item.date,
         frames: item.frames, summary: item.summary
       }])
     });
@@ -65,7 +65,7 @@ export async function DELETE(request: NextRequest) {
   const id = request.nextUrl.searchParams.get("id") || "";
   if (!/^[0-9a-f-]{36}$/i.test(id)) return NextResponse.json({ error: "Некорректный ID." }, { status: 400 });
   try {
-    await supabaseRequest<null>(`topdown_analyses?id=eq.${encodeURIComponent(id)}`, { method: "DELETE" });
+    await supabaseRequest<null>(`topdown_analyses?id=eq.${encodeURIComponent(id)}&user_id=eq.${DESKAI_OWNER_ID}`, { method: "DELETE" });
     return NextResponse.json({ ok: true });
   } catch {
     return NextResponse.json({ error: "Не удалось удалить разбор." }, { status: 503 });

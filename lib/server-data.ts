@@ -3,6 +3,9 @@ import { NextRequest } from "next/server";
 
 const COOKIE_NAME = "deskai_session";
 
+// Single-owner deployment. Keep this identifier server-side only.
+export const DESKAI_OWNER_ID = "11111111-1111-4111-8111-111111111111";
+
 export function hasValidDeskAISession(request: NextRequest): boolean {
   const secret = process.env.DESKAI_AUTH_SECRET;
   if (!secret || secret.length < 32) return false;
