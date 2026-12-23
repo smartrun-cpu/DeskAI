@@ -1,7 +1,9 @@
 "use client";
 
 import { FormEvent, useEffect, useMemo, useState } from "react";
-import { Download, Plus, Search, Trash2 } from "lucide-react";
+import { Download, Plus, Search, Trash2, SlidersHorizontal } from "lucide-react";
+import WorkspaceCustomizer from "./WorkspaceCustomizer";
+import { DEFAULT_WORKSPACE_CONFIG, mergeWorkspaceConfig, WorkspaceConfig, ConfigItem } from "@/lib/workspace-config";
 
 type Evidence = {
   id: string;
@@ -12,6 +14,7 @@ type Evidence = {
   condition: string;
   outcome: "confirmed" | "not-confirmed" | "unclear";
   notes: string;
+  customFields?: Record<string, unknown>;
 };
 
 const STORAGE_KEY = "trading-desk-edge-database-v1";
@@ -43,8 +46,17 @@ export default function EdgeDatabase() {
   const [notes, setNotes] = useState("");
   const [error, setError] = useState("");
   const [syncStatus, setSyncStatus] = useState("Подключение к облачному хранилищу...");
+  const [showCustomizer,setShowCustomizer]=useState(false);
+  const [config,setConfig]=useState<WorkspaceConfig>(DEFAULT_WORKSPACE_CONFIG);
+  const [customFields,setCustomFields]=useState<Record<string,unknown>>({});
+  const visibleFields=config.edgeFields.filter(x=>x.visible).sort((a,b)=>a.order-b.order);
+  const field=(id:string)=>config.edgeFields.find(x=>x.id===id);
+  const shown=(id:string)=>field(id)?.visible!==false;
+  const label=(id:string,fallback:string)=>field(id)?.label||fallback;
 
   useEffect(() => {
+    let active=true;
+    fetch("/api/data/settings",{cache:"no-store"}).then(async r=>{if(!r.ok)throw new Error("settings");return r.json();}).then(data=>{const row=(data.settings||[]).find((x:{setting_key:string})=>x.setting_key==="workspace_customization");if(active)setConfig(mergeWorkspaceConfig(row?.setting_value));}).catch(()=>{});
     let active = true;
     async function initialize() {
       let localItems: Evidence[] = [];
@@ -109,7 +121,7 @@ export default function EdgeDatabase() {
     const record: Evidence = {
       id: crypto.randomUUID(), date, instrument: instrument.trim().toUpperCase(),
       setup: setup.trim(), context: context.trim(), condition: condition.trim(),
-      outcome, notes: notes.trim()
+      outcome, notes: notes.trim(), customFields
     };
     setItems((current) => [record, ...current]);
     setSyncStatus("Сохраняю наблюдение в Supabase...");
@@ -123,7 +135,7 @@ export default function EdgeDatabase() {
       setSyncStatus(`Ошибка облачного сохранения: ${reason instanceof Error ? reason.message : "неизвестная ошибка"}. Наблюдение пока только в этом браузере.`);
     }
     setInstrument(""); setSetup(""); setContext(""); setCondition("");
-    setOutcome("unclear"); setNotes(""); setError(""); setShowForm(false);
+    setOutcome("unclear"); setNotes(""); setCustomFields({}); setError(""); setShowForm(false);
   }
 
   function exportCsv() {
@@ -140,6 +152,7 @@ export default function EdgeDatabase() {
     <div className="page-heading">
       <div><div className="eyebrow">RESEARCH & EVIDENCE</div><h1>Edge Database</h1><p>База наблюдений для проверки и сравнения повторяющихся рыночных сценариев.</p></div>
       <div className="journal-actions">
+        <button className="secondary" onClick={()=>setShowCustomizer(true)}><SlidersHorizontal size={15}/> Настроить</button>
         <button className="secondary" onClick={exportCsv} disabled={!filtered.length}><Download size={15}/> Экспорт CSV</button>
         <button className="primary" onClick={() => setShowForm((value) => !value)}><Plus size={16}/> Новое наблюдение</button>
       </div>
@@ -157,13 +170,14 @@ export default function EdgeDatabase() {
       <div className="panel-head"><div><h2>Новое наблюдение</h2><p>Описывай конкретные условия, которые можно проверить</p></div></div>
       <form onSubmit={addItem}>
         <div className="journal-form-grid">
-          <label>Дата<input type="date" value={date} onChange={(e) => setDate(e.target.value)} required /></label>
-          <label>Инструмент<input value={instrument} onChange={(e) => setInstrument(e.target.value)} placeholder="Например, DAX40" required /></label>
-          <label>Модель / паттерн<input value={setup} onChange={(e) => setSetup(e.target.value)} placeholder="Название сценария" required /></label>
-          <label>Контекст<textarea rows={2} value={context} onChange={(e) => setContext(e.target.value)} placeholder="Сессия, диапазон, старший таймфрейм..." /></label>
-          <label className="journal-note-field">Проверяемое условие<textarea rows={2} value={condition} onChange={(e) => setCondition(e.target.value)} placeholder="Что именно должно было произойти?" required /></label>
-          <label>Результат наблюдения<select value={outcome} onChange={(e) => setOutcome(e.target.value as Evidence["outcome"])}><option value="confirmed">Подтверждено</option><option value="not-confirmed">Не подтвердилось</option><option value="unclear">Неясно</option></select></label>
-          <label className="journal-note-field">Заметки<textarea rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Что заметил? Какие ограничения или исключения были?" /></label>
+          {shown("date")&&<label>{label("date","Дата")}<input type="date" value={date} onChange={(e) => setDate(e.target.value)} required /></label>}
+          {shown("instrument")&&<label>{label("instrument","Инструмент")}<input list="edge-instruments" value={instrument} onChange={(e) => setInstrument(e.target.value)} placeholder="Например, DAX40" required /><datalist id="edge-instruments">{config.lists.instruments.map(x=><option key={x} value={x}/>)}</datalist></label>}
+          {shown("setup")&&<label>{label("setup","Сетап")}<input list="edge-setups" value={setup} onChange={(e) => setSetup(e.target.value)} placeholder="Название сценария" required /><datalist id="edge-setups">{config.lists.setups.map(x=><option key={x} value={x}/>)}</datalist></label>}
+          {shown("context")&&<label>{label("context","Контекст")}<textarea rows={2} value={context} onChange={(e) => setContext(e.target.value)} placeholder="Сессия, диапазон, старший таймфрейм..." /></label>}
+          {shown("condition")&&<label className="journal-note-field">{label("condition","Проверяемое условие")}<textarea rows={2} value={condition} onChange={(e) => setCondition(e.target.value)} placeholder="Что именно должно было произойти?" required /></label>}
+          {shown("outcome")&&<label>{label("outcome","Исход")}<select value={outcome} onChange={(e) => setOutcome(e.target.value as Evidence["outcome"])}><option value="confirmed">Подтверждено</option><option value="not-confirmed">Не подтвердилось</option><option value="unclear">Неясно</option></select></label>}
+          {shown("notes")&&<label className="journal-note-field">{label("notes","Заметки")}<textarea rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Что заметил? Какие ограничения или исключения были?" /></label>}
+          {visibleFields.filter(x=>!["date","instrument","setup","context","condition","outcome","notes"].includes(x.id)).map(item=><label key={item.id}>{item.label}{item.type==="checkbox"?<input type="checkbox" checked={Boolean(customFields[item.id])} onChange={e=>setCustomFields(current=>({...current,[item.id]:e.target.checked}))}/>:item.type==="textarea"?<textarea rows={2} value={String(customFields[item.id]??"")} onChange={e=>setCustomFields(current=>({...current,[item.id]:e.target.value}))}/>:item.type==="select"?<select value={String(customFields[item.id]??"")} onChange={e=>setCustomFields(current=>({...current,[item.id]:e.target.value}))}><option value="">Не выбрано</option>{(item.options||[]).map(x=><option key={x}>{x}</option>)}</select>:<input type={item.type==="number"?"number":item.type==="date"?"date":item.type==="url"?"url":"text"} value={String(customFields[item.id]??"")} onChange={e=>setCustomFields(current=>({...current,[item.id]:e.target.value}))}/>}</label>)}
         </div>
         {error && <p className="form-error">{error}</p>}
         <div className="form-actions"><button type="button" className="secondary" onClick={() => setShowForm(false)}>Отмена</button><button type="submit" className="primary">Сохранить наблюдение</button></div>
@@ -191,6 +205,7 @@ export default function EdgeDatabase() {
           {item.notes && <p><b>Заметки:</b> {item.notes}</p>}
         </article>)}</div>}
     </section>
-    <p className="journal-footnote">Экспортируй базу в CSV для дополнительной резервной копии.</p>
+    <p className="journal-footnote">Скрытые поля остаются в старых записях. Настройки и пользовательские значения синхронизируются через Supabase.</p>
+    {showCustomizer&&<WorkspaceCustomizer scope="edge" onClose={()=>setShowCustomizer(false)}/>}
   </>;
 }
