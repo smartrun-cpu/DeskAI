@@ -1,9 +1,12 @@
 "use client";
 
+import { t } from "@/lib/i18n";
+import { formatSiteDateTime } from "@/lib/site-format";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { FileImage, History, LoaderCircle, Upload, X, SlidersHorizontal } from "lucide-react";
 import WorkspaceCustomizer from "./WorkspaceCustomizer";
 import { mergeWorkspaceConfig } from "@/lib/workspace-config";
+import ModuleBlockCustomizer,{useModuleBlocks,ModuleBlock} from "./ModuleBlockCustomizer";
 
 type Analysis = {
   id: string; screenshot_name: string; mime_type: string; model_name: string;
@@ -43,7 +46,11 @@ async function compressImage(file: File, targetBytes: number): Promise<File> {
   return new File([blob], file.name.replace(/\.[^.]+$/, "") + ".webp", { type: "image/webp" });
 }
 
+const moduleDefaults:ModuleBlock[]=[{id:"form",label:"Форма нового разбора",visible:true,order:0},{id:"result",label:"Последний результат",visible:true,order:1},{id:"history",label:"История разборов",visible:true,order:2}];
 export default function ScreenshotAnalysis() {
+  const [showModuleCustomizer,setShowModuleCustomizer]=useState(false);
+  const moduleBlocks=useModuleBlocks("screenshots",moduleDefaults);
+  const moduleShown=(id:string)=>moduleBlocks.find(x=>x.id===id)?.visible!==false;
   const inputRef = useRef<HTMLInputElement>(null);
   const [files, setFiles] = useState<File[]>([]);
   const [instrument, setInstrument] = useState("DAX40");
@@ -57,7 +64,7 @@ export default function ScreenshotAnalysis() {
   const [showCustomizer,setShowCustomizer]=useState(false);
 
   useEffect(() => {
-    const loadConfig=()=>fetch("/api/data/settings",{cache:"no-store"}).then(async r=>{if(!r.ok)throw new Error("settings");return r.json();}).then(data=>{const row=(data.settings||[]).find((x:{setting_key:string})=>x.setting_key==="workspace_customization");const config=mergeWorkspaceConfig(row?.setting_value);const list=config.timeframes.filter(x=>x.visible).sort((a,b)=>a.order-b.order).map(x=>x.label);const symbols=config.lists.instruments;if(list.length){setTimeframes(list);setTimeframe(current=>list.includes(current)?current:list[0]);}if(symbols.length){setInstruments(symbols);setInstrument(current=>symbols.includes(current)?current:symbols[0]);}}).catch(()=>{});
+    const loadConfig=()=>fetch("/api/data/settings",{cache:"no-store"}).then(async r=>{if(!r.ok)throw new Error("settings");return r.json();}).then(data=>{const row=(data.settings||[]).find((x:{setting_key:string})=>x.setting_key==="workspace_customization");const config=mergeWorkspaceConfig(row?.setting_value);const list=config.screenshotTimeframes.filter(x=>x.visible).sort((a,b)=>a.order-b.order).map(x=>x.label);const symbols=config.instrumentCatalog.filter(x=>x.visible).sort((a,b)=>a.order-b.order).map(x=>x.label);if(list.length){setTimeframes(list);setTimeframe(current=>list.includes(current)?current:list[0]);}if(symbols.length){setInstruments(symbols);setInstrument(current=>symbols.includes(current)?current:symbols[0]);}}).catch(()=>{});
     loadConfig();window.addEventListener("deskai:workspace-customization-updated",loadConfig);
     fetch("/api/ai/screenshot-analysis")
       .then(async (response) => {
@@ -105,10 +112,10 @@ export default function ScreenshotAnalysis() {
 
   return (
     <>
-      <div className="page-heading"><div><div className="eyebrow">AI VISUAL REVIEW</div><h1>Анализ скриншотов</h1><p>Учебное сопоставление до четырёх изображений с сохранением результата в Supabase.</p></div><button className="secondary" onClick={()=>setShowCustomizer(true)}><SlidersHorizontal size={15}/> Настроить</button></div>
+      <div className="page-heading"><div><div className="eyebrow">AI VISUAL REVIEW</div><h1>{t("Анализ скриншотов")}</h1><p>Учебное сопоставление до четырёх изображений с сохранением результата в Supabase.</p></div><div className="journal-actions"><button className="secondary" onClick={()=>setShowCustomizer(true)}><SlidersHorizontal size={15}/> {t("Настроить списки")}</button><button className="secondary" onClick={()=>setShowModuleCustomizer(true)}>{t("Настроить блоки")}</button></div></div>
       <div className="notice"><FileImage size={18}/><div><b>Приватность и ограничения</b><span>Изображения сжимаются в браузере и передаются AI-провайдеру с серверной стороны. В Supabase сохраняются только текст разбора и метаданные. Лимит: 10 запросов в день. Это учебное описание, не торговый сигнал.</span></div></div>
-      <section className="panel form-panel">
-        <h2>Новый разбор</h2>
+      {moduleShown("form")&&<section className="panel form-panel">
+        <h2>{t("Новый разбор")}</h2>
         <form onSubmit={submit}>
           <div className="screenshot-fields">
             <label>Инструмент<select value={instrument} onChange={(event) => setInstrument(event.target.value)}>
@@ -125,14 +132,15 @@ export default function ScreenshotAnalysis() {
           <div className="form-actions"><button className="primary" type="submit" disabled={files.length === 0 || busy}>{busy ? <><LoaderCircle size={16} className="spin"/> Сжатие и анализ...</> : <><FileImage size={16}/> Разобрать изображения</>}</button></div>
         </form>
         {error && <p role="alert" className="screenshot-error">{error}</p>}
-      </section>
-      {latest && <section className="panel screenshot-result"><div className="panel-head"><div><h2>Результат</h2><p>{latest.screenshot_name} · {latest.instrument} · {latest.timeframe} · {latest.model_name}</p></div><span className="status-pill">Сохранено</span></div><pre>{latest.analysis_text}</pre></section>}
-      <section className="panel">
-        <div className="panel-head"><div><h2>История</h2><p>Последние 20 сохранённых разборов</p></div><History size={17} className="muted"/></div>
+      </section>}
+      {moduleShown("result")&&latest && <section className="panel screenshot-result"><div className="panel-head"><div><h2>Результат</h2><p>{latest.screenshot_name} · {latest.instrument} · {latest.timeframe} · {latest.model_name}</p></div><span className="status-pill">Сохранено</span></div><pre>{latest.analysis_text}</pre></section>}
+      {moduleShown("history")&&<section className="panel">
+        <div className="panel-head"><div><h2>{t("История")}</h2><p>Последние 20 сохранённых разборов</p></div><History size={17} className="muted"/></div>
         {items.length === 0 ? <div className="empty-state"><History size={24}/><b>Сохранённых разборов пока нет</b><span>После анализа результат появится здесь.</span></div> :
-          <div className="screenshot-history">{items.map((item) => <article key={item.id}><div><b>{item.screenshot_name}</b><small>{item.instrument} · {item.timeframe} · {item.screenshot_count} изображ. · {new Date(item.created_at).toLocaleString("ru-RU")}</small></div><details><summary>Показать разбор</summary><pre>{item.analysis_text}</pre></details></article>)}</div>}
-      </section>
-      {showCustomizer&&<WorkspaceCustomizer scope="topdown" onClose={()=>setShowCustomizer(false)}/>}
+          <div className="screenshot-history">{items.map((item) => <article key={item.id}><div><b>{item.screenshot_name}</b><small>{item.instrument} · {item.timeframe} · {item.screenshot_count} изображ. · {formatSiteDateTime(item.created_at)}</small></div><details><summary>Показать разбор</summary><pre>{item.analysis_text}</pre></details></article>)}</div>}
+      </section>}
+      {showCustomizer&&<WorkspaceCustomizer scope="screenshots" onClose={()=>setShowCustomizer(false)}/>}
+      {showModuleCustomizer&&<ModuleBlockCustomizer moduleKey="screenshots" title="Настроить анализ скриншотов" defaults={moduleDefaults} onClose={()=>setShowModuleCustomizer(false)}/>}
     </>
   );
 }

@@ -4,7 +4,7 @@ import { DESKAI_OWNER_ID, hasValidDeskAISession, isSameOriginMutation, supabaseR
 export const runtime = "nodejs";
 
 type Frame = { timeframe: string; bias: string; structure: string; levels: string; notes: string };
-type AnalysisInput = { id: string; title: string; date: string; frames: Frame[]; summary: string };
+type AnalysisInput = { id: string; title: string; date: string; frames: Frame[]; summary: string; instrument?: string };
 
 function validAnalysis(value: unknown): value is AnalysisInput {
   if (!value || typeof value !== "object") return false;
@@ -13,6 +13,7 @@ function validAnalysis(value: unknown): value is AnalysisInput {
       typeof item.title !== "string" || item.title.length > 200 ||
       typeof item.date !== "string" || Number.isNaN(Date.parse(item.date)) ||
       typeof item.summary !== "string" || item.summary.length > 20000 ||
+      (item.instrument !== undefined && (typeof item.instrument !== "string" || item.instrument.length > 100)) ||
       !Array.isArray(item.frames) || item.frames.length > 12) return false;
   return item.frames.every((frame) => {
     if (!frame || typeof frame !== "object") return false;
@@ -24,7 +25,7 @@ function validAnalysis(value: unknown): value is AnalysisInput {
 }
 
 function mapRow(row: Record<string, unknown>) {
-  return { id: row.id, title: row.title, date: row.analysis_date, frames: row.frames, summary: row.summary };
+  return { id: row.id, title: row.title, date: row.analysis_date, frames: row.frames, summary: row.summary, instrument: row.instrument || "" };
 }
 
 export async function GET(request: NextRequest) {
@@ -50,7 +51,7 @@ export async function POST(request: NextRequest) {
       headers: { Prefer: "resolution=merge-duplicates,return=representation" },
       body: JSON.stringify([{
         user_id: DESKAI_OWNER_ID, id: item.id, title: item.title, analysis_date: item.date,
-        frames: item.frames, summary: item.summary
+        frames: item.frames, summary: item.summary, instrument: item.instrument || null
       }])
     });
     return NextResponse.json({ analysis: rows[0] ? mapRow(rows[0]) : item });

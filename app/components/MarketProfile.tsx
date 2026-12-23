@@ -1,7 +1,9 @@
 "use client";
 
+import { t } from "@/lib/i18n";
 import { useMemo, useState } from "react";
-import { Activity, BarChart3, Info, Layers3, RefreshCw } from "lucide-react";
+import { Activity, BarChart3, Info, Layers3, RefreshCw, SlidersHorizontal } from "lucide-react";
+import ModuleBlockCustomizer, {useModuleBlocks, ModuleBlock} from "./ModuleBlockCustomizer";
 
 type ProfileRow = { price: number; tpo: number; buy: number; sell: number };
 
@@ -39,7 +41,12 @@ const profiles: Record<string, ProfileRow[]> = {
 
 const fmt = (value: number) => new Intl.NumberFormat("en-US").format(value);
 
+const moduleDefaults:ModuleBlock[]=[{id:"stats",label:"Сводка профиля",visible:true,order:0},{id:"market",label:"TPO / Market Profile и Order Flow",visible:true,order:1},{id:"guide",label:"Справка по понятиям",visible:true,order:2}];
 export default function MarketProfile() {
+  const [showCustomizer,setShowCustomizer]=useState(false);
+  const blocks=useModuleBlocks("marketprofile",moduleDefaults);
+  const shown=(id:string)=>blocks.find(x=>x.id===id)?.visible!==false;
+  const label=(id:string,fallback:string)=>blocks.find(x=>x.id===id)?.label||fallback;
   const [period, setPeriod] = useState("1D");
   const [view, setView] = useState<"profile" | "flow">("profile");
   const rows = profiles[period];
@@ -70,15 +77,16 @@ export default function MarketProfile() {
     <div className="market-profile-page">
       <div className="page-heading">
         <div><div className="eyebrow">AUCTION & VOLUME STUDY</div><h1>TPO / Market Profile & Order Flow</h1><p>Учебный разбор распределения времени и объёма по ценовым уровням.</p></div>
-        <div className="mp-periods">{["1D", "4H"].map((item) => <button key={item} className={period === item ? "active" : ""} onClick={() => setPeriod(item)}>{item}</button>)}</div>
+        <div className="journal-actions"><button className="secondary" onClick={()=>setShowCustomizer(true)}><SlidersHorizontal size={15}/> {t("Настроить")}</button><div className="mp-periods">{["1D", "4H"].map((item) => <button key={item} className={period === item ? "active" : ""} onClick={() => setPeriod(item)}>{item}</button>)}</div></div>
       </div>
       <div className="notice"><Info size={18}/><div><b>Демонстрационные данные</b><span>Все значения синтетические и нужны только для изучения интерфейса. Это не рыночные котировки, не прогноз и не торговый сигнал.</span></div></div>
-      <div className="mp-stats">
+      {shown("stats")&&<div className="mp-stats">
         <div className="stat-card"><div className="stat-label">POC · максимум TPO</div><div className="stat-value">{fmt(poc.price)}</div><div className="stat-change neutral">Уровень с наибольшим числом отметок</div></div>
         <div className="stat-card"><div className="stat-label">Value Area High</div><div className="stat-value">{fmt(vah)}</div><div className="stat-change neutral">Верхняя граница учебной зоны 70%</div></div>
         <div className="stat-card"><div className="stat-label">Value Area Low</div><div className="stat-value">{fmt(val)}</div><div className="stat-change neutral">Нижняя граница учебной зоны 70%</div></div>
         <div className="stat-card"><div className="stat-label">Общая Delta</div><div className="stat-value">{delta > 0 ? "+" : ""}{fmt(delta)}</div><div className={delta >= 0 ? "stat-change up" : "stat-change down"}>{delta >= 0 ? "Покупательский объём выше" : "Продавательский объём выше"}</div></div>
-      </div>
+      </div>}
+      {shown("market")&&<>
       <div className="mp-tabs">
         <button className={view === "profile" ? "active" : ""} onClick={() => setView("profile")}><Layers3 size={15}/> TPO / Market Profile</button>
         <button className={view === "flow" ? "active" : ""} onClick={() => setView("flow")}><Activity size={15}/> Order Flow</button>
@@ -113,15 +121,17 @@ export default function MarketProfile() {
           <p className="mp-explainer">В реальном Order Flow классификация объёма зависит от типа данных и методики поставщика. Здесь показан упрощённый учебный пример, а не фактические сделки участников рынка.</p>
         </section>
       )}
-      <section className="panel mp-guide">
-        <div className="panel-head"><div><h2>Как читать эти данные</h2><p>Краткая справка по основным понятиям</p></div><RefreshCw size={16} className="muted"/></div>
+      </>}
+      {shown("guide")&&<section className="panel mp-guide">
+        <div className="panel-head"><div><h2>{t("Как читать эти данные")}</h2><p>Краткая справка по основным понятиям</p></div><RefreshCw size={16} className="muted"/></div>
         <div className="mp-guide-grid">
           <div><b>TPO</b><span>Time Price Opportunity: отметки времени, проведённого рынком на каждом ценовом уровне.</span></div>
           <div><b>POC</b><span>Price с наибольшим количеством TPO или объёма, в зависимости от выбранного профиля.</span></div>
           <div><b>Value Area</b><span>Диапазон, в котором сосредоточена заданная доля активности, часто около 70%.</span></div>
           <div><b>Delta</b><span>Разница между условным объёмом покупок и продаж за выбранный интервал.</span></div>
         </div>
-      </section>
+      </section>}
+      {showCustomizer&&<ModuleBlockCustomizer moduleKey="marketprofile" title="Настроить TPO / Order Flow" defaults={moduleDefaults} onClose={()=>setShowCustomizer(false)}/>}
     </div>
   );
 }

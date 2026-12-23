@@ -1,7 +1,9 @@
 "use client";
 
+import { t } from "@/lib/i18n";
 import { useEffect, useMemo, useState } from "react";
-import { BookOpen, CheckCircle2, ChevronDown, Circle, ClipboardCheck, RotateCcw, Search, ShieldCheck } from "lucide-react";
+import { BookOpen, CheckCircle2, ChevronDown, Circle, ClipboardCheck, RotateCcw, Search, ShieldCheck, SlidersHorizontal } from "lucide-react";
+import ModuleBlockCustomizer, {useModuleBlocks, ModuleBlock} from "./ModuleBlockCustomizer";
 
 type Lesson = {
   id: string;
@@ -99,7 +101,12 @@ const checklist = [
 
 const groups = ["Все темы", "Market structure", "Imbalance", "CRT framework", "Process"];
 
+const moduleDefaults:ModuleBlock[]=[{id:"lessons",label:"Справочник и уроки",visible:true,order:0},{id:"checklist",label:"Чек-лист разбора графика",visible:true,order:1}];
 export default function Playbook() {
+  const [showCustomizer,setShowCustomizer]=useState(false);
+  const blocks=useModuleBlocks("playbook",moduleDefaults);
+  const shown=(id:string)=>blocks.find(x=>x.id===id)?.visible!==false;
+  const label=(id:string,fallback:string)=>blocks.find(x=>x.id===id)?.label||fallback;
   const [active, setActive] = useState("liquidity");
   const [group, setGroup] = useState("Все темы");
   const [query, setQuery] = useState("");
@@ -138,10 +145,10 @@ export default function Playbook() {
   }
 
   return <>
-    <div className="page-heading"><div><div className="eyebrow">EDUCATION & REVIEW</div><h1>ICT / CRT Playbook</h1><p>Справочник понятий и единый процесс разбора графика.</p></div><div className="playbook-progress"><span>Изучено тем</span><b>{completed.length} / {lessons.length}</b><div className="playbook-progress-track"><i style={{width: progress + "%"}}/></div></div></div>
+    <div className="page-heading"><div><div className="eyebrow">EDUCATION & REVIEW</div><h1>{t("ICT / CRT Playbook")}</h1><p>Справочник понятий и единый процесс разбора графика.</p></div><div className="journal-actions"><button className="secondary" onClick={()=>setShowCustomizer(true)}><SlidersHorizontal size={15}/> {t("Настроить")}</button><div className="playbook-progress"><span>Изучено тем</span><b>{completed.length} / {lessons.length}</b><div className="playbook-progress-track"><i style={{width: progress + "%"}}/></div></div></div></div>
     <div className="notice"><ShieldCheck size={18}/><div><b>Учебный режим</b><span>Материалы предназначены для изучения и разбора исторических графиков. Это не торговые сигналы и не рекомендации совершать сделки.</span></div></div>
 
-    <div className="playbook-layout">
+    {shown("lessons")&&<div className="playbook-layout">
       <aside className="panel playbook-sidebar">
         <div className="playbook-search"><Search size={15}/><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Найти понятие..."/></div>
         <div className="playbook-groups">{groups.map((item) => <button key={item} onClick={() => setGroup(item)} className={group === item ? "playbook-group active" : "playbook-group"}>{item}</button>)}</div>
@@ -156,18 +163,19 @@ export default function Playbook() {
         <div className="lesson-kicker">{selected.group}</div>
         <h2>{selected.title}</h2>
         <p className="lesson-lead">{selected.short}</p>
-        <div className="lesson-section"><h3>Что это означает</h3><p>{selected.explanation}</p></div>
+        <div className="lesson-section"><h3>{t("Что это означает")}</h3><p>{selected.explanation}</p></div>
         <div className="lesson-section"><h3><ClipboardCheck size={15}/> Что фиксировать в разборе</h3><ul>{selected.watch.map((item) => <li key={item}>{item}</li>)}</ul></div>
         <div className="lesson-caution"><b>Ограничение интерпретации</b><span>{selected.caution}</span></div>
         <button className={completed.includes(selected.id) ? "secondary lesson-complete completed" : "primary lesson-complete"} onClick={() => toggleCompleted(selected.id)}>{completed.includes(selected.id) ? <CheckCircle2 size={15}/> : <BookOpen size={15}/>}{completed.includes(selected.id) ? "Отметить как не изученное" : "Отметить тему изученной"}</button>
       </section>
-    </div>
+    </div>}
 
-    <section className="panel playbook-checklist">
+    {shown("checklist")&&<section className="panel playbook-checklist">
       <div className="panel-head"><div><h2>Чек-лист разбора графика</h2><p>Один и тот же порядок для каждого исторического примера</p></div><div className="checklist-count">{checkProgress}/{checklist.length}</div></div>
       <div className="checklist-items">{checklist.map((item, index) => <label key={item} className={checks[index] ? "checklist-item checked" : "checklist-item"}><input type="checkbox" checked={checks[index]} onChange={() => setChecks((current) => current.map((value, i) => i === index ? !value : value))}/><span>{item}</span></label>)}</div>
       <div className="checklist-bottom"><span>Состояние чек-листа сохраняется в этом браузере.</span><button className="text-button" onClick={() => setChecks(checklist.map(() => false))}><RotateCcw size={13}/> Сбросить</button></div>
-    </section>
+    </section>}
     <p className="journal-footnote">Термины ICT и CRT используются разными авторами не всегда одинаково. Для объективного исследования заранее зафиксируй правила разметки и проверяй их на большой выборке исторических данных.</p>
+    {showCustomizer&&<ModuleBlockCustomizer moduleKey="playbook" title="Настроить ICT / CRT Playbook" defaults={moduleDefaults} onClose={()=>setShowCustomizer(false)}/>}
   </>;
 }

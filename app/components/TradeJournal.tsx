@@ -1,9 +1,11 @@
 "use client";
 
+import { t } from "@/lib/i18n";
 import { ChangeEvent, FormEvent, useEffect, useMemo, useState } from "react";
 import { Download, Plus, Search, Trash2, X, SlidersHorizontal } from "lucide-react";
 import WorkspaceCustomizer from "./WorkspaceCustomizer";
 import { DEFAULT_WORKSPACE_CONFIG, mergeWorkspaceConfig, WorkspaceConfig, ConfigItem } from "@/lib/workspace-config";
+import { siteToday, formatSiteDate } from "@/lib/site-format";
 
 type JournalEntry = {
   id:string; date:string; instrument:string; direction:"Long"|"Short"; setup:string;
@@ -11,7 +13,7 @@ type JournalEntry = {
   customFields?:Record<string,unknown>;
 };
 const STORAGE_KEY="trading-desk-paper-journal-v1";
-const today=()=>new Date().toISOString().slice(0,10);
+const today=siteToday;
 const fmtR=(value:number|null)=>value===null?"—":`${value>0?"+":""}${value.toFixed(2)}R`;
 const builtinIds=new Set(["date","instrument","direction","setup","entry","stop","exit","resultR","notes"]);
 function csvCell(value:unknown){let text=String(value??"");if(typeof value==="string"&&/^[=+@\\t\\r]/.test(text))text="'"+text;return '"'+text.replace(/"/g,'""')+'"';}
@@ -117,23 +119,23 @@ export default function TradeJournal(){
   async function removeEntry(id:string){try{const response=await fetch(`/api/data/journal?id=${encodeURIComponent(id)}`,{method:"DELETE"});if(!response.ok)throw new Error("Delete failed");setEntries(current=>current.filter(x=>x.id!==id));setSyncStatus("Запись удалена.");}catch(reason){setSyncStatus(`Ошибка удаления из облака: ${reason instanceof Error?reason.message:"неизвестная ошибка"}. Запись не удалена.`);}}
 
   return <>
-    <div className="page-heading"><div><div className="eyebrow">REVIEW & LEARNING</div><h1>Trade Journal</h1><p>Журнал учебных сценариев и демо-записей с облачной синхронизацией.</p></div>
-      <div className="journal-actions"><button className="secondary" onClick={()=>setShowCustomizer(true)}><SlidersHorizontal size={15}/> Настроить</button><button className="secondary" onClick={exportCsv} disabled={!filtered.length}><Download size={15}/> Экспорт CSV</button><button className="primary" onClick={()=>setShowForm(v=>!v)}><Plus size={16}/> Новая запись</button></div>
+    <div className="page-heading"><div><div className="eyebrow">REVIEW & LEARNING</div><h1>{t("Trade Journal")}</h1><p>Журнал учебных сценариев и демо-записей с облачной синхронизацией.</p></div>
+      <div className="journal-actions"><button className="secondary" onClick={()=>setShowCustomizer(true)}><SlidersHorizontal size={15}/> {t("Настроить")}</button><button className="secondary" onClick={exportCsv} disabled={!filtered.length}><Download size={15}/> {t("Экспорт CSV")}</button><button className="primary" onClick={()=>setShowForm(v=>!v)}><Plus size={16}/> {t("Новая запись")}</button></div>
     </div>
     <div className="notice"><span className="notice-mark">i</span><div><b>Статус хранения</b><span>{syncStatus} Локальная копия сохраняется как резервная.</span></div></div>
     <div className="journal-stats">
-      <div className="stat-card"><div className="stat-label">Всего записей</div><div className="stat-value">{entries.length}</div><div className="stat-change neutral">Учебные наблюдения</div></div>
-      <div className="stat-card"><div className="stat-label">Положительные</div><div className="stat-value">{wins}</div><div className="stat-change up">Результат выше 0R</div></div>
-      <div className="stat-card"><div className="stat-label">Отрицательные</div><div className="stat-value">{losses}</div><div className="stat-change down">Результат ниже 0R</div></div>
-      <div className="stat-card"><div className="stat-label">Средний результат</div><div className="stat-value">{fmtR(averageR)}</div><div className="stat-change neutral">По {measured.length} записям с указанным R</div></div>
+      <div className="stat-card"><div className="stat-label">{t("Всего записей")}</div><div className="stat-value">{entries.length}</div><div className="stat-change neutral">Учебные наблюдения</div></div>
+      <div className="stat-card"><div className="stat-label">{t("Положительные")}</div><div className="stat-value">{wins}</div><div className="stat-change up">Результат выше 0R</div></div>
+      <div className="stat-card"><div className="stat-label">{t("Отрицательные")}</div><div className="stat-value">{losses}</div><div className="stat-change down">Результат ниже 0R</div></div>
+      <div className="stat-card"><div className="stat-label">{t("Средний результат")}</div><div className="stat-value">{fmtR(averageR)}</div><div className="stat-change neutral">По {measured.length} записям с указанным R</div></div>
     </div>
     <div className="journal-summary"><span>Доля положительных результатов</span><b>{wins+losses?`${winRate.toFixed(1)}%`:"—"}</b><div className="summary-track"><i style={{width:`${winRate}%`}}/></div></div>
-    {showForm&&<section className="panel journal-form-panel"><div className="panel-head"><div><h2>Новая запись</h2><p>Поля можно включать и скрывать в настройках блока</p></div><button className="icon-btn" onClick={()=>setShowForm(false)} aria-label="Закрыть"><X size={17}/></button></div>
+    {showForm&&<section className="panel journal-form-panel"><div className="panel-head"><div><h2>{t("Новая запись")}</h2><p>Поля можно включать и скрывать в настройках блока</p></div><button className="icon-btn" onClick={()=>setShowForm(false)} aria-label="Закрыть"><X size={17}/></button></div>
       <form onSubmit={addEntry}><div className="journal-form-grid">
         {shown("date")&&<label>{label("date","Дата")}<input type="date" value={date} onChange={e=>setDate(e.target.value)} required/></label>}
-        {shown("instrument")&&<label>{label("instrument","Инструмент")}<input list="journal-instruments" value={instrument} onChange={e=>setInstrument(e.target.value)} placeholder="Например, DAX40" required/><datalist id="journal-instruments">{config.lists.instruments.map(x=><option key={x} value={x}/>)}</datalist></label>}
+        {shown("instrument")&&<label>{label("instrument","Инструмент")}<input list="journal-instruments" value={instrument} onChange={e=>setInstrument(e.target.value)} placeholder="Например, DAX40" required/><datalist id="journal-instruments">{config.instrumentCatalog.filter(x=>x.visible).sort((a,b)=>a.order-b.order).map(x=><option key={x.id} value={x.label}/>)}</datalist></label>}
         {shown("direction")&&<label>{label("direction","Направление")}<select value={direction} onChange={e=>setDirection(e.target.value as "Long"|"Short")}><option value="Long">Long</option><option value="Short">Short</option></select></label>}
-        {shown("setup")&&<label>{label("setup","Сетап")}<input list="journal-setups" value={setup} onChange={e=>setSetup(e.target.value)} placeholder="Выбери или введи свой" required/><datalist id="journal-setups">{config.lists.setups.map(x=><option key={x} value={x}/>)}</datalist></label>}
+        {shown("setup")&&<label>{label("setup","Сетап")}<input list="journal-setups" value={setup} onChange={e=>setSetup(e.target.value)} placeholder="Выбери или введи свой" required/><datalist id="journal-setups">{config.listsByBlock.journal.setups.map(x=><option key={x} value={x}/>)}</datalist></label>}
         {shown("entry")&&<label>{label("entry","Вход")}<input type="number" step="any" value={entryPrice} onChange={e=>setEntryPrice(e.target.value)} placeholder="Необязательно"/></label>}
         {shown("stop")&&<label>{label("stop","Стоп")}<input type="number" step="any" value={stopPrice} onChange={e=>setStopPrice(e.target.value)} placeholder="Необязательно"/></label>}
         {shown("exit")&&<label>{label("exit","Выход")}<input type="number" step="any" value={exitPrice} onChange={e=>setExitPrice(e.target.value)} placeholder="Необязательно"/></label>}
@@ -142,12 +144,12 @@ export default function TradeJournal(){
         {visibleFields.filter(x=>!builtinIds.has(x.id)).map(item=><label key={item.id}>{item.label}{renderCustomInput(item,customFields[item.id],value=>setCustomFields(current=>({...current,[item.id]:value})))}</label>)}
       </div>
       <p className="helper">R рассчитывается автоматически только при заполненных входе, стопе и выходе. Иначе можно указать R вручную или оставить пустым. Пустое значение не попадёт в статистику как 0R.</p>
-      {formError&&<p className="form-error">{formError}</p>}<div className="form-actions"><button type="button" className="secondary" onClick={()=>setShowForm(false)}>Отмена</button><button type="submit" className="primary">Сохранить запись</button></div></form>
+      {formError&&<p className="form-error">{formError}</p>}<div className="form-actions"><button type="button" className="secondary" onClick={()=>setShowForm(false)}>Отмена</button><button type="submit" className="primary">{t("Сохранить запись")}</button></div></form>
     </section>}
-    <section className="panel journal-table-panel"><div className="journal-toolbar"><div><h2>История</h2><p>{filtered.length} из {entries.length} записей</p></div><div className="journal-filters"><label className="search-field"><Search size={15}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Поиск по записям"/></label><select value={resultFilter} onChange={e=>setResultFilter(e.target.value)}><option value="all">Все результаты</option><option value="win">Положительные</option><option value="loss">Отрицательные</option><option value="flat">Без изменения</option></select></div></div>
+    <section className="panel journal-table-panel"><div className="journal-toolbar"><div><h2>{t("История")}</h2><p>{filtered.length} из {entries.length} записей</p></div><div className="journal-filters"><label className="search-field"><Search size={15}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Поиск по записям"/></label><select value={resultFilter} onChange={e=>setResultFilter(e.target.value)}><option value="all">{t("Все результаты")}</option><option value="win">{t("Положительные")}</option><option value="loss">{t("Отрицательные")}</option><option value="flat">Без изменения</option></select></div></div>
       {!ready?<div className="empty-state">Загрузка журнала...</div>:filtered.length===0?<div className="empty-state"><b>{entries.length?"Ничего не найдено":"Записей пока нет"}</b><span>{entries.length?"Измени фильтр или поиск.":"Добавь первую учебную запись."}</span></div>:
       <div className="journal-table-wrap"><table className="journal-table"><thead><tr>{["Дата","Инструмент","Направление","Сетап","Вход / Стоп / Выход","Результат",...config.journalFields.filter(x=>!x.builtin&&x.visible).map(x=>x.label)," "].map(x=><th key={x}>{x}</th>)}</tr></thead><tbody>
-        {filtered.map(item=><tr key={item.id}><td>{item.date}</td><td><b>{item.instrument||"—"}</b></td><td>{item.direction}</td><td>{item.setup}<small className="journal-notes">{item.notes}</small></td><td className="price-cell">{item.entry??"—"} / {item.stop??"—"} / {item.exit??"—"}</td><td><b className={item.resultR===null?"result-flat":item.resultR>0?"result-positive":item.resultR<0?"result-negative":"result-flat"}>{fmtR(item.resultR)}</b></td>
+        {filtered.map(item=><tr key={item.id}><td>{formatSiteDate(item.date)}</td><td><b>{item.instrument||"—"}</b></td><td>{item.direction}</td><td>{item.setup}<small className="journal-notes">{item.notes}</small></td><td className="price-cell">{item.entry??"—"} / {item.stop??"—"} / {item.exit??"—"}</td><td><b className={item.resultR===null?"result-flat":item.resultR>0?"result-positive":item.resultR<0?"result-negative":"result-flat"}>{fmtR(item.resultR)}</b></td>
           {config.journalFields.filter(x=>!x.builtin&&x.visible).map(x=><td key={x.id}>{String(item.customFields?.[x.id]??"—")}</td>)}<td><button className="delete-entry" onClick={()=>removeEntry(item.id)} aria-label="Удалить запись"><Trash2 size={15}/></button></td></tr>)}
       </tbody></table></div>}
     </section>
