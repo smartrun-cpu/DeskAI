@@ -64,7 +64,19 @@ export default function WorkspaceCustomizer({scope="all",onClose}:{scope?:Scope;
     [next[index],next[target]]=[next[target],next[index]];
     updateSection(key,next);
   }
-  function reset() { setConfig(clone(DEFAULT_WORKSPACE_CONFIG)); setMessage("Вернулись настройки по умолчанию. Нажми «Сохранить»."); }
+  function reset() {
+    setConfig(current=>{
+      const next=clone(current);
+      if(scope==="all") return clone(DEFAULT_WORKSPACE_CONFIG);
+      if(scope==="journal") next.journalFields=clone(DEFAULT_WORKSPACE_CONFIG.journalFields);
+      if(scope==="edge") next.edgeFields=clone(DEFAULT_WORKSPACE_CONFIG.edgeFields);
+      if(scope==="topdown"){next.timeframes=clone(DEFAULT_WORKSPACE_CONFIG.timeframes);next.topdownFields=clone(DEFAULT_WORKSPACE_CONFIG.topdownFields);}
+      if(scope==="layout") next.menuItems=clone(DEFAULT_WORKSPACE_CONFIG.menuItems);
+      if(scope==="overview") next.overviewBlocks=clone(DEFAULT_WORKSPACE_CONFIG.overviewBlocks);
+      return next;
+    });
+    setMessage("Настройки выбранного блока возвращены по умолчанию. Нажми «Сохранить».");
+  }
   async function save() {
     setSaving(true);setMessage("");
     try {
