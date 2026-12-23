@@ -19,7 +19,7 @@ type Evidence = {
 
 const STORAGE_KEY = "trading-desk-edge-database-v1";
 const today = () => new Date().toISOString().slice(0, 10);
-const outcomeLabel: Record<Evidence["outcome"], string> = {
+const outcomeLabel: Record<string, string> = {
   confirmed: "Подтверждено",
   "not-confirmed": "Не подтвердилось",
   unclear: "Неясно"
@@ -174,7 +174,7 @@ export default function EdgeDatabase() {
           {shown("setup")&&<label>{label("setup","Сетап")}<input list="edge-setups" value={setup} onChange={(e) => setSetup(e.target.value)} placeholder="Название сценария" required /><datalist id="edge-setups">{config.lists.setups.map(x=><option key={x} value={x}/>)}</datalist></label>}
           {shown("context")&&<label>{label("context","Контекст")}<textarea rows={2} value={context} onChange={(e) => setContext(e.target.value)} placeholder="Сессия, диапазон, старший таймфрейм..." /></label>}
           {shown("condition")&&<label className="journal-note-field">{label("condition","Проверяемое условие")}<textarea rows={2} value={condition} onChange={(e) => setCondition(e.target.value)} placeholder="Что именно должно было произойти?" required /></label>}
-          {shown("outcome")&&<label>{label("outcome","Исход")}<select value={outcome} onChange={(e) => setOutcome(e.target.value as Evidence["outcome"])}><option value="confirmed">Подтверждено</option><option value="not-confirmed">Не подтвердилось</option><option value="unclear">Неясно</option></select></label>}
+          {shown("outcome")&&<label>{label("outcome","Исход")}<select value={outcome} onChange={(e) => setOutcome(e.target.value as Evidence["outcome"])}>{config.lists.outcomes.map(value=><option key={value} value={value}>{outcomeLabel[value]||value}</option>)}</select></label>}
           {shown("notes")&&<label className="journal-note-field">{label("notes","Заметки")}<textarea rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Что заметил? Какие ограничения или исключения были?" /></label>}
           {visibleFields.filter(x=>!["date","instrument","setup","context","condition","outcome","notes"].includes(x.id)).map(item=><label key={item.id}>{item.label}{item.type==="checkbox"?<input type="checkbox" checked={Boolean(customFields[item.id])} onChange={e=>setCustomFields(current=>({...current,[item.id]:e.target.checked}))}/>:item.type==="textarea"?<textarea rows={2} value={String(customFields[item.id]??"")} onChange={e=>setCustomFields(current=>({...current,[item.id]:e.target.value}))}/>:item.type==="select"?<select value={String(customFields[item.id]??"")} onChange={e=>setCustomFields(current=>({...current,[item.id]:e.target.value}))}><option value="">Не выбрано</option>{(item.options||[]).map(x=><option key={x}>{x}</option>)}</select>:<input type={item.type==="number"?"number":item.type==="date"?"date":item.type==="url"?"url":"text"} value={String(customFields[item.id]??"")} onChange={e=>setCustomFields(current=>({...current,[item.id]:e.target.value}))}/>}</label>)}
         </div>
@@ -191,7 +191,7 @@ export default function EdgeDatabase() {
       </div>
       {!ready ? <div className="empty-state">Загрузка базы...</div> : filtered.length === 0 ? <div className="empty-state"><b>{items.length ? "Ничего не найдено" : "Наблюдений пока нет"}</b><span>Добавь первое наблюдение, чтобы начать собирать собственную базу.</span></div> :
         <div className="edge-list">{filtered.map((item) => <article className="edge-record" key={item.id}>
-          <div className="edge-record-top"><div><b>{item.setup}</b><span>{item.instrument} · {item.date}</span></div><span className={"edge-outcome " + item.outcome}>{outcomeLabel[item.outcome]}</span><button className="delete-entry" onClick={async () => {
+          <div className="edge-record-top"><div><b>{item.setup}</b><span>{item.instrument} · {item.date}</span></div><span className={"edge-outcome " + item.outcome}>{outcomeLabel[item.outcome]||item.outcome}</span><button className="delete-entry" onClick={async () => {
             try {
               const response = await fetch(`/api/data/edge?id=${encodeURIComponent(item.id)}`, { method: "DELETE" });
               if (!response.ok) throw new Error("Delete failed");
@@ -202,6 +202,7 @@ export default function EdgeDatabase() {
           {item.context && <p><b>Контекст:</b> {item.context}</p>}
           <p><b>Условие:</b> {item.condition}</p>
           {item.notes && <p><b>Заметки:</b> {item.notes}</p>}
+          {Object.entries(item.customFields||{}).filter(([id])=>config.edgeFields.some(field=>field.id===id&&field.visible)).map(([id,value])=><p key={id}><b>{config.edgeFields.find(field=>field.id===id)?.label||id}:</b> {String(value)}</p>)}
         </article>)}</div>}
     </section>
     <p className="journal-footnote">Скрытые поля остаются в старых записях. Настройки и пользовательские значения синхронизируются через Supabase.</p>
