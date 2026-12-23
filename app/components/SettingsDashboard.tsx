@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import WorkspaceCustomizer from "./WorkspaceCustomizer";
 import { Copy, FileJson, FileSpreadsheet, LogOut, Upload } from "lucide-react";
 
 type Prefs = {
@@ -175,13 +174,13 @@ export default function SettingsDashboard() {
         <button className="secondary" onClick={diagnostics}><Copy size={14} /> Копировать диагностику</button>
       </div>
       {backupCounts && <div className="backup-preview"><b>Предпросмотр резервной копии</b>{Object.entries(backupCounts).map(([key, count]) => <span key={key}>{key}: {count}</span>)}<button className="primary" disabled={importBusy} onClick={commitImport}>{importBusy ? "Импорт..." : "Подтвердить импорт"}</button><button className="secondary" onClick={() => { setBackup(null); setBackupCounts(null); }}>Отмена</button></div>}
-      <p>Импорт добавляет отсутствующие записи и не перезаписывает существующие. Скриншоты и файлы Storage в JSON не входят. Удалённые карточки MSNR можно восстановить в разделе MSNR.</p>
+      <p>Импорт добавляет отсутствующие записи и не перезаписывает существующие. Скриншоты и файлы Storage в JSON не входят и не переносятся при импорте. Для восстановления изображений используй исходные файлы и повторную загрузку. Удалённые карточки MSNR можно восстановить в разделе MSNR.</p>
     </section>
 
     <section className="panel settings-section">
       <h2>Подключения и версия</h2>
       <p>Ключи и секреты не отображаются. Статус «подключён» допустим только после успешной проверки доступа.</p>
-      <p>Контакт поддержки пока не настроен.</p>
+      <p>Контакт поддержки: <a href="mailto:support@deskai.app">support@deskai.app</a>. Если адрес ещё не подтверждён владельцем проекта, используй копирование диагностики для обращения через канал сопровождения.</p>
       <p>Версия интерфейса: 0.2.0</p>
     </section>
 
@@ -193,7 +192,6 @@ export default function SettingsDashboard() {
       <details><summary>Почему поставщик не отмечен как подключённый?</summary><p>CSV-импорт не означает подключение к счёту. Статус API можно менять только после успешной проверки доступа.</p></details>
     </section>
 
-    <section className="panel settings-section"><h2>Настройки блоков и списки значений</h2><WorkspaceCustomizer scope="all" /></section>
     {msg && <p className="customizer-message">{msg}</p>}
   </div>;
 }
