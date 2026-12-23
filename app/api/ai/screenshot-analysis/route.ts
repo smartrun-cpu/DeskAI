@@ -8,8 +8,7 @@ const MAX_TOTAL_IMAGE_BYTES = 4 * 1024 * 1024;
 const MAX_SCREENSHOTS = 4;
 const DAILY_LIMIT = 10;
 const ALLOWED_TYPES = new Set(["image/png", "image/jpeg", "image/webp"]);
-const ALLOWED_INSTRUMENTS = new Set(["DAX40", "NASDAQ100", "SP500", "GOLD", "EURUSD", "BTCUSD", "OTHER"]);
-const ALLOWED_TIMEFRAMES = new Set(["1m", "5m", "15m", "30m", "1h", "4h", "1d", "1w", "unknown"]);
+
 
 type StoredAnalysis = {
   id: string; screenshot_name: string; mime_type: string; model_name: string;
@@ -61,7 +60,7 @@ export async function POST(request: NextRequest) {
   if (screenshots.length < 1 || screenshots.length > MAX_SCREENSHOTS) {
     return NextResponse.json({ error: "Выбери от 1 до 4 скриншотов." }, { status: 400 });
   }
-  if (!ALLOWED_INSTRUMENTS.has(instrument) || !ALLOWED_TIMEFRAMES.has(timeframe)) {
+  if (!instrument.trim() || instrument.length > 40 || !timeframe.trim() || timeframe.length > 12) {
     return NextResponse.json({ error: "Выбери инструмент и таймфрейм из списка." }, { status: 400 });
   }
   if (screenshots.some((file) => !ALLOWED_TYPES.has(file.type))) {

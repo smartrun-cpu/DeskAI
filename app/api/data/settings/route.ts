@@ -8,13 +8,14 @@ const ALLOWED_KEYS = new Set([
   "market_overview",
   "data_source_preferences",
   "ai_task_routing",
-  "display_preferences"
+  "display_preferences",
+  "workspace_customization"
 ]);
 
 function validValue(value: unknown): boolean {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
   try {
-    return JSON.stringify(value).length <= 20000;
+    return JSON.stringify(value).length <= 50000;
   } catch {
     return false;
   }
@@ -75,7 +76,24 @@ export async function PUT(request: NextRequest) {
       }
     );
     return NextResponse.json({ setting: rows[0] ?? { setting_key: input.key, setting_value: input.value } });
-  } catch {
-    return NextResponse.json({ error: "Не удалось сохранить настройку." }, { status: 503 });
+  } catch (error) {
+    const rawMessage = error instanceof Error ? error.message : String(error);
+    console.error("[settings:PUT] Supabase save failed:", rawMessage);
+    const statusMatch = rawMessage.match(/\((\d{3})\)/);
+    let diagnostic = rawMessage.slice(0, 700);
+    try {
+      const jsonStart = rawMessage.indexOf("{");
+      if (jsonStart >= 0) {
+        const parsed = JSON.parse(rawMessage.slice(jsonStart)) as { code?: string; message?: string; hint?: string; details?: string };
+        diagnostic = [parsed.code, parsed.message, parsed.details, parsed.hint].filter(Boolean).join(" | ").slice(0, 700);
+      }
+    } catch {
+      // Keep the bounded raw diagnostic when the response is not JSON.
+    }
+    return NextResponse.json({
+      error: "Не удалось сохранить настройку.",
+      diagnostic,
+      supabaseStatus: statusMatch ? Number(statusMatch[1]) : null
+    }, { status: 503 });
   }
 }

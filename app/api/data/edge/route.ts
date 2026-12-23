@@ -10,8 +10,9 @@ type EdgeInput = {
   setup: string;
   context?: string;
   condition: string;
-  outcome: "confirmed" | "not-confirmed" | "unclear";
+  outcome: string;
   notes?: string;
+  customFields?: Record<string, unknown>;
 };
 
 function validItem(value: unknown): value is EdgeInput {
@@ -19,19 +20,20 @@ function validItem(value: unknown): value is EdgeInput {
   const item = value as Record<string, unknown>;
   return typeof item.id === "string" && /^[0-9a-f-]{36}$/i.test(item.id) &&
     typeof item.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(item.date) &&
-    typeof item.instrument === "string" && item.instrument.length > 0 && item.instrument.length <= 40 &&
-    typeof item.setup === "string" && item.setup.length > 0 && item.setup.length <= 160 &&
+    typeof item.instrument === "string" && item.instrument.length <= 40 &&
+    typeof item.setup === "string" && item.setup.length <= 160 &&
     typeof (item.context ?? "") === "string" && String(item.context ?? "").length <= 10000 &&
-    typeof item.condition === "string" && item.condition.length > 0 && item.condition.length <= 10000 &&
-    ["confirmed", "not-confirmed", "unclear"].includes(String(item.outcome)) &&
-    typeof (item.notes ?? "") === "string" && String(item.notes ?? "").length <= 10000;
+    typeof item.condition === "string" && item.condition.length <= 10000 &&
+    typeof item.outcome === "string" && item.outcome.length > 0 && item.outcome.length <= 80 &&
+    typeof (item.notes ?? "") === "string" && String(item.notes ?? "").length <= 10000 &&
+    (!item.customFields || (typeof item.customFields === "object" && !Array.isArray(item.customFields) && JSON.stringify(item.customFields).length <= 20000));
 }
 
 function mapRow(row: Record<string, unknown>) {
   return {
     id: row.id, date: row.observation_date, instrument: row.instrument,
     setup: row.setup, context: row.market_context, condition: row.condition_text,
-    outcome: row.outcome, notes: row.notes
+    outcome: row.outcome, notes: row.notes, customFields: row.custom_fields || {}
   };
 }
 
@@ -59,7 +61,8 @@ export async function POST(request: NextRequest) {
       body: JSON.stringify([{
         user_id: DESKAI_OWNER_ID, id: item.id, observation_date: item.date, instrument: item.instrument,
         setup: item.setup, market_context: item.context || "",
-        condition_text: item.condition, outcome: item.outcome, notes: item.notes || ""
+        condition_text: item.condition, outcome: item.outcome, notes: item.notes || "",
+        custom_fields: item.customFields || {}
       }])
     });
     return NextResponse.json({ item: rows[0] ? mapRow(rows[0]) : item });

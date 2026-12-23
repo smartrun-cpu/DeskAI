@@ -1,17 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ClipboardList, RotateCcw, Save, ShieldCheck } from "lucide-react";
+import { ClipboardList, RotateCcw, Save, ShieldCheck, SlidersHorizontal } from "lucide-react";
+import WorkspaceCustomizer from "./WorkspaceCustomizer";
+import { mergeWorkspaceConfig } from "@/lib/workspace-config";
 
-type Frame = { timeframe: string; bias: string; structure: string; levels: string; notes: string };
+type Frame = { timeframe: string; bias: string; structure: string; levels: string; notes: string; customFields?: Record<string,string> };
 type Analysis = { id: string; title: string; date: string; frames: Frame[]; summary: string };
 
-const defaults: Frame[] = [
-  { timeframe: "Weekly", bias: "", structure: "", levels: "", notes: "" },
-  { timeframe: "Daily", bias: "", structure: "", levels: "", notes: "" },
-  { timeframe: "4H", bias: "", structure: "", levels: "", notes: "" },
-  { timeframe: "1H", bias: "", structure: "", levels: "", notes: "" }
-];
+const defaults: Frame[] = ["MN","W1","D1","H4","H1","M15"].map(timeframe=>({timeframe,bias:"",structure:"",levels:"",notes:""}));
 const STORAGE_KEY = "trading-desk-topdown-v1";
 
 export default function TopDownAnalysis() {
@@ -22,6 +19,15 @@ export default function TopDownAnalysis() {
   const [ready, setReady] = useState(false);
   const [message, setMessage] = useState("");
   const [syncStatus, setSyncStatus] = useState("Подключение к облачному хранилищу...");
+  const [showCustomizer,setShowCustomizer]=useState(false);
+  const [workspaceConfig,setWorkspaceConfig]=useState(mergeWorkspaceConfig(null));
+
+  useEffect(()=>{
+    let active=true;
+    const loadConfig=()=>fetch("/api/data/settings",{cache:"no-store"}).then(async r=>{if(!r.ok)throw new Error("settings");return r.json();}).then(data=>{const row=(data.settings||[]).find((x:{setting_key:string})=>x.setting_key==="workspace_customization");const config=mergeWorkspaceConfig(row?.setting_value);if(active){setWorkspaceConfig(config);const timeframes=config.timeframes.filter(x=>x.visible).sort((a,b)=>a.order-b.order);if(timeframes.length)setFrames(timeframes.map(x=>({timeframe:x.label,bias:"",structure:"",levels:"",notes:""})));}}).catch(()=>{});
+    loadConfig();window.addEventListener("deskai:workspace-customization-updated",loadConfig);
+    return()=>{active=false;window.removeEventListener("deskai:workspace-customization-updated",loadConfig);};
+  },[]);
 
   useEffect(() => {
     let active = true;
@@ -75,7 +81,7 @@ export default function TopDownAnalysis() {
   }
 
   async function saveAnalysis() {
-    const hasContent = frames.some((frame) => frame.bias || frame.structure || frame.levels || frame.notes) || summary.trim();
+    const hasContent = frames.some((frame) => frame.bias || frame.structure || frame.levels || frame.notes || Object.values(frame.customFields||{}).some(Boolean)) || summary.trim();
     if (!hasContent) {
       setMessage("Добавь хотя бы одно наблюдение перед сохранением.");
       return;
@@ -112,7 +118,7 @@ export default function TopDownAnalysis() {
 
   function resetForm() {
     setTitle("Разбор рынка");
-    setFrames(defaults.map((frame) => ({ ...frame })));
+    setFrames(workspaceConfig.timeframes.filter(x=>x.visible).sort((a,b)=>a.order-b.order).map(x=>({timeframe:x.label,bias:"",structure:"",levels:"",notes:""})));
     setSummary("");
     setMessage("");
   }
@@ -129,21 +135,18 @@ export default function TopDownAnalysis() {
   }
 
   return <>
-    <div className="page-heading"><div><div className="eyebrow">MULTI-TIMEFRAME WORKSPACE</div><h1>Top-Down Analysis</h1><p>Последовательный разбор контекста от старшего таймфрейма к младшему.</p></div><button className="primary" onClick={saveAnalysis}><Save size={15}/> Сохранить разбор</button></div>
+    <div className="page-heading"><div><div className="eyebrow">MULTI-TIMEFRAME WORKSPACE</div><h1>Top-Down Analysis</h1><p>Последовательный разбор контекста от старшего таймфрейма к младшему.</p></div><div className="journal-actions"><button className="secondary" onClick={()=>setShowCustomizer(true)}><SlidersHorizontal size={15}/> Настроить</button><button className="primary" onClick={saveAnalysis}><Save size={15}/> Сохранить разбор</button></div></div>
     <div className="notice"><ShieldCheck size={18}/><div><b>Ручной режим анализа</b><span>Поля заполняются самостоятельно. Платформа не подставляет котировки, не формирует торговые сигналы и не оценивает вероятность движения.</span></div></div>
 
     <section className="panel topdown-intro">
       <label className="topdown-title">Название разбора<input value={title} onChange={(event) => setTitle(event.target.value)} placeholder="Например, DAX40 · обзор недели"/></label>
-      <div className="topdown-flow"><span>Weekly</span><i>→</i><span>Daily</span><i>→</i><span>4H</span><i>→</i><span>1H</span></div>
+      <div className="topdown-flow">{frames.map((frame,index)=><span key={frame.timeframe}>{index>0&&<i>→</i>}{frame.timeframe}</span>)}</div>
     </section>
 
     <div className="topdown-grid">
       {frames.map((frame, index) => <section className="panel topdown-frame" key={frame.timeframe}>
         <div className="topdown-frame-head"><div><span className="frame-index">0{index + 1}</span><h2>{frame.timeframe}</h2></div><span className="frame-role">{index === 0 ? "Общий контекст" : index === 1 ? "Дневная структура" : index === 2 ? "Рабочий диапазон" : "Локальная картина"}</span></div>
-        <label>Наблюдаемый контекст<textarea rows={2} value={frame.bias} onChange={(event) => updateFrame(index, "bias", event.target.value)} placeholder="Что видно на этом масштабе?"/></label>
-        <label>Структура<textarea rows={2} value={frame.structure} onChange={(event) => updateFrame(index, "structure", event.target.value)} placeholder="Последовательность swing high / swing low, пробои..."/></label>
-        <label>Уровни и диапазоны<textarea rows={2} value={frame.levels} onChange={(event) => updateFrame(index, "levels", event.target.value)} placeholder="Уровни, границы диапазона, экстремумы..."/></label>
-        <label>Дополнительные заметки<textarea rows={2} value={frame.notes} onChange={(event) => updateFrame(index, "notes", event.target.value)} placeholder="Что важно проверить на следующем масштабе?"/></label>
+        {workspaceConfig.topdownFields.filter(item=>item.visible).sort((a,b)=>a.order-b.order).map(item=><label key={item.id}>{item.label}<textarea rows={2} value={["bias","structure","levels","notes"].includes(item.id)?String((frame as Record<string,unknown>)[item.id]||""):String(frame.customFields?.[item.id]||"")} onChange={event=>{if(["bias","structure","levels","notes"].includes(item.id))updateFrame(index,item.id as keyof Frame,event.target.value);else setFrames(current=>current.map((row,i)=>i===index?{...row,customFields:{...(row.customFields||{}),[item.id]:event.target.value}}:row));}} placeholder="Добавь наблюдение или заметку..."/></label>)}
       </section>)}
     </div>
 
@@ -159,5 +162,6 @@ export default function TopDownAnalysis() {
         <div className="saved-analysis-list">{saved.map((record) => <div className="saved-analysis-row" key={record.id}><div><b>{record.title}</b><span>{new Date(record.date).toLocaleString()}</span></div><button className="secondary small" onClick={() => loadAnalysis(record)}>Открыть</button><button className="delete-entry" onClick={() => deleteAnalysis(record.id)} aria-label="Удалить разбор">×</button></div>)}</div>}
     </section>
     <p className="journal-footnote">Локальная копия остаётся в браузере как резервная. Разборы не являются сигналами или рекомендациями для торговли.</p>
+    {showCustomizer&&<WorkspaceCustomizer scope="topdown" onClose={()=>setShowCustomizer(false)}/>}
   </>;
 }
