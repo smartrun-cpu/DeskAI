@@ -176,7 +176,7 @@ export default function EdgeDatabase() {
       <form onSubmit={addItem}>
         <div className="journal-form-grid">
           {shown("date")&&<label>{label("date","Дата")}<input type="date" value={date} onChange={(e) => setDate(e.target.value)} required /></label>}
-          {shown("instrument")&&<label>{label("instrument","Инструмент")}<input list="edge-instruments" value={instrument} onChange={(e) => setInstrument(e.target.value)} placeholder="Например, DAX40" required /><datalist id="edge-instruments">{config.listsByBlock.edge.instruments.map(x=><option key={x} value={x}/>)}</datalist></label>}
+          {shown("instrument")&&<label>{label("instrument","Инструмент")}<input list="edge-instruments" value={instrument} onChange={(e) => setInstrument(e.target.value)} placeholder="Например, DAX40" required /><datalist id="edge-instruments">{config.instrumentCatalog.filter(x=>x.visible).sort((a,b)=>a.order-b.order).map(x=><option key={x.id} value={x.label}/>)}</datalist></label>}
           {shown("setup")&&<label>{label("setup","Сетап")}<input list="edge-setups" value={setup} onChange={(e) => setSetup(e.target.value)} placeholder="Название сценария" required /><datalist id="edge-setups">{config.listsByBlock.edge.setups.map(x=><option key={x} value={x}/>)}</datalist></label>}
           {shown("context")&&<label>{label("context","Контекст")}<textarea rows={2} value={context} onChange={(e) => setContext(e.target.value)} placeholder="Сессия, диапазон, старший таймфрейм..." /></label>}
           {shown("condition")&&<label className="journal-note-field">{label("condition","Проверяемое условие")}<textarea rows={2} value={condition} onChange={(e) => setCondition(e.target.value)} placeholder="Что именно должно было произойти?" required /></label>}
