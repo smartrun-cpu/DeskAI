@@ -2,6 +2,7 @@
 import { t } from "@/lib/i18n";
 import {useState} from "react";
 import ModuleBlockCustomizer,{useModuleBlocks,ModuleBlock} from "./ModuleBlockCustomizer";
+import {formatSiteDate} from "@/lib/site-format";
 import {Upload,ShieldCheck,RefreshCw} from "lucide-react";
 type Preview={date:string;instrument:string;direction:string;entry:number;exit:number;stop:number|null;resultR:number|null;setup:string;notes:string;fingerprint:string};
 const fields:[string,string,boolean][]=[["date","Дата",true],["instrument","Инструмент",true],["direction","Направление",true],["entry","Цена входа",true],["exit","Цена выхода",true],["stop","Стоп",false],["resultR","Результат R",false],["setup","Сетап",false],["notes","Комментарий",false]];
@@ -33,7 +34,7 @@ export default function ProviderDataHub(){
   {headers.length>0&&<div className="csv-mapping"><b>Сопоставление колонок</b><div className="settings-grid">{fields.map(([key,label,required])=><label key={key}>{label}{required?" *":""}<select value={mapping[key]||""} onChange={e=>{setMapping(v=>({...v,[key]:e.target.value}));setPreview([]);}}><option value="">Не выбрано</option>{headers.map(h=><option key={h} value={h}>{h}</option>)}</select></label>)}</div><button className="secondary" disabled={busy} onClick={makePreview}>{t("Проверить предпросмотр")}</button></div>}
   <div className="settings-actions"><button className="primary" disabled={!preview.length||busy} onClick={commit}><Upload size={14}/> {t("Импортировать в журнал")}</button></div>
   {message&&<p className="customizer-message">{message}</p>}
-  {preview.length>0&&<div className="csv-preview"><div className="panel-head"><b>Предпросмотр · {total} строк · пропущено: {skipped}</b><span>Показаны первые {Math.min(10,preview.length)}</span></div><div className="table-scroll"><table><thead><tr><th>Дата</th><th>Инструмент</th><th>Сторона</th><th>Вход</th><th>Выход</th><th>R</th></tr></thead><tbody>{preview.slice(0,10).map(x=><tr key={x.fingerprint}><td>{x.date}</td><td>{x.instrument}</td><td>{x.direction}</td><td>{x.entry}</td><td>{x.exit}</td><td>{x.resultR??"—"}</td></tr>)}</tbody></table></div></div>}
+  {preview.length>0&&<div className="csv-preview"><div className="panel-head"><b>Предпросмотр · {total} строк · пропущено: {skipped}</b><span>Показаны первые {Math.min(10,preview.length)}</span></div><div className="table-scroll"><table><thead><tr><th>Дата</th><th>Инструмент</th><th>Сторона</th><th>Вход</th><th>Выход</th><th>R</th></tr></thead><tbody>{preview.slice(0,10).map(x=><tr key={x.fingerprint}><td>{formatSiteDate(x.date)}</td><td>{x.instrument}</td><td>{x.direction}</td><td>{x.entry}</td><td>{x.exit}</td><td>{x.resultR??"—"}</td></tr>)}</tbody></table></div></div>}
   </section>}
   {shown("connection")&&<section className="panel"><h2>{t("Статус подключения")}</h2><p>CSV-импорт сам по себе не означает подключение к счёту. Ни один источник не отмечается как «подключён» без успешной проверки API.</p></section>}
   {showCustomizer&&<ModuleBlockCustomizer moduleKey="providers" title="Настроить поставщиков данных" defaults={moduleDefaults} onClose={()=>setShowCustomizer(false)}/>}
