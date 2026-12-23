@@ -1,5 +1,6 @@
 "use client";
 
+import { t } from "@/lib/i18n";
 import { useEffect, useMemo, useState } from "react";
 import { BookOpen, CheckCircle2, ChevronDown, Circle, ClipboardCheck, RotateCcw, Search, ShieldCheck, SlidersHorizontal } from "lucide-react";
 import ModuleBlockCustomizer, {useModuleBlocks, ModuleBlock} from "./ModuleBlockCustomizer";
@@ -144,7 +145,7 @@ export default function Playbook() {
   }
 
   return <>
-    <div className="page-heading"><div><div className="eyebrow">EDUCATION & REVIEW</div><h1>ICT / CRT Playbook</h1><p>Справочник понятий и единый процесс разбора графика.</p></div><div className="journal-actions"><button className="secondary" onClick={()=>setShowCustomizer(true)}><SlidersHorizontal size={15}/> Настроить</button><div className="playbook-progress"><span>Изучено тем</span><b>{completed.length} / {lessons.length}</b><div className="playbook-progress-track"><i style={{width: progress + "%"}}/></div></div></div></div>
+    <div className="page-heading"><div><div className="eyebrow">EDUCATION & REVIEW</div><h1>ICT / CRT Playbook</h1><p>Справочник понятий и единый процесс разбора графика.</p></div><div className="journal-actions"><button className="secondary" onClick={()=>setShowCustomizer(true)}><SlidersHorizontal size={15}/> {t("Настроить")}</button><div className="playbook-progress"><span>Изучено тем</span><b>{completed.length} / {lessons.length}</b><div className="playbook-progress-track"><i style={{width: progress + "%"}}/></div></div></div></div>
     <div className="notice"><ShieldCheck size={18}/><div><b>Учебный режим</b><span>Материалы предназначены для изучения и разбора исторических графиков. Это не торговые сигналы и не рекомендации совершать сделки.</span></div></div>
 
     {shown("lessons")&&<div className="playbook-layout">
