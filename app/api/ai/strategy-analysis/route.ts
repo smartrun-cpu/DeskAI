@@ -9,7 +9,7 @@ async function signedImage(path:string,key:string,base:string){
  const response=await fetch(`${base}/storage/v1/object/sign/${BUCKET}/${path}`,{method:"POST",headers:{apikey:key,Authorization:`Bearer ${key}`,"Content-Type":"application/json"},body:JSON.stringify({expiresIn:300})});
  if(!response.ok) throw new Error("Unable to sign private image");
  const data=await response.json();const signed=data.signedURL||data.signedUrl;
- return signed?.startsWith("http")?signed:base+"/storage/v1"+signed;
+ return signed?.startsWith("http")?signed:signed?.startsWith("/storage/v1/")?base+signed:base+"/storage/v1"+(signed?.startsWith("/")?signed:"/"+signed);
 }
 export async function POST(request:NextRequest){
  if(!hasValidDeskAISession(request)) return NextResponse.json({error:"Unauthorized"},{status:401});
@@ -22,7 +22,7 @@ export async function POST(request:NextRequest){
  if(!(screenshot instanceof File)||!["image/png","image/jpeg","image/webp"].includes(screenshot.type)||screenshot.size<1||screenshot.size>MAX_UPLOAD) return NextResponse.json({error:"Загрузи один PNG/JPEG/WebP до 3 МБ."},{status:413});
  if(!/^[0-9a-f-]{36}$/i.test(strategyId)||!instrument||instrument.length>40||!timeframe||timeframe.length>12) return NextResponse.json({error:"Выбери стратегию, инструмент и таймфрейм."},{status:400});
  try{
-  const [strategies,materials,examples]=await Promise.all([
+  const [strategies,materials,examples,priorReports]=await Promise.all([
    supabaseRequest<any[]>(`strategies?id=eq.${strategyId}&user_id=eq.${DESKAI_OWNER_ID}&status=eq.active&select=id,title,description`),
    supabaseRequest<any[]>(`strategy_materials?strategy_id=eq.${strategyId}&user_id=eq.${DESKAI_OWNER_ID}&select=id,kind,title,content,storage_path,example_id&order=created_at.desc&limit=80`),
    supabaseRequest<any[]>(`strategy_examples?strategy_id=eq.${strategyId}&user_id=eq.${DESKAI_OWNER_ID}&select=id,instrument,timeframe,quality,comment,result&order=created_at.desc&limit=100`)
