@@ -114,8 +114,9 @@ export default function MSNR(){
    {moduleShown("cards")&&<section className="panel"><div className="panel-head"><div><h2>Карточки уровней</h2><p>{items.length} активных</p></div></div>
     {items.length===0?<div className="empty-state">Карточек пока нет.</div>:items.map(x=><article className="msnr-card" key={x.id}><div><b>{x.instrument} · {x.timeframe}</b><span>{x.level_type} · {x.status} · {x.price??"Цена не указана"}</span></div><p>{x.storyline||"Storyline не заполнен"}</p>{x.note&&<p>{x.note}</p>}{x.imageUrl&&<a href={x.imageUrl} target="_blank" rel="noreferrer">Открыть скриншот</a>}<div className="msnr-actions"><button className="secondary small" onClick={()=>edit(x)}>Изменить</button><button className="secondary small" onClick={()=>remove(x.id)}><Trash2 size={13}/> Удалить</button></div></article>)}
     <div className="msnr-trash"><b>Удалённые карточки</b>{deleted.length===0?<span>Корзина пуста</span>:deleted.map(x=><div key={x.id}><span>{x.instrument} · {x.timeframe} · {x.level_type}</span><button className="secondary small" onClick={()=>restore(x.id)}><RotateCcw size={13}/> Восстановить</button></div>)}</div>
-   </section>
+   </section>}
   </div>
   {showCustomizer&&<WorkspaceCustomizer scope="msnr" onClose={()=>setShowCustomizer(false)}/>}
+  {showModuleCustomizer&&<ModuleBlockCustomizer moduleKey="msnr" title="Настроить блоки MSNR" defaults={moduleDefaults} onClose={()=>setShowModuleCustomizer(false)}/>}
  </div>;
 }
