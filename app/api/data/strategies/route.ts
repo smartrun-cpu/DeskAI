@@ -14,7 +14,7 @@ async function isConfiguredPair(instrument:string,timeframe:string){
   return symbols.includes(instrument)&&frames.includes(timeframe);
 }
 async function removePrivateObjects(paths: string[]) {
-  const base=(process.env.SUPABASE_URL||"").replace(/\\/+$/,"");
+  const base=(process.env.SUPABASE_URL||"").replace(/\/+$/,"");;
   const key=process.env.SUPABASE_SERVICE_ROLE_KEY||"";
   if(!base||!key) throw new Error("Storage not configured");
   for(const path of paths){
