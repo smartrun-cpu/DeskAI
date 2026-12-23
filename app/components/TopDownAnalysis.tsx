@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ClipboardList, RotateCcw, Save, ShieldCheck } from "lucide-react";
+import { ClipboardList, RotateCcw, Save, ShieldCheck, SlidersHorizontal } from "lucide-react";\nimport WorkspaceCustomizer from "./WorkspaceCustomizer";\nimport { mergeWorkspaceConfig } from "@/lib/workspace-config";
 
 type Frame = { timeframe: string; bias: string; structure: string; levels: string; notes: string };
 type Analysis = { id: string; title: string; date: string; frames: Frame[]; summary: string };
@@ -21,7 +21,7 @@ export default function TopDownAnalysis() {
   const [saved, setSaved] = useState<Analysis[]>([]);
   const [ready, setReady] = useState(false);
   const [message, setMessage] = useState("");
-  const [syncStatus, setSyncStatus] = useState("Подключение к облачному хранилищу...");
+  const [syncStatus, setSyncStatus] = useState("Подключение к облачному хранилищу...");\n  const [showCustomizer,setShowCustomizer]=useState(false);
 
   useEffect(() => {
     let active = true;
@@ -129,7 +129,7 @@ export default function TopDownAnalysis() {
   }
 
   return <>
-    <div className="page-heading"><div><div className="eyebrow">MULTI-TIMEFRAME WORKSPACE</div><h1>Top-Down Analysis</h1><p>Последовательный разбор контекста от старшего таймфрейма к младшему.</p></div><button className="primary" onClick={saveAnalysis}><Save size={15}/> Сохранить разбор</button></div>
+    <div className="page-heading"><div><div className="eyebrow">MULTI-TIMEFRAME WORKSPACE</div><h1>Top-Down Analysis</h1><p>Последовательный разбор контекста от старшего таймфрейма к младшему.</p></div><div className="journal-actions"><button className="secondary" onClick={()=>setShowCustomizer(true)}><SlidersHorizontal size={15}/> Настроить</button><button className="primary" onClick={saveAnalysis}><Save size={15}/> Сохранить разбор</button></div></div>
     <div className="notice"><ShieldCheck size={18}/><div><b>Ручной режим анализа</b><span>Поля заполняются самостоятельно. Платформа не подставляет котировки, не формирует торговые сигналы и не оценивает вероятность движения.</span></div></div>
 
     <section className="panel topdown-intro">
@@ -158,6 +158,6 @@ export default function TopDownAnalysis() {
       {!ready ? <div className="empty-state">Загрузка...</div> : saved.length === 0 ? <div className="empty-state"><b>Пока нет сохранённых разборов</b><span>Заполни поля и сохрани первый анализ.</span></div> :
         <div className="saved-analysis-list">{saved.map((record) => <div className="saved-analysis-row" key={record.id}><div><b>{record.title}</b><span>{new Date(record.date).toLocaleString()}</span></div><button className="secondary small" onClick={() => loadAnalysis(record)}>Открыть</button><button className="delete-entry" onClick={() => deleteAnalysis(record.id)} aria-label="Удалить разбор">×</button></div>)}</div>}
     </section>
-    <p className="journal-footnote">Локальная копия остаётся в браузере как резервная. Разборы не являются сигналами или рекомендациями для торговли.</p>
+    <p className="journal-footnote">Локальная копия остаётся в браузере как резервная. Разборы не являются сигналами или рекомендациями для торговли.</p>\n    {showCustomizer&&<WorkspaceCustomizer scope="topdown" onClose={()=>setShowCustomizer(false)}/>}
   </>;
 }
