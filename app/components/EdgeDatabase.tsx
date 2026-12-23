@@ -5,7 +5,7 @@ import { FormEvent, useEffect, useMemo, useState } from "react";
 import { Download, Plus, Search, Trash2, SlidersHorizontal } from "lucide-react";
 import WorkspaceCustomizer from "./WorkspaceCustomizer";
 import { DEFAULT_WORKSPACE_CONFIG, mergeWorkspaceConfig, WorkspaceConfig, ConfigItem } from "@/lib/workspace-config";
-import { siteToday } from "@/lib/site-format";
+import { siteToday, formatSiteDate } from "@/lib/site-format";
 
 type Evidence = {
   id: string;
@@ -197,7 +197,7 @@ export default function EdgeDatabase() {
       </div>
       {!ready ? <div className="empty-state">Загрузка базы...</div> : filtered.length === 0 ? <div className="empty-state"><b>{items.length ? "Ничего не найдено" : "Наблюдений пока нет"}</b><span>Добавь первое наблюдение, чтобы начать собирать собственную базу.</span></div> :
         <div className="edge-list">{filtered.map((item) => <article className="edge-record" key={item.id}>
-          <div className="edge-record-top"><div><b>{item.setup}</b><span>{item.instrument} · {item.date}</span></div><span className={"edge-outcome " + (item.outcome==="confirmed"||item.outcome==="Подтверждено"?"confirmed":item.outcome==="not-confirmed"||item.outcome==="Не подтвердилось"?"not-confirmed":"unclear")}>{outcomeLabel[item.outcome]||item.outcome}</span><button className="delete-entry" onClick={async () => {
+          <div className="edge-record-top"><div><b>{item.setup}</b><span>{item.instrument} · {formatSiteDate(item.date)}</span></div><span className={"edge-outcome " + (item.outcome==="confirmed"||item.outcome==="Подтверждено"?"confirmed":item.outcome==="not-confirmed"||item.outcome==="Не подтвердилось"?"not-confirmed":"unclear")}>{outcomeLabel[item.outcome]||item.outcome}</span><button className="delete-entry" onClick={async () => {
             try {
               const response = await fetch(`/api/data/edge?id=${encodeURIComponent(item.id)}`, { method: "DELETE" });
               if (!response.ok) throw new Error("Delete failed");
