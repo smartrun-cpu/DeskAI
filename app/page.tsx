@@ -45,9 +45,9 @@ const initialProviders = [
   { name: "OpenAI-compatible API", models: "Любой совместимый endpoint", status: "Можно добавить", color: "purple" }
 ];
 
-function Header({ title }: { title: string }) {
+function Header({ title, workspaceName }: { title: string; workspaceName: string }) {
   return <header className="topbar">
-    <div className="crumb"><span>Trading Desk</span><span className="slash">/</span><b>{title}</b></div>
+    <div className="crumb"><span>{workspaceName}</span><span className="slash">/</span><b>{title}</b></div>
     <div className="top-actions">
       <div className="market-pill"><span className="live-dot"/> Режим демонстрации</div>
       <button className="icon-btn" aria-label="Поиск"><Search size={17}/></button>
@@ -145,18 +145,18 @@ function Placeholder({ title, desc }: { title: string; desc: string }) {
 export default function Home() {
   const [tab,setTab] = useState<Tab>("overview");
   const [mobileOpen,setMobileOpen] = useState(false);
-  const [workspaceConfig,setWorkspaceConfig]=useState(mergeWorkspaceConfig(null));
-  useEffect(()=>{const load=()=>fetch("/api/data/settings",{cache:"no-store"}).then(async r=>{if(!r.ok)throw new Error("settings");return r.json();}).then(data=>{const row=(data.settings||[]).find((x:{setting_key:string})=>x.setting_key==="workspace_customization");setWorkspaceConfig(mergeWorkspaceConfig(row?.setting_value));const prefs=(data.settings||[]).find((x:{setting_key:string})=>x.setting_key==="site_preferences")?.setting_value as {startSection?:string;theme?:string;density?:string;textSize?:string;language?:string}|undefined;if(prefs){if(prefs.startSection)setTab(prefs.startSection as Tab);if(prefs.theme)document.documentElement.dataset.theme=prefs.theme;if(prefs.density)document.documentElement.dataset.density=prefs.density;if(prefs.textSize)document.documentElement.dataset.textSize=prefs.textSize;if(prefs.language)document.documentElement.lang=prefs.language;}}).catch(()=>{});load();window.addEventListener("deskai:workspace-customization-updated",load);return()=>window.removeEventListener("deskai:workspace-customization-updated",load);},[]);
+  const [workspaceConfig,setWorkspaceConfig]=useState(mergeWorkspaceConfig(null));\n  const [workspaceName,setWorkspaceName]=useState("Trading Desk");
+  useEffect(()=>{const load=()=>fetch("/api/data/settings",{cache:"no-store"}).then(async r=>{if(!r.ok)throw new Error("settings");return r.json();}).then(data=>{const row=(data.settings||[]).find((x:{setting_key:string})=>x.setting_key==="workspace_customization");setWorkspaceConfig(mergeWorkspaceConfig(row?.setting_value));const prefs=(data.settings||[]).find((x:{setting_key:string})=>x.setting_key==="site_preferences")?.setting_value as {workspaceName?:string;startSection?:string;theme?:string;density?:string;textSize?:string;language?:string}|undefined;if(prefs){if(prefs.workspaceName){setWorkspaceName(prefs.workspaceName);document.title=prefs.workspaceName;}if(prefs.startSection)setTab(prefs.startSection as Tab);if(prefs.theme)document.documentElement.dataset.theme=prefs.theme;if(prefs.density)document.documentElement.dataset.density=prefs.density;if(prefs.textSize)document.documentElement.dataset.textSize=prefs.textSize;if(prefs.language)document.documentElement.lang=prefs.language;}}).catch(()=>{});load();window.addEventListener("deskai:workspace-customization-updated",load);return()=>window.removeEventListener("deskai:workspace-customization-updated",load);},[]);
   const customizedNav=workspaceConfig.menuItems.filter(item=>item.visible||item.id==="settings").sort((a,b)=>a.order-b.order).map(item=>{const existing=nav.find(n=>n.id===item.id);return existing?{...existing,label:item.label}:{id:item.id as Tab,label:item.label,icon:LayoutDashboard};});
   const title = customizedNav.find(n=>n.id===tab)?.label || "Пользовательский раздел";
   return <div className="app-shell">
     <aside className={mobileOpen?"sidebar open":"sidebar"}>
-      <div className="brand"><div className="brand-symbol"><Activity size={19}/></div><div><b>TRADING DESK</b><span>AI MARKET WORKSPACE</span></div><button className="collapse" onClick={()=>setMobileOpen(false)}><PanelLeftClose size={17}/></button></div>
+      <div className="brand"><div className="brand-symbol"><Activity size={19}/></div><div><b>{workspaceName.toUpperCase()}</b><span>AI MARKET WORKSPACE</span></div><button className="collapse" onClick={()=>setMobileOpen(false)}><PanelLeftClose size={17}/></button></div>
       <div className="workspace-label">WORKSPACE</div>
       <nav>{customizedNav.map(n=>{const Icon=n.icon;return <button key={n.id} onClick={()=>{setTab(n.id);setMobileOpen(false)}} className={tab===n.id?"nav-item active":"nav-item"}><Icon size={17}/><span>{n.label}</span>{n.id==="ai"||n.id==="mcp"?<i className="nav-new"/>:null}</button>})}</nav>
       <div className="sidebar-bottom"><div className="plan-card"><div className="plan-icon"><Wallet size={16}/></div><b>Ваше пространство</b><span>Локальный прототип</span><div className="plan-line"/></div><button className="nav-item"><Languages size={17}/><span>Русский / Українська</span><ChevronDown size={14}/></button><div className="user-row"><div className="avatar">TD</div><div><b>Trader</b><span>Личный кабинет</span></div><Settings size={16}/></div></div>
     </aside>
-    <main className="main-area"><Header title={title}/><button className="mobile-menu" onClick={()=>setMobileOpen(!mobileOpen)}><Menu size={19}/></button><div className="page-content">
+    <main className="main-area"><Header title={title} workspaceName={workspaceName}/><button className="mobile-menu" onClick={()=>setMobileOpen(!mobileOpen)}><Menu size={19}/></button><div className="page-content">
       {tab==="overview"?<Overview config={workspaceConfig}/>:tab==="ai"?<AIHub/>:tab==="mcp"?<MCPHub/>:tab==="data"?<ProviderDataHub/>:tab==="topdown"?<TopDownAnalysis/>:tab==="journal"?<TradeJournal/>:tab==="playbook"?<Playbook/>:tab==="marketprofile"?<MarketProfile/>:tab==="msnr"?<MSNR/>:tab==="edge"?<EdgeDatabase/>:tab==="screenshots"?<ScreenshotAnalysis/>:tab==="strategies"?<Strategies/>:tab==="settings"?<SettingsDashboard/>:<Placeholder title={title} desc="Пользовательский раздел рабочего пространства."/>}
       <footer>TRADING DESK <span>•</span> Prototype 0.1.0 <span>•</span> Реальные данные не подключены</footer>
     </div></main>
