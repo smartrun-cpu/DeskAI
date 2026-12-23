@@ -4,6 +4,7 @@ import { ChangeEvent, FormEvent, useEffect, useMemo, useState } from "react";
 import { Download, Plus, Search, Trash2, X, SlidersHorizontal } from "lucide-react";
 import WorkspaceCustomizer from "./WorkspaceCustomizer";
 import { DEFAULT_WORKSPACE_CONFIG, mergeWorkspaceConfig, WorkspaceConfig, ConfigItem } from "@/lib/workspace-config";
+import { siteToday } from "@/lib/site-format";
 
 type JournalEntry = {
   id:string; date:string; instrument:string; direction:"Long"|"Short"; setup:string;
@@ -11,7 +12,7 @@ type JournalEntry = {
   customFields?:Record<string,unknown>;
 };
 const STORAGE_KEY="trading-desk-paper-journal-v1";
-const today=()=>new Date().toISOString().slice(0,10);
+const today=siteToday;
 const fmtR=(value:number|null)=>value===null?"—":`${value>0?"+":""}${value.toFixed(2)}R`;
 const builtinIds=new Set(["date","instrument","direction","setup","entry","stop","exit","resultR","notes"]);
 function csvCell(value:unknown){let text=String(value??"");if(typeof value==="string"&&/^[=+@\\t\\r]/.test(text))text="'"+text;return '"'+text.replace(/"/g,'""')+'"';}
