@@ -9,6 +9,9 @@ import EdgeDatabase from "./components/EdgeDatabase";
 import ScreenshotAnalysis from "./components/ScreenshotAnalysis";
 import Strategies from "./components/Strategies";
 import WorkspaceCustomizer from "./components/WorkspaceCustomizer";
+import MSNR from "./components/MSNR";
+import SettingsDashboard from "./components/SettingsDashboard";
+import ProviderDataHub from "./components/ProviderDataHub";
 import { mergeWorkspaceConfig } from "@/lib/workspace-config";
 import {
   Activity, BarChart3, BookOpen, BrainCircuit, Cable, CandlestickChart, FileImage,
@@ -18,7 +21,7 @@ import {
   ArrowUpRight, ArrowDownRight, PanelLeftClose
 } from "lucide-react";
 
-type Tab = "overview" | "ai" | "mcp" | "data" | "topdown" | "journal" | "playbook" | "marketprofile" | "edge" | "screenshots" | "strategies" | "settings";
+type Tab = "overview" | "ai" | "mcp" | "data" | "topdown" | "journal" | "playbook" | "marketprofile" | "msnr" | "edge" | "screenshots" | "strategies" | "settings";
 const nav: { id: Tab; label: string; icon: any }[] = [
   { id: "overview", label: "Обзор рынка", icon: LayoutDashboard },
   { id: "ai", label: "AI Hub", icon: BrainCircuit },
@@ -28,6 +31,7 @@ const nav: { id: Tab; label: string; icon: any }[] = [
   { id: "journal", label: "Trade Journal", icon: BookOpen },
   { id: "playbook", label: "ICT / CRT Playbook", icon: CandlestickChart },
   { id: "marketprofile", label: "TPO / Order Flow", icon: Activity },
+  { id: "msnr", label: "MSNR", icon: Activity },
   { id: "edge", label: "Edge Database", icon: Database },
   { id: "screenshots", label: "Анализ скриншотов", icon: FileImage },
   { id: "strategies", label: "Стратегии", icon: BookOpen },
@@ -142,7 +146,7 @@ export default function Home() {
   const [tab,setTab] = useState<Tab>("overview");
   const [mobileOpen,setMobileOpen] = useState(false);
   const [workspaceConfig,setWorkspaceConfig]=useState(mergeWorkspaceConfig(null));
-  useEffect(()=>{const load=()=>fetch("/api/data/settings",{cache:"no-store"}).then(async r=>{if(!r.ok)throw new Error("settings");return r.json();}).then(data=>{const row=(data.settings||[]).find((x:{setting_key:string})=>x.setting_key==="workspace_customization");setWorkspaceConfig(mergeWorkspaceConfig(row?.setting_value));}).catch(()=>{});load();window.addEventListener("deskai:workspace-customization-updated",load);return()=>window.removeEventListener("deskai:workspace-customization-updated",load);},[]);
+  useEffect(()=>{const load=()=>fetch("/api/data/settings",{cache:"no-store"}).then(async r=>{if(!r.ok)throw new Error("settings");return r.json();}).then(data=>{const row=(data.settings||[]).find((x:{setting_key:string})=>x.setting_key==="workspace_customization");setWorkspaceConfig(mergeWorkspaceConfig(row?.setting_value));const prefs=(data.settings||[]).find((x:{setting_key:string})=>x.setting_key==="site_preferences")?.setting_value as {startSection?:string;theme?:string;density?:string;textSize?:string;language?:string}|undefined;if(prefs){if(prefs.startSection)setTab(prefs.startSection as Tab);if(prefs.theme)document.documentElement.dataset.theme=prefs.theme;if(prefs.density)document.documentElement.dataset.density=prefs.density;if(prefs.textSize)document.documentElement.dataset.textSize=prefs.textSize;if(prefs.language)document.documentElement.lang=prefs.language;}}).catch(()=>{});load();window.addEventListener("deskai:workspace-customization-updated",load);return()=>window.removeEventListener("deskai:workspace-customization-updated",load);},[]);
   const customizedNav=workspaceConfig.menuItems.filter(item=>item.visible||item.id==="settings").sort((a,b)=>a.order-b.order).map(item=>{const existing=nav.find(n=>n.id===item.id);return existing?{...existing,label:item.label}:{id:item.id as Tab,label:item.label,icon:LayoutDashboard};});
   const title = customizedNav.find(n=>n.id===tab)?.label || "Пользовательский раздел";
   return <div className="app-shell">
@@ -153,7 +157,7 @@ export default function Home() {
       <div className="sidebar-bottom"><div className="plan-card"><div className="plan-icon"><Wallet size={16}/></div><b>Ваше пространство</b><span>Локальный прототип</span><div className="plan-line"/></div><button className="nav-item"><Languages size={17}/><span>Русский / Українська</span><ChevronDown size={14}/></button><div className="user-row"><div className="avatar">TD</div><div><b>Trader</b><span>Личный кабинет</span></div><Settings size={16}/></div></div>
     </aside>
     <main className="main-area"><Header title={title}/><button className="mobile-menu" onClick={()=>setMobileOpen(!mobileOpen)}><Menu size={19}/></button><div className="page-content">
-      {tab==="overview"?<Overview config={workspaceConfig}/>:tab==="ai"?<AIHub/>:tab==="mcp"?<MCPHub/>:tab==="data"?<DataHub/>:tab==="topdown"?<TopDownAnalysis/>:tab==="journal"?<TradeJournal/>:tab==="playbook"?<Playbook/>:tab==="marketprofile"?<MarketProfile/>:tab==="edge"?<EdgeDatabase/>:tab==="screenshots"?<ScreenshotAnalysis/>:tab==="strategies"?<Strategies/>:tab==="settings"?<WorkspaceCustomizer scope="all"/>:<Placeholder title={title} desc="Пользовательский раздел рабочего пространства."/>}
+      {tab==="overview"?<Overview config={workspaceConfig}/>:tab==="ai"?<AIHub/>:tab==="mcp"?<MCPHub/>:tab==="data"?<ProviderDataHub/>:tab==="topdown"?<TopDownAnalysis/>:tab==="journal"?<TradeJournal/>:tab==="playbook"?<Playbook/>:tab==="marketprofile"?<MarketProfile/>:tab==="msnr"?<MSNR/>:tab==="edge"?<EdgeDatabase/>:tab==="screenshots"?<ScreenshotAnalysis/>:tab==="strategies"?<Strategies/>:tab==="settings"?<SettingsDashboard/>:<Placeholder title={title} desc="Пользовательский раздел рабочего пространства."/>}
       <footer>TRADING DESK <span>•</span> Prototype 0.1.0 <span>•</span> Реальные данные не подключены</footer>
     </div></main>
   </div>;
