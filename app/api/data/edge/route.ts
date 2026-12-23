@@ -12,6 +12,7 @@ type EdgeInput = {
   condition: string;
   outcome: "confirmed" | "not-confirmed" | "unclear";
   notes?: string;
+  customFields?: Record<string, unknown>;
 };
 
 function validItem(value: unknown): value is EdgeInput {
@@ -24,7 +25,7 @@ function validItem(value: unknown): value is EdgeInput {
     typeof (item.context ?? "") === "string" && String(item.context ?? "").length <= 10000 &&
     typeof item.condition === "string" && item.condition.length > 0 && item.condition.length <= 10000 &&
     ["confirmed", "not-confirmed", "unclear"].includes(String(item.outcome)) &&
-    typeof (item.notes ?? "") === "string" && String(item.notes ?? "").length <= 10000;
+    typeof (item.notes ?? "") === "string" && String(item.notes ?? "").length <= 10000 &&\n    (!item.customFields || (typeof item.customFields === "object" && !Array.isArray(item.customFields) && JSON.stringify(item.customFields).length <= 20000));
 }
 
 function mapRow(row: Record<string, unknown>) {
