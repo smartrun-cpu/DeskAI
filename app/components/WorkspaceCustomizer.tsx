@@ -6,9 +6,9 @@ import { Plus, RotateCcw, Save, X, ChevronUp, ChevronDown, Eye, EyeOff, Trash2 }
 import { t } from "@/lib/i18n";
 
 type Scope = "all" | "journal" | "edge" | "topdown" | "layout" | "overview" | "screenshots" | "msnr";
-type SectionKey = "timeframes" | "screenshotTimeframes" | "msnrTimeframes" | "strategyTimeframes" | "journalFields" | "edgeFields" | "topdownFields" | "menuItems" | "overviewBlocks";
+type SectionKey = "topdownTimeframes" | "screenshotTimeframes" | "msnrTimeframes" | "strategyTimeframes" | "journalFields" | "edgeFields" | "topdownFields" | "menuItems" | "overviewBlocks";
 const sections: Array<{key:SectionKey;title:string;scope:Scope}> = [
-  {key:"timeframes",title:"Таймфреймы",scope:"topdown"},
+  {key:"topdownTimeframes",title:"Таймфреймы",scope:"topdown"},
   {key:"screenshotTimeframes",title:"Таймфреймы",scope:"screenshots"},
   {key:"msnrTimeframes",title:"Таймфреймы",scope:"msnr"},
   {key:"strategyTimeframes",title:"Таймфреймы",scope:"strategies"},
@@ -75,10 +75,10 @@ export default function WorkspaceCustomizer({scope="all",onClose}:{scope?:Scope;
       if(scope==="all") return clone(DEFAULT_WORKSPACE_CONFIG);
       if(scope==="journal"){next.journalFields=clone(DEFAULT_WORKSPACE_CONFIG.journalFields);next.listsByBlock={...next.listsByBlock,journal:clone(DEFAULT_WORKSPACE_CONFIG.listsByBlock.journal)};}
       if(scope==="edge"){next.edgeFields=clone(DEFAULT_WORKSPACE_CONFIG.edgeFields);next.listsByBlock={...next.listsByBlock,edge:clone(DEFAULT_WORKSPACE_CONFIG.listsByBlock.edge)};}
-      if(scope==="topdown"){next.timeframesByBlock={...next.timeframesByBlock,topdown:clone(DEFAULT_WORKSPACE_CONFIG.timeframesByBlock.topdown)};next.topdownFields=clone(DEFAULT_WORKSPACE_CONFIG.topdownFields);}
-      if(scope==="screenshots"){next.timeframesByBlock={...next.timeframesByBlock,screenshots:clone(DEFAULT_WORKSPACE_CONFIG.timeframesByBlock.screenshots)};next.listsByBlock={...next.listsByBlock,screenshots:clone(DEFAULT_WORKSPACE_CONFIG.listsByBlock.screenshots)};}
-      if(scope==="msnr"){next.timeframesByBlock={...next.timeframesByBlock,msnr:clone(DEFAULT_WORKSPACE_CONFIG.timeframesByBlock.msnr)};next.listsByBlock={...next.listsByBlock,msnr:clone(DEFAULT_WORKSPACE_CONFIG.listsByBlock.msnr)};}
-      if(scope==="strategies"){next.timeframesByBlock={...next.timeframesByBlock,strategies:clone(DEFAULT_WORKSPACE_CONFIG.timeframesByBlock.strategies)};next.listsByBlock={...next.listsByBlock,strategies:clone(DEFAULT_WORKSPACE_CONFIG.listsByBlock.strategies)};}
+      if(scope==="topdown"){next.topdownTimeframes=clone(DEFAULT_WORKSPACE_CONFIG.topdownTimeframes);next.topdownFields=clone(DEFAULT_WORKSPACE_CONFIG.topdownFields);}
+      if(scope==="screenshots"){next.screenshotTimeframes=clone(DEFAULT_WORKSPACE_CONFIG.screenshotTimeframes);next.listsByBlock={...next.listsByBlock,screenshots:clone(DEFAULT_WORKSPACE_CONFIG.listsByBlock.screenshots)};}
+      if(scope==="msnr"){next.msnrTimeframes=clone(DEFAULT_WORKSPACE_CONFIG.msnrTimeframes);next.listsByBlock={...next.listsByBlock,msnr:clone(DEFAULT_WORKSPACE_CONFIG.listsByBlock.msnr)};}
+      if(scope==="strategies"){next.strategyTimeframes=clone(DEFAULT_WORKSPACE_CONFIG.strategyTimeframes);next.listsByBlock={...next.listsByBlock,strategies:clone(DEFAULT_WORKSPACE_CONFIG.listsByBlock.strategies)};}
       if(scope==="layout") next.menuItems=clone(DEFAULT_WORKSPACE_CONFIG.menuItems);
       if(scope==="overview") next.overviewBlocks=clone(DEFAULT_WORKSPACE_CONFIG.overviewBlocks);
       return next;
