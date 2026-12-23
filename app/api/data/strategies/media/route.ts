@@ -24,7 +24,7 @@ export async function POST(request:NextRequest){
   }
   const oldRows=materialId?await supabaseRequest<any[]>(`strategy_materials?id=eq.${materialId}&strategy_id=eq.${strategyId}&user_id=eq.${DESKAI_OWNER_ID}&select=id,storage_path`):[];
   if(materialId&&!oldRows[0]) return NextResponse.json({error:"Изображение не найдено."},{status:404});
-  const base=(process.env.SUPABASE_URL||"").replace(/\/+$/,"");,key=process.env.SUPABASE_SERVICE_ROLE_KEY||"";
+  const base=(process.env.SUPABASE_URL||"").replace(/\/+$/,""),key=process.env.SUPABASE_SERVICE_ROLE_KEY||"";
   if(!base||!key) throw new Error("Storage not configured");
   newPath=`${strategyId}/${randomUUID()}.${file.type==="image/png"?"png":file.type==="image/jpeg"?"jpg":"webp"}`;
   const uploaded=await fetch(`${base}/storage/v1/object/${BUCKET}/${newPath}`,{method:"POST",headers:{apikey:key,Authorization:`Bearer ${key}`,"Content-Type":file.type,"x-upsert":"false"},body:Buffer.from(await file.arrayBuffer())});
