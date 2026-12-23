@@ -17,13 +17,11 @@ async function getClientHash(request: NextRequest, secret: string) {
   return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
-async function rateLimit(request: NextRequest, secret: string) {
-  const ipHash = await getClientHash(request, secret);
-  const allowed = await supabaseRequest<boolean>("rpc/check_login_rate_limit", {
+async function finishAttempt(ipHash: string, success: boolean) {
+  await supabaseRequest<null>("rpc/finish_login_attempt", {
     method: "POST",
-    body: JSON.stringify({ p_ip_hash: ipHash })
+    body: JSON.stringify({ p_ip_hash: ipHash, p_success: success })
   });
-  return { allowed, ipHash };
 }
 
 export async function POST(request: NextRequest) {
@@ -33,21 +31,27 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Администратору нужно настроить DESKAI_ACCESS_PASSWORD и DESKAI_AUTH_SECRET." }, { status: 503 });
   }
 
-  let limit: { allowed: boolean; ipHash: string };
+  const ipHash = await getClientHash(request, secret);
+  let allowed = false;
   try {
-    limit = await rateLimit(request, secret);
+    allowed = await supabaseRequest<boolean>("rpc/begin_login_attempt", {
+      method: "POST",
+      body: JSON.stringify({ p_ip_hash: ipHash })
+    });
   } catch {
     return NextResponse.json({ error: "Сервис ограничения попыток входа временно недоступен." }, { status: 503 });
   }
-  if (!limit.allowed) {
-    return NextResponse.json(
-      { error: "Слишком много неудачных попыток. Повтори вход через 15 минут." },
-      { status: 429, headers: { "Retry-After": "900" } }
-    );
+  if (!allowed) {
+    return NextResponse.json({ error: "Слишком много попыток входа. Повтори через 15 минут." }, {
+      status: 429, headers: { "Retry-After": "900" }
+    });
   }
 
   let body: { password?: string };
-  try { body = await request.json(); } catch { return NextResponse.json({ error: "Некорректный запрос." }, { status: 400 }); }
+  try { body = await request.json(); } catch {
+    try { await finishAttempt(ipHash, false); } catch {}
+    return NextResponse.json({ error: "Некорректный запрос." }, { status: 400 });
+  }
   const supplied = typeof body.password === "string" ? body.password : "";
   const [expectedHash, suppliedHash] = await Promise.all([
     crypto.subtle.digest("SHA-256", encoder.encode(password)),
@@ -57,26 +61,12 @@ export async function POST(request: NextRequest) {
   let diff = 0;
   for (let i = 0; i < a.length; i++) diff |= a[i] ^ b[i];
 
-  if (diff !== 0) {
-    try {
-      await supabaseRequest<null>("rpc/record_login_attempt", {
-        method: "POST",
-        body: JSON.stringify({ p_ip_hash: limit.ipHash })
-      });
-    } catch {
-      return NextResponse.json({ error: "Не удалось сохранить попытку входа. Попробуй позже." }, { status: 503 });
-    }
-    return NextResponse.json({ error: "Неверный пароль." }, { status: 401 });
-  }
-
   try {
-    await supabaseRequest<null>("rpc/clear_login_attempts", {
-      method: "POST",
-      body: JSON.stringify({ p_ip_hash: limit.ipHash })
-    });
+    await finishAttempt(ipHash, diff === 0);
   } catch {
-    return NextResponse.json({ error: "Не удалось проверить состояние защиты входа." }, { status: 503 });
+    return NextResponse.json({ error: "Не удалось обновить состояние защиты входа." }, { status: 503 });
   }
+  if (diff !== 0) return NextResponse.json({ error: "Неверный пароль." }, { status: 401 });
 
   const payload = base64url(encoder.encode(JSON.stringify({ exp: Date.now() + 7 * 24 * 60 * 60 * 1000 })));
   const key = await crypto.subtle.importKey("raw", encoder.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);

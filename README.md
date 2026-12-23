@@ -42,9 +42,9 @@ Sessions expire after 7 days; sign out clears the session cookie. This is an ini
 
 ## AI screenshot review
 
-Set `AI_API_KEY`, `AI_BASE_URL`, and `AI_MODEL` in the hosting provider's server-side environment settings. Never use a `NEXT_PUBLIC_` prefix for the key. The endpoint accepts PNG, JPEG, and WebP images up to 4 MB, sends them to an OpenAI-compatible vision endpoint from the server, and stores only the resulting text and image metadata in Supabase. Uploaded image bytes are not persisted. The output is limited to educational visual description and does not provide trade recommendations.
+Set `AI_API_KEY`, `AI_BASE_URL`, and `AI_MODEL` in the hosting provider's server-side environment settings. Never use a `NEXT_PUBLIC_` prefix for the key. The endpoint accepts 1–4 PNG, JPEG, or WebP screenshots. Images are compressed in the browser to a combined maximum of 4 MB, then sent to an OpenAI-compatible vision endpoint from the server. The UI records the selected instrument and timeframe as user-provided metadata. Supabase stores only the text description and metadata; image bytes are not persisted. The output is limited to educational visual description and alternative ways to read the visible chart; it does not provide trading bias, entry/exit levels, executable scenarios, stops, targets, or risk/reward recommendations. The daily limit is 10 analysis requests per owner, enforced atomically in Supabase.
 
-Apply `supabase/migrations/0002_login_limits_and_screenshot_analyses.sql` in the Supabase SQL Editor before enabling the login rate limiter and screenshot history. Login is limited to five failed attempts per IP in a 15-minute window, followed by a 15-minute lockout.
+Apply migrations `0002_login_limits_and_screenshot_analyses.sql` and `0003_atomic_limits_and_multi_screenshot_analysis.sql` in the Supabase SQL Editor. Migration 0003 replaces the login check-then-record flow with atomic attempt reservation and adds the atomic daily screenshot quota. Login allows up to five attempts per IP in a 15-minute window, then locks for 15 minutes after a failed fifth attempt.
 
 ## Next engineering milestones
 
