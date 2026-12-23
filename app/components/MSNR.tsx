@@ -15,7 +15,8 @@ export default function MSNR(){
  const [items,setItems]=useState<RecordItem[]>([]),[deleted,setDeleted]=useState<RecordItem[]>([]);
  const [selected,setSelected]=useState<RecordItem|null>(null),[busy,setBusy]=useState(false),[message,setMessage]=useState("");
  const [instrument,setInstrument]=useState(""),[timeframe,setTimeframe]=useState(""),[levelType,setLevelType]=useState("Classic"),[price,setPrice]=useState(""),[status,setStatus]=useState("Fresh"),[storyline,setStoryline]=useState(""),[note,setNote]=useState(""),[checklist,setChecklist]=useState<Record<string,boolean>>({});
- const [image,setImage]=useState<File|null>(null);\n const [ruleGroups,setRuleGroups]=useState(defaultRuleGroups),[editingRules,setEditingRules]=useState(false);
+ const [image,setImage]=useState<File|null>(null);
+ const [ruleGroups,setRuleGroups]=useState(defaultRuleGroups),[editingRules,setEditingRules]=useState(false);
  async function load(){const r=await fetch("/api/data/msnr",{cache:"no-store"});if(!r.ok)throw new Error("Не удалось загрузить MSNR");const d=await r.json();setItems(d.records||[]);setDeleted(d.deleted||[]);}
  useEffect(()=>{load().catch(e=>setMessage(e.message));fetch("/api/data/settings",{cache:"no-store"}).then(r=>r.json()).then(d=>{const row=(d.settings||[]).find((x:any)=>x.setting_key==="msnr_rules");if(Array.isArray(row?.setting_value))setRuleGroups(row.setting_value);}).catch(()=>{});},[]);
  async function saveRules(){const r=await fetch("/api/data/settings",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({key:"msnr_rules",value:ruleGroups})});if(!r.ok){setMessage("Не удалось сохранить правила MSNR.");return;}setEditingRules(false);setMessage("Чек-лист MSNR сохранён в Supabase.");}
