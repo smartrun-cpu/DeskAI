@@ -206,6 +206,12 @@ const translations:Record<string,{uk:string;en:string}>={
 "CSV-импорт не означает подключение к счёту. Статус API можно менять только после успешной проверки доступа.":{uk:"Імпорт CSV не означає підключення до рахунку. Статус API можна змінити лише після успішної перевірки доступу.",en:"CSV import does not mean an account is connected. API status can only change after a successful access check."},
 "Важливо:":{uk:"Важливо:",en:"Important:"},
 "Пользовательские тексты не переводятся. Основные элементы переведены; отдельные справочные описания ещё могут оставаться на русском.":{uk:"Тексти користувача не перекладаються. Основні елементи інтерфейсу перекладено; окремі довідкові описи ще можуть залишатися російською.",en:"User-entered text is not translated. Core interface elements are translated; some help descriptions may still remain in Russian."},
-"Настройки только выбранного блока":{uk:"Налаштування лише вибраного блоку",en:"Settings for this block only"}
+"Настройки только выбранного блока":{uk:"Налаштування лише вибраного блоку",en:"Settings for this block only"},
+"Инструменты":{uk:"Інструменти",en:"Instruments"},
+"Единый справочник для Обзора рынка, Top-Down, Journal, Edge Database, Стратегий, MSNR и AI-анализа.":{uk:"Єдиний довідник для Огляду ринку, Top-Down, Journal, Edge Database, Стратегій, MSNR та AI-аналізу.",en:"One shared catalog for Market Overview, Top-Down, Journal, Edge Database, Strategies, MSNR and AI analysis."},
+"Переименование и скрытие влияют только на справочник. Старые записи и их значения не изменяются и не удаляются.":{uk:"Перейменування та приховування впливають лише на довідник. Старі записи та їхні значення не змінюються й не видаляються.",en:"Renaming and hiding affect the catalog only. Existing records and their stored values are not changed or deleted."},
+"Активные инструменты":{uk:"Активні інструменти",en:"Active instruments"},
+"Скрытые инструменты":{uk:"Приховані інструменти",en:"Hidden instruments"},
+"Добавить инструмент":{uk:"Додати інструмент",en:"Add instrument"}
 };
 export function t(source:string){if(typeof document==="undefined")return source;const language=document.documentElement.lang;if(language==="uk")return translations[source]?.uk||source;if(language==="en")return translations[source]?.en||source;return source;}
