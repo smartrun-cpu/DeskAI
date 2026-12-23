@@ -48,7 +48,6 @@ const translations:Record<string,{uk:string;en:string}>={
 "Подключения и версия":{uk:"Підключення та версія",en:"Connections & version"},
 "Настройка блоков":{uk:"Налаштування блоків",en:"Block settings"},
 "Списки значений":{uk:"Списки значень",en:"Value lists"},
-"Инструменты":{uk:"Інструменти",en:"Instruments"},
 "Сетапы":{uk:"Сетапи",en:"Setups"},
 "Исходы":{uk:"Результати",en:"Outcomes"},
 "Настроить":{uk:"Налаштувати",en:"Customize"},
