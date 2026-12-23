@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { ChevronDown, ChevronUp, Eye, EyeOff, Plus, Save } from "lucide-react";
+import { ChevronUp, Eye, EyeOff, Plus, Save } from "lucide-react";
 import { mergeWorkspaceConfig, ConfigItem } from "@/lib/workspace-config";
 import { t } from "@/lib/i18n";
 export default function InstrumentCatalogSettings(){
