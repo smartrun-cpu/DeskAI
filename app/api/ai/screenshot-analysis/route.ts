@@ -60,7 +60,7 @@ export async function POST(request: NextRequest) {
   if (screenshots.length < 1 || screenshots.length > MAX_SCREENSHOTS) {
     return NextResponse.json({ error: "Выбери от 1 до 4 скриншотов." }, { status: 400 });
   }
-  if (!instrument.trim() || instrument.length > 40 || !/^[\\p{L}\\p{N}._ -]{1,40}$/u.test(instrument) || !/^[\\p{L}\\p{N}._-]{1,12}$/u.test(timeframe)) {
+  if (!instrument.trim() || instrument.length > 40 || !/^[A-Za-zА-Яа-яЁё0-9._ -]{1,40}$/.test(instrument) || !/^[A-Za-zА-Яа-яЁё0-9._-]{1,12}$/.test(timeframe)) {
     return NextResponse.json({ error: "Выбери инструмент и таймфрейм из списка." }, { status: 400 });
   }
   if (screenshots.some((file) => !ALLOWED_TYPES.has(file.type))) {
