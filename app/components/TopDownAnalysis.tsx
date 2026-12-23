@@ -8,13 +8,14 @@ import WorkspaceCustomizer from "./WorkspaceCustomizer";
 import { mergeWorkspaceConfig } from "@/lib/workspace-config";
 
 type Frame = { timeframe: string; bias: string; structure: string; levels: string; notes: string; customFields?: Record<string,string> };
-type Analysis = { id: string; title: string; date: string; frames: Frame[]; summary: string };
+type Analysis = { id: string; title: string; date: string; frames: Frame[]; summary: string; instrument?: string };
 
 const defaults: Frame[] = ["MN","W1","D1","H4","H1","M15"].map(timeframe=>({timeframe,bias:"",structure:"",levels:"",notes:""}));
 const STORAGE_KEY = "trading-desk-topdown-v1";
 
 export default function TopDownAnalysis() {
   const [title, setTitle] = useState("Разбор рынка");
+  const [instrument,setInstrument]=useState("");
   const [frames, setFrames] = useState<Frame[]>(defaults);
   const [summary, setSummary] = useState("");
   const [saved, setSaved] = useState<Analysis[]>([]);
@@ -26,7 +27,7 @@ export default function TopDownAnalysis() {
 
   useEffect(()=>{
     let active=true;
-    const loadConfig=()=>fetch("/api/data/settings",{cache:"no-store"}).then(async r=>{if(!r.ok)throw new Error("settings");return r.json();}).then(data=>{const row=(data.settings||[]).find((x:{setting_key:string})=>x.setting_key==="workspace_customization");const config=mergeWorkspaceConfig(row?.setting_value);if(active){setWorkspaceConfig(config);const timeframes=config.topdownTimeframes.filter(x=>x.visible).sort((a,b)=>a.order-b.order);if(timeframes.length)setFrames(timeframes.map(x=>({timeframe:x.label,bias:"",structure:"",levels:"",notes:""})));}}).catch(()=>{});
+    const loadConfig=()=>fetch("/api/data/settings",{cache:"no-store"}).then(async r=>{if(!r.ok)throw new Error("settings");return r.json();}).then(data=>{const row=(data.settings||[]).find((x:{setting_key:string})=>x.setting_key==="workspace_customization");const config=mergeWorkspaceConfig(row?.setting_value);if(active){setWorkspaceConfig(config);const symbols=config.instrumentCatalog.filter(x=>x.visible).sort((a,b)=>a.order-b.order).map(x=>x.label);if(symbols.length)setInstrument(current=>symbols.includes(current)?current:symbols[0]);const timeframes=config.topdownTimeframes.filter(x=>x.visible).sort((a,b)=>a.order-b.order);if(timeframes.length)setFrames(timeframes.map(x=>({timeframe:x.label,bias:"",structure:"",levels:"",notes:""})));}}).catch(()=>{});
     loadConfig();window.addEventListener("deskai:workspace-customization-updated",loadConfig);
     return()=>{active=false;window.removeEventListener("deskai:workspace-customization-updated",loadConfig);};
   },[]);
@@ -91,6 +92,7 @@ export default function TopDownAnalysis() {
     const record: Analysis = {
       id: crypto.randomUUID(),
       title: title.trim() || "Разбор рынка",
+      instrument,
       date: new Date().toISOString(),
       frames,
       summary: summary.trim()
@@ -113,6 +115,7 @@ export default function TopDownAnalysis() {
 
   function loadAnalysis(record: Analysis) {
     setTitle(record.title);
+    setInstrument(record.instrument||"");
     setFrames(record.frames);
     setSummary(record.summary);
     setMessage("Загружен сохранённый разбор.");
@@ -161,7 +164,7 @@ export default function TopDownAnalysis() {
     <section className="panel saved-analysis">
       <div className="panel-head"><div><h2>Сохранённые разборы</h2><p>{saved.length} записей · {syncStatus}</p></div></div>
       {!ready ? <div className="empty-state">Загрузка...</div> : saved.length === 0 ? <div className="empty-state"><b>Пока нет сохранённых разборов</b><span>Заполни поля и сохрани первый анализ.</span></div> :
-        <div className="saved-analysis-list">{saved.map((record) => <div className="saved-analysis-row" key={record.id}><div><b>{record.title}</b><span>{formatSiteDateTime(record.date)}</span></div><button className="secondary small" onClick={() => loadAnalysis(record)}>Открыть</button><button className="delete-entry" onClick={() => deleteAnalysis(record.id)} aria-label="Удалить разбор">×</button></div>)}</div>}
+        <div className="saved-analysis-list">{saved.map((record) => <div className="saved-analysis-row" key={record.id}><div><b>{record.title}{record.instrument?" · "+record.instrument:""}</b><span>{formatSiteDateTime(record.date)}</span></div><button className="secondary small" onClick={() => loadAnalysis(record)}>Открыть</button><button className="delete-entry" onClick={() => deleteAnalysis(record.id)} aria-label="Удалить разбор">×</button></div>)}</div>}
     </section>
     <p className="journal-footnote">Локальная копия остаётся в браузере как резервная. Разборы не являются сигналами или рекомендациями для торговли.</p>
     {showCustomizer&&<WorkspaceCustomizer scope="topdown" onClose={()=>setShowCustomizer(false)}/>}
