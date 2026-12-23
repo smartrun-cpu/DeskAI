@@ -49,10 +49,8 @@ export default function TradeJournal(){
 
   useEffect(()=>{
     let active=true;
-    fetch("/api/data/settings",{cache:"no-store"}).then(async r=>{if(!r.ok)throw new Error("settings");return r.json();}).then(data=>{
-      const row=(data.settings||[]).find((x:{setting_key:string})=>x.setting_key==="workspace_customization");
-      if(active)setConfig(mergeWorkspaceConfig(row?.setting_value));
-    }).catch(()=>{});
+    const loadConfig=()=>fetch("/api/data/settings",{cache:"no-store"}).then(async r=>{if(!r.ok)throw new Error("settings");return r.json();}).then(data=>{const row=(data.settings||[]).find((x:{setting_key:string})=>x.setting_key==="workspace_customization");if(active)setConfig(mergeWorkspaceConfig(row?.setting_value));}).catch(()=>{});
+    loadConfig();window.addEventListener("deskai:workspace-customization-updated",loadConfig);
     async function initialize(){
       let localEntries:JournalEntry[]=[];
       try{const stored=localStorage.getItem(STORAGE_KEY);const parsed=stored?JSON.parse(stored):[];if(Array.isArray(parsed))localEntries=parsed;}catch{localEntries=[];}
