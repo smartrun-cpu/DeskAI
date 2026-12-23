@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { hasValidDeskAISession, isSameOriginMutation, supabaseRequest } from "@/lib/server-data";
+import { DESKAI_OWNER_ID, hasValidDeskAISession, isSameOriginMutation, supabaseRequest } from "@/lib/server-data";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -30,7 +30,7 @@ export async function GET(request: NextRequest) {
   if (!hasValidDeskAISession(request)) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   try {
     const rows = await supabaseRequest<StoredAnalysis[]>(
-      "screenshot_analyses?select=id,screenshot_name,mime_type,model_name,instrument,timeframe,screenshot_count,analysis_text,created_at&order=created_at.desc&limit=20"
+      `screenshot_analyses?select=id,screenshot_name,mime_type,model_name,instrument,timeframe,screenshot_count,analysis_text,created_at&user_id=eq.${DESKAI_OWNER_ID}&order=created_at.desc&limit=20`
     );
     return NextResponse.json({ items: rows, dailyLimit: DAILY_LIMIT });
   } catch {
@@ -77,7 +77,7 @@ export async function POST(request: NextRequest) {
   try {
     quotaAvailable = await supabaseRequest<boolean>("rpc/consume_screenshot_daily_quota", {
       method: "POST",
-      body: JSON.stringify({ p_owner_hash: ownerHash, p_daily_limit: DAILY_LIMIT })
+      body: JSON.stringify({ p_owner_hash: ownerHash, p_daily_limit: DAILY_LIMIT, p_user_id: DESKAI_OWNER_ID })
     });
   } catch {
     return NextResponse.json({ error: "Не удалось проверить дневной лимит в Supabase." }, { status: 503 });
@@ -132,6 +132,7 @@ export async function POST(request: NextRequest) {
       method: "POST",
       headers: { Prefer: "return=representation" },
       body: JSON.stringify([{
+        user_id: DESKAI_OWNER_ID,
         screenshot_name: screenshots.map((file) => safeFileName(file.name)).join(", ").slice(0, 500),
         mime_type: screenshots.length === 1 ? screenshots[0].type : "image/mixed",
         screenshot_count: screenshots.length, instrument, timeframe,

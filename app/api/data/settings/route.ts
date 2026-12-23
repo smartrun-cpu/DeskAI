@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { hasValidDeskAISession, isSameOriginMutation, supabaseRequest } from "@/lib/server-data";
+import { DESKAI_OWNER_ID, hasValidDeskAISession, isSameOriginMutation, supabaseRequest } from "@/lib/server-data";
 
 export const runtime = "nodejs";
 
@@ -26,7 +26,7 @@ export async function GET(request: NextRequest) {
   }
   try {
     const rows = await supabaseRequest<{ setting_key: string; setting_value: unknown; updated_at: string }[]>(
-      "app_settings?select=setting_key,setting_value,updated_at&order=setting_key.asc"
+      `app_settings?select=setting_key,setting_value,updated_at&user_id=eq.${DESKAI_OWNER_ID}&order=setting_key.asc`
     );
     return NextResponse.json({
       settings: rows.filter((row) => ALLOWED_KEYS.has(row.setting_key))
@@ -67,6 +67,7 @@ export async function PUT(request: NextRequest) {
         method: "POST",
         headers: { Prefer: "resolution=merge-duplicates,return=representation" },
         body: JSON.stringify([{
+          user_id: DESKAI_OWNER_ID,
           setting_key: input.key,
           setting_value: input.value,
           updated_at: new Date().toISOString()

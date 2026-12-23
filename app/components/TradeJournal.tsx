@@ -55,7 +55,7 @@ export default function TradeJournal() {
 
       try {
         const response = await fetch("/api/data/journal", { cache: "no-store" });
-        if (!response.ok) throw new Error("Cloud read failed");
+        if (!response.ok) { const problem = await response.json().catch(() => ({})); throw new Error(problem.error || `Ошибка загрузки (${response.status}).`); }
         const data = await response.json() as { entries: JournalEntry[] };
         const remote = Array.isArray(data.entries) ? data.entries : [];
         const remoteIds = new Set(remote.map((item) => item.id));
@@ -73,10 +73,10 @@ export default function TradeJournal() {
           setEntries(Array.from(combined.values()).sort((a, b) => b.date.localeCompare(a.date)));
           setSyncStatus(migrated.every(Boolean) ? "Синхронизация с Supabase включена." : "Часть локальных записей пока не удалось перенести. Они сохранены в браузере.");
         }
-      } catch {
+      } catch (reason) {
         if (active) {
           setEntries(localEntries);
-          setSyncStatus("Облако недоступно. Данные пока сохраняются в этом браузере.");
+          setSyncStatus(`Ошибка загрузки облачных записей: ${reason instanceof Error ? reason.message : "неизвестная ошибка"}. Локальная копия показана отдельно.`);
         }
       } finally {
         if (active) setReady(true);
@@ -139,10 +139,10 @@ export default function TradeJournal() {
       const response = await fetch("/api/data/journal", {
         method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(next)
       });
-      if (!response.ok) throw new Error("Save failed");
+      if (!response.ok) { const problem = await response.json().catch(() => ({})); throw new Error(problem.error || `Ошибка сохранения (${response.status}).`); }
       setSyncStatus("Запись сохранена в Supabase.");
-    } catch {
-      setSyncStatus("Запись осталась в браузере. Облачное сохранение не удалось.");
+    } catch (reason) {
+      setSyncStatus(`Ошибка облачного сохранения: ${reason instanceof Error ? reason.message : "неизвестная ошибка"}. Запись пока только в этом браузере.`);
     }
     setInstrument("");
     setSetup("");
@@ -173,8 +173,8 @@ export default function TradeJournal() {
       if (!response.ok) throw new Error("Delete failed");
       setEntries((current) => current.filter((item) => item.id !== id));
       setSyncStatus("Запись удалена.");
-    } catch {
-      setSyncStatus("Не удалось удалить запись из облака. Она оставлена без изменений.");
+    } catch (reason) {
+      setSyncStatus(`Ошибка удаления из облака: ${reason instanceof Error ? reason.message : "неизвестная ошибка"}. Запись не удалена.`);
     }
   }
 

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { hasValidDeskAISession, isSameOriginMutation, supabaseRequest } from "@/lib/server-data";
+import { DESKAI_OWNER_ID, hasValidDeskAISession, isSameOriginMutation, supabaseRequest } from "@/lib/server-data";
 
 export const runtime = "nodejs";
 
@@ -38,7 +38,7 @@ function mapRow(row: Record<string, unknown>) {
 export async function GET(request: NextRequest) {
   if (!hasValidDeskAISession(request)) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   try {
-    const rows = await supabaseRequest<Record<string, unknown>[]>("edge_observations?select=*&order=observation_date.desc,created_at.desc");
+    const rows = await supabaseRequest<Record<string, unknown>[]>(`edge_observations?select=*&user_id=eq.${DESKAI_OWNER_ID}&order=observation_date.desc,created_at.desc`);
     return NextResponse.json({ items: rows.map(mapRow) });
   } catch {
     return NextResponse.json({ error: "Не удалось загрузить наблюдения из Supabase." }, { status: 503 });
@@ -57,7 +57,7 @@ export async function POST(request: NextRequest) {
       method: "POST",
       headers: { Prefer: "resolution=merge-duplicates,return=representation" },
       body: JSON.stringify([{
-        id: item.id, observation_date: item.date, instrument: item.instrument,
+        user_id: DESKAI_OWNER_ID, id: item.id, observation_date: item.date, instrument: item.instrument,
         setup: item.setup, market_context: item.context || "",
         condition_text: item.condition, outcome: item.outcome, notes: item.notes || ""
       }])
@@ -74,7 +74,7 @@ export async function DELETE(request: NextRequest) {
   const id = request.nextUrl.searchParams.get("id") || "";
   if (!/^[0-9a-f-]{36}$/i.test(id)) return NextResponse.json({ error: "Некорректный ID." }, { status: 400 });
   try {
-    await supabaseRequest<null>(`edge_observations?id=eq.${encodeURIComponent(id)}`, { method: "DELETE" });
+    await supabaseRequest<null>(`edge_observations?id=eq.${encodeURIComponent(id)}&user_id=eq.${DESKAI_OWNER_ID}`, { method: "DELETE" });
     return NextResponse.json({ ok: true });
   } catch {
     return NextResponse.json({ error: "Не удалось удалить наблюдение." }, { status: 503 });

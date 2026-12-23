@@ -56,7 +56,7 @@ export default function EdgeDatabase() {
 
       try {
         const response = await fetch("/api/data/edge", { cache: "no-store" });
-        if (!response.ok) throw new Error("Cloud read failed");
+        if (!response.ok) { const problem = await response.json().catch(() => ({})); throw new Error(problem.error || `Ошибка загрузки (${response.status}).`); }
         const data = await response.json() as { items: Evidence[] };
         const remote = Array.isArray(data.items) ? data.items : [];
         const remoteIds = new Set(remote.map((item) => item.id));
@@ -74,10 +74,10 @@ export default function EdgeDatabase() {
           setItems(Array.from(combined.values()).sort((a, b) => b.date.localeCompare(a.date)));
           setSyncStatus(migrated.every(Boolean) ? "Синхронизация с Supabase включена." : "Часть локальных наблюдений пока не удалось перенести. Они сохранены в браузере.");
         }
-      } catch {
+      } catch (reason) {
         if (active) {
           setItems(localItems);
-          setSyncStatus("Облако недоступно. Данные пока сохраняются в этом браузере.");
+          setSyncStatus(`Ошибка загрузки облачных наблюдений: ${reason instanceof Error ? reason.message : "неизвестная ошибка"}. Локальная копия показана отдельно.`);
         }
       } finally {
         if (active) setReady(true);
@@ -117,10 +117,10 @@ export default function EdgeDatabase() {
       const response = await fetch("/api/data/edge", {
         method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(record)
       });
-      if (!response.ok) throw new Error("Save failed");
+      if (!response.ok) { const problem = await response.json().catch(() => ({})); throw new Error(problem.error || `Ошибка сохранения (${response.status}).`); }
       setSyncStatus("Наблюдение сохранено в Supabase.");
-    } catch {
-      setSyncStatus("Наблюдение осталось в браузере. Облачное сохранение не удалось.");
+    } catch (reason) {
+      setSyncStatus(`Ошибка облачного сохранения: ${reason instanceof Error ? reason.message : "неизвестная ошибка"}. Наблюдение пока только в этом браузере.`);
     }
     setInstrument(""); setSetup(""); setContext(""); setCondition("");
     setOutcome("unclear"); setNotes(""); setError(""); setShowForm(false);
@@ -184,7 +184,7 @@ export default function EdgeDatabase() {
               if (!response.ok) throw new Error("Delete failed");
               setItems((current) => current.filter((entry) => entry.id !== item.id));
               setSyncStatus("Наблюдение удалено.");
-            } catch { setSyncStatus("Не удалось удалить наблюдение из облака. Запись оставлена."); }
+            } catch (reason) { setSyncStatus(`Ошибка удаления из облака: ${reason instanceof Error ? reason.message : "неизвестная ошибка"}. Запись не удалена.`); }
           }} aria-label="Удалить наблюдение"><Trash2 size={15}/></button></div>
           {item.context && <p><b>Контекст:</b> {item.context}</p>}
           <p><b>Условие:</b> {item.condition}</p>

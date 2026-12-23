@@ -35,7 +35,7 @@ export default function TopDownAnalysis() {
 
       try {
         const response = await fetch("/api/data/topdown", { cache: "no-store" });
-        if (!response.ok) throw new Error("Cloud read failed");
+        if (!response.ok) { const problem = await response.json().catch(() => ({})); throw new Error(problem.error || `Ошибка загрузки (${response.status}).`); }
         const data = await response.json() as { analyses: Analysis[] };
         const remote = Array.isArray(data.analyses) ? data.analyses : [];
         const remoteIds = new Set(remote.map((item) => item.id));
@@ -53,10 +53,10 @@ export default function TopDownAnalysis() {
           setSaved(Array.from(combined.values()).sort((a, b) => b.date.localeCompare(a.date)));
           setSyncStatus(migrated.every(Boolean) ? "Синхронизация с Supabase включена." : "Часть локальных разборов пока не удалось перенести. Они сохранены в браузере.");
         }
-      } catch {
+      } catch (reason) {
         if (active) {
           setSaved(localAnalyses);
-          setSyncStatus("Облако недоступно. Данные пока сохраняются в этом браузере.");
+          setSyncStatus(`Ошибка загрузки облачных разборов: ${reason instanceof Error ? reason.message : "неизвестная ошибка"}. Локальная копия показана отдельно.`);
         }
       } finally {
         if (active) setReady(true);
@@ -93,12 +93,13 @@ export default function TopDownAnalysis() {
       const response = await fetch("/api/data/topdown", {
         method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(record)
       });
-      if (!response.ok) throw new Error("Save failed");
+      if (!response.ok) { const problem = await response.json().catch(() => ({})); throw new Error(problem.error || `Ошибка сохранения (${response.status}).`); }
       setMessage("Разбор сохранён в Supabase.");
       setSyncStatus("Синхронизация с Supabase включена.");
-    } catch {
-      setMessage("Разбор сохранён в браузере. Облачное сохранение не удалось.");
-      setSyncStatus("Облако недоступно. Локальная копия сохранена.");
+    } catch (reason) {
+      const detail = reason instanceof Error ? reason.message : "неизвестная ошибка";
+      setMessage(`Ошибка облачного сохранения: ${detail}`);
+      setSyncStatus("Разбор пока сохранён только в этом браузере.");
     }
   }
 
@@ -122,8 +123,8 @@ export default function TopDownAnalysis() {
       if (!response.ok) throw new Error("Delete failed");
       setSaved((current) => current.filter((item) => item.id !== id));
       setSyncStatus("Разбор удалён.");
-    } catch {
-      setSyncStatus("Не удалось удалить разбор из облака. Запись оставлена без изменений.");
+    } catch (reason) {
+      setSyncStatus(`Ошибка удаления из облака: ${reason instanceof Error ? reason.message : "неизвестная ошибка"}. Запись не удалена.`);
     }
   }
 
