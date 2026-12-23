@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Copy, FileJson, FileSpreadsheet, LogOut, Upload } from "lucide-react";
+import { t } from "@/lib/i18n";
 
 type Prefs = {
   workspaceName: string;
@@ -141,55 +142,55 @@ export default function SettingsDashboard() {
 
   return <div className="settings-page">
     <div className="page-heading">
-      <div><div className="eyebrow">PREFERENCES</div><h1>Настройки</h1><p>Общие параметры рабочего пространства.</p></div>
-      <button className="primary" onClick={save}>Сохранить</button>
+      <div><div className="eyebrow">PREFERENCES</div><h1>{t("Настройки")}</h1><p>Общие параметры рабочего пространства.</p></div>
+      <button className="primary" onClick={save}>{t("Сохранить")}</button>
     </div>
 
     <section className="panel settings-section">
-      <h2>Общие</h2>
+      <h2>{t("Общие")}</h2>
       <div className="settings-grid">
-        <label>Название workspace<input value={p.workspaceName} onChange={e => setP({ ...p, workspaceName: e.target.value })} /></label>
-        <label>Стартовый раздел<select value={p.startSection} onChange={e => setP({ ...p, startSection: e.target.value })}>{sections.map(([id, label]) => <option key={id} value={id}>{label}</option>)}</select></label>
-        <label>Тема<select value={p.theme} onChange={e => setP({ ...p, theme: e.target.value as Prefs["theme"] })}><option value="dark">Тёмная</option><option value="light">Светлая</option><option value="system">Системная</option></select></label>
-        <label>Плотность<select value={p.density} onChange={e => setP({ ...p, density: e.target.value as Prefs["density"] })}><option value="comfortable">Обычная</option><option value="compact">Компактная</option></select></label>
-        <label>Размер текста<select value={p.textSize} onChange={e => setP({ ...p, textSize: e.target.value as Prefs["textSize"] })}><option value="small">Маленький</option><option value="normal">Обычный</option><option value="large">Большой</option></select></label>
-        <label>Язык интерфейса<select value={p.language} onChange={e => setP({ ...p, language: e.target.value as Prefs["language"] })}><option value="uk">Українська</option><option value="ru">Русский</option><option value="en">English</option></select><small>Пользовательские тексты не переводятся. Полный перевод всех модулей ещё не включён.</small></label>
-        <label>Часовой пояс<select value={p.timezone} onChange={e => setP({ ...p, timezone: e.target.value })}><option value="Europe/Kyiv">Киев (авто летнее/зимнее)</option>{Array.from({ length: 25 }, (_, i) => i - 10).map(h => <option key={h} value={"UTC" + (h >= 0 ? "+" : "") + h}>UTC{h >= 0 ? "+" : ""}{h}</option>)}</select></label>
-        <label>Формат времени<select value={p.timeFormat} onChange={e => setP({ ...p, timeFormat: e.target.value as Prefs["timeFormat"] })}><option value="24h">24 часа</option><option value="12h">12 часов</option></select></label>
-        <label>Формат даты<select value={p.dateFormat} onChange={e => setP({ ...p, dateFormat: e.target.value as Prefs["dateFormat"] })}><option value="DD.MM.YYYY">DD.MM.YYYY</option><option value="YYYY-MM-DD">YYYY-MM-DD</option><option value="MM/DD/YYYY">MM/DD/YYYY</option></select></label>
-        <label>Начало недели<select value={p.weekStart} onChange={e => setP({ ...p, weekStart: e.target.value as Prefs["weekStart"] })}><option value="monday">Понедельник</option><option value="sunday">Воскресенье</option></select></label>
+        <label>{t("Название workspace")}<input value={p.workspaceName} onChange={e => setP({ ...p, workspaceName: e.target.value })} /></label>
+        <label>{t("Стартовый раздел")}<select value={p.startSection} onChange={e => setP({ ...p, startSection: e.target.value })}>{sections.map(([id, label]) => <option key={id} value={id}>{t(label)}</option>)}</select></label>
+        <label>{t("Тема")}<select value={p.theme} onChange={e => setP({ ...p, theme: e.target.value as Prefs["theme"] })}><option value="dark">{t("Тёмная")}</option><option value="light">{t("Светлая")}</option><option value="system">{t("Системная")}</option></select></label>
+        <label>{t("Плотность")}<select value={p.density} onChange={e => setP({ ...p, density: e.target.value as Prefs["density"] })}><option value="comfortable">{t("Обычная")}</option><option value="compact">{t("Компактная")}</option></select></label>
+        <label>{t("Размер текста")}<select value={p.textSize} onChange={e => setP({ ...p, textSize: e.target.value as Prefs["textSize"] })}><option value="small">{t("Маленький")}</option><option value="normal">Обычный</option><option value="large">{t("Большой")}</option></select></label>
+        <label>{t("Язык интерфейса")}<select value={p.language} onChange={e => setP({ ...p, language: e.target.value as Prefs["language"] })}><option value="uk">Українська</option><option value="ru">Русский</option><option value="en">English</option></select><small>Пользовательские тексты не переводятся. Полный перевод всех модулей ещё не включён.</small></label>
+        <label>{t("Часовой пояс")}<select value={p.timezone} onChange={e => setP({ ...p, timezone: e.target.value })}><option value="Europe/Kyiv">{t("Киев (авто летнее/зимнее)")}</option>{Array.from({ length: 25 }, (_, i) => i - 10).map(h => <option key={h} value={"UTC" + (h >= 0 ? "+" : "") + h}>UTC{h >= 0 ? "+" : ""}{h}</option>)}</select></label>
+        <label>{t("Формат времени")}<select value={p.timeFormat} onChange={e => setP({ ...p, timeFormat: e.target.value as Prefs["timeFormat"] })}><option value="24h">{t("24 часа")}</option><option value="12h">{t("12 часов")}</option></select></label>
+        <label>{t("Формат даты")}<select value={p.dateFormat} onChange={e => setP({ ...p, dateFormat: e.target.value as Prefs["dateFormat"] })}><option value="DD.MM.YYYY">DD.MM.YYYY</option><option value="YYYY-MM-DD">YYYY-MM-DD</option><option value="MM/DD/YYYY">MM/DD/YYYY</option></select></label>
+        <label>{t("Начало недели")}<select value={p.weekStart} onChange={e => setP({ ...p, weekStart: e.target.value as Prefs["weekStart"] })}><option value="monday">{t("Понедельник")}</option><option value="sunday">{t("Воскресенье")}</option></select></label>
         <label>Срок сессии<select value={p.sessionHours} onChange={e => setP({ ...p, sessionHours: Number(e.target.value) })}><option value={1}>1 час</option><option value={8}>8 часов</option><option value={24}>24 часа</option><option value={72}>3 дня</option><option value={168}>7 дней</option></select></label>
       </div>
       <p className="helper">Временные отметки хранятся в UTC. Часовой пояс применяется при отображении; часть старых экранов пока использует прежний формат даты.</p>
     </section>
 
     <section className="panel settings-section">
-      <h2>Безопасность</h2>
+      <h2>{t("Безопасность")}</h2>
       <p>Выход завершает текущую сессию. Пароль меняется в Vercel → Project → Settings → Environment Variables → DESKAI_ACCESS_PASSWORD, затем нужен новый deployment. Срок сессии задаётся при входе; после изменения выйди и войди снова.</p>
-      <button className="secondary" onClick={async () => { await fetch("/api/auth/logout", { method: "POST" }); location.assign("/login"); }}><LogOut size={14} /> Выйти</button>
+      <button className="secondary" onClick={async () => { await fetch("/api/auth/logout", { method: "POST" }); location.assign("/login"); }}><LogOut size={14} /> {t("Выйти")}</button>
     </section>
 
     <section className="panel settings-section">
-      <h2>Данные</h2>
+      <h2>{t("Данные")}</h2>
       <div className="settings-actions">
-        <button className="secondary" onClick={() => exportData("json")}><FileJson size={14} /> Экспорт JSON</button>
-        <button className="secondary" onClick={() => exportData("csv")}><FileSpreadsheet size={14} /> Экспорт журнала CSV</button>
-        <label className="secondary upload-label"><Upload size={14} /> Импорт JSON<input type="file" accept="application/json" hidden onChange={e => e.target.files?.[0] && importBackup(e.target.files[0])} /></label>
-        <button className="secondary" onClick={diagnostics}><Copy size={14} /> Копировать диагностику</button>
+        <button className="secondary" onClick={() => exportData("json")}><FileJson size={14} /> {t("Экспорт JSON")}</button>
+        <button className="secondary" onClick={() => exportData("csv")}><FileSpreadsheet size={14} /> {t("Экспорт журнала CSV")}</button>
+        <label className="secondary upload-label"><Upload size={14} /> {t("Импорт JSON")}<input type="file" accept="application/json" hidden onChange={e => e.target.files?.[0] && importBackup(e.target.files[0])} /></label>
+        <button className="secondary" onClick={diagnostics}><Copy size={14} /> {t("Копировать диагностику")}</button>
       </div>
       {backupCounts && <div className="backup-preview"><b>Предпросмотр резервной копии</b>{Object.entries(backupCounts).map(([key, count]) => <span key={key}>{key}: {count}</span>)}<button className="primary" disabled={importBusy} onClick={commitImport}>{importBusy ? "Импорт..." : "Подтвердить импорт"}</button><button className="secondary" onClick={() => { setBackup(null); setBackupCounts(null); }}>Отмена</button></div>}
       <p>Импорт добавляет отсутствующие записи и не перезаписывает существующие. Скриншоты и файлы Storage в JSON не входят и не переносятся при импорте. Для восстановления изображений используй исходные файлы и повторную загрузку. Удалённые карточки MSNR можно восстановить в разделе MSNR.</p>
     </section>
 
     <section className="panel settings-section">
-      <h2>Подключения и версия</h2>
+      <h2>{t("Подключения и версия")}</h2>
       <p>Ключи и секреты не отображаются. Статус «подключён» допустим только после успешной проверки доступа.</p>
       <p>Поддержка проекта: <a href="https://github.com/smartrun-cpu/DeskAI/issues" target="_blank" rel="noreferrer">сообщить о проблеме в GitHub Issues</a>. Перед отправкой не прикладывай ключи, пароли и приватные данные.</p>
       <p>Версия интерфейса: 0.2.0</p>
     </section>
 
     <section className="panel settings-section">
-      <h2>Поддержка и FAQ</h2>
+      <h2>{t("Поддержка и FAQ")}</h2>
       <details><summary>Где меняется пароль?</summary><p>В Vercel: Project → Settings → Environment Variables → DESKAI_ACCESS_PASSWORD. После изменения нужен новый deployment.</p></details>
       <details><summary>Где хранятся даты и время?</summary><p>Временные отметки хранятся в UTC. Часовой пояс нужен только для отображения. Даты сделок без времени хранятся как календарная дата.</p></details>
       <details><summary>Что входит в экспорт?</summary><p>JSON содержит доступные записи и настройки; CSV содержит журнал сделок. Файлы приватного Storage не включаются.</p></details>
