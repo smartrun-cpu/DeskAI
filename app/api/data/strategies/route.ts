@@ -32,7 +32,7 @@ export async function POST(request: NextRequest) {
       const id=String(body.id||"");
       if (!/^[0-9a-f-]{36}$/i.test(id)) return NextResponse.json({error:"Некорректная стратегия."},{status:400});
       const patch=body.action==="archive"?{status:"archived",updated_at:new Date().toISOString()}:{title:String(body.title||"").trim().slice(0,120),description:String(body.description||"").slice(0,3000),updated_at:new Date().toISOString()};
-      if (body.action==="update" && !patch.title) return NextResponse.json({error:"Название не может быть пустым."},{status:400});
+      if (body.action==="update" && !String(body.title||"").trim()) return NextResponse.json({error:"Название не может быть пустым."},{status:400});
       const rows=await supabaseRequest<any[]>(`strategies?id=eq.${id}&user_id=eq.${DESKAI_OWNER_ID}`,{method:"PATCH",headers:{Prefer:"return=representation"},body:JSON.stringify(patch)});
       return NextResponse.json({item:rows[0]||null});
     }
