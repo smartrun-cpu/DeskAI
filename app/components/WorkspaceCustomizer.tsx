@@ -66,7 +66,7 @@ export default function WorkspaceCustomizer({scope="all",onClose}:{scope?:Scope;
     try {
       const response=await fetch("/api/data/settings",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({key:"workspace_customization",value:config})});
       const data=await response.json().catch(()=>({}));
-      if(!response.ok)throw new Error(data.error||"Не удалось сохранить настройки.");
+      if(!response.ok)throw new Error([data.error||"Не удалось сохранить настройки.",data.diagnostic?("Диагностика: "+data.diagnostic):"",data.supabaseStatus?("HTTP "+data.supabaseStatus):""].filter(Boolean).join(" "));
       setMessage("Настройки сохранены в Supabase и будут общими для телефона и компьютера.");
       window.dispatchEvent(new Event("deskai:workspace-customization-updated"));
     } catch(error) { setMessage(error instanceof Error?error.message:"Ошибка сохранения."); }
