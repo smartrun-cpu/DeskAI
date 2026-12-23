@@ -41,21 +41,21 @@ security definer
 set search_path = public
 as $$
 begin
-  insert into public.login_attempts (ip_hash, attempts, window_started_at, locked_until, updated_at)
+  insert into public.login_attempts as current_attempt (ip_hash, attempts, window_started_at, locked_until, updated_at)
   values (p_ip_hash, 1, now(), null, now())
   on conflict (ip_hash) do update set
     attempts = case
-      when public.login_attempts.window_started_at < now() - interval '15 minutes' then 1
-      else public.login_attempts.attempts + 1
+      when current_attempt.window_started_at < now() - interval '15 minutes' then 1
+      else current_attempt.attempts + 1
     end,
     window_started_at = case
-      when public.login_attempts.window_started_at < now() - interval '15 minutes' then now()
-      else public.login_attempts.window_started_at
+      when current_attempt.window_started_at < now() - interval '15 minutes' then now()
+      else current_attempt.window_started_at
     end,
     locked_until = case
       when (case
-        when public.login_attempts.window_started_at < now() - interval '15 minutes' then 1
-        else public.login_attempts.attempts + 1
+        when current_attempt.window_started_at < now() - interval '15 minutes' then 1
+        else current_attempt.attempts + 1
       end) >= 5 then now() + interval '15 minutes'
       else public.login_attempts.locked_until
     end,

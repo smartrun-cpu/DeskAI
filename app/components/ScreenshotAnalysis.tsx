@@ -65,7 +65,7 @@ export default function ScreenshotAnalysis() {
           <label className="screenshot-drop">
             <Upload size={20}/>
             <span>{file ? file.name : "Выбери PNG, JPEG или WebP"}</span>
-            <small>Максимальный размер 5 МБ</small>
+            <small>Максимальный размер 4 МБ</small>
             <input ref={inputRef} type="file" accept="image/png,image/jpeg,image/webp" onChange={(event) => setFile(event.target.files?.[0] || null)} />
           </label>
           <div className="form-actions">

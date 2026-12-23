@@ -4,7 +4,7 @@ import { hasValidDeskAISession, isSameOriginMutation, supabaseRequest } from "@/
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
 const ALLOWED_TYPES = new Set(["image/png", "image/jpeg", "image/webp"]);
 
 type StoredAnalysis = {

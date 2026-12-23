@@ -12,7 +12,7 @@ function base64url(bytes: Uint8Array) {
 
 async function getClientHash(request: NextRequest, secret: string) {
   const forwarded = request.headers.get("x-forwarded-for") || "";
-  const ip = forwarded.split(",")[0].trim() || request.headers.get("x-real-ip") || "unknown";
+  const ip = request.headers.get("x-real-ip") || forwarded.split(",")[0].trim() || "unknown";
   const digest = await crypto.subtle.digest("SHA-256", encoder.encode(secret + ":" + ip));
   return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
 }

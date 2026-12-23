@@ -42,7 +42,7 @@ Sessions expire after 7 days; sign out clears the session cookie. This is an ini
 
 ## AI screenshot review
 
-Set `AI_API_KEY`, `AI_BASE_URL`, and `AI_MODEL` in the hosting provider's server-side environment settings. Never use a `NEXT_PUBLIC_` prefix for the key. The endpoint accepts PNG, JPEG, and WebP images up to 5 MB, sends them to an OpenAI-compatible vision endpoint from the server, and stores only the resulting text and image metadata in Supabase. Uploaded image bytes are not persisted. The output is limited to educational visual description and does not provide trade recommendations.
+Set `AI_API_KEY`, `AI_BASE_URL`, and `AI_MODEL` in the hosting provider's server-side environment settings. Never use a `NEXT_PUBLIC_` prefix for the key. The endpoint accepts PNG, JPEG, and WebP images up to 4 MB, sends them to an OpenAI-compatible vision endpoint from the server, and stores only the resulting text and image metadata in Supabase. Uploaded image bytes are not persisted. The output is limited to educational visual description and does not provide trade recommendations.
 
 Apply `supabase/migrations/0002_login_limits_and_screenshot_analyses.sql` in the Supabase SQL Editor before enabling the login rate limiter and screenshot history. Login is limited to five failed attempts per IP in a 15-minute window, followed by a 15-minute lockout.
 
