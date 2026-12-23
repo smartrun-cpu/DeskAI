@@ -34,6 +34,7 @@ export default function ProviderDataHub(){
   {message&&<p className="customizer-message">{message}</p>}
   {preview.length>0&&<div className="csv-preview"><div className="panel-head"><b>Предпросмотр · {total} строк · пропущено: {skipped}</b><span>Показаны первые {Math.min(10,preview.length)}</span></div><div className="table-scroll"><table><thead><tr><th>Дата</th><th>Инструмент</th><th>Сторона</th><th>Вход</th><th>Выход</th><th>R</th></tr></thead><tbody>{preview.slice(0,10).map(x=><tr key={x.fingerprint}><td>{x.date}</td><td>{x.instrument}</td><td>{x.direction}</td><td>{x.entry}</td><td>{x.exit}</td><td>{x.resultR??"—"}</td></tr>)}</tbody></table></div></div>}
   </section>}
-  {shown("connection")&&<section className="panel"><h2>Статус подключения</h2><p>CSV-импорт сам по себе не означает подключение к счёту. Ни один источник не отмечается как «подключён» без успешной проверки API.</p></section>
+  {shown("connection")&&<section className="panel"><h2>Статус подключения</h2><p>CSV-импорт сам по себе не означает подключение к счёту. Ни один источник не отмечается как «подключён» без успешной проверки API.</p></section>}
+  {showCustomizer&&<ModuleBlockCustomizer moduleKey="providers" title="Настроить поставщиков данных" defaults={moduleDefaults} onClose={()=>setShowCustomizer(false)}/>}
  </div>;
 }
