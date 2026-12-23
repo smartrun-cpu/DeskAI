@@ -4,6 +4,7 @@ import { FormEvent, useEffect, useMemo, useState } from "react";
 import { Download, Plus, Search, Trash2, SlidersHorizontal } from "lucide-react";
 import WorkspaceCustomizer from "./WorkspaceCustomizer";
 import { DEFAULT_WORKSPACE_CONFIG, mergeWorkspaceConfig, WorkspaceConfig, ConfigItem } from "@/lib/workspace-config";
+import { siteToday } from "@/lib/site-format";
 
 type Evidence = {
   id: string;
@@ -18,7 +19,7 @@ type Evidence = {
 };
 
 const STORAGE_KEY = "trading-desk-edge-database-v1";
-const today = () => new Date().toISOString().slice(0, 10);
+const today = siteToday;
 const outcomeLabel: Record<string, string> = {
   confirmed: "Подтверждено",
   "not-confirmed": "Не подтвердилось",
