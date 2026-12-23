@@ -41,7 +41,8 @@ export function mergeWorkspaceConfig(value: unknown): WorkspaceConfig {
   const source = value && typeof value === "object" ? value as Partial<WorkspaceConfig> : {};
   const mergeItems = (key: keyof Pick<WorkspaceConfig,"timeframes"|"topdownTimeframes"|"screenshotTimeframes"|"msnrTimeframes"|"strategyTimeframes"|"journalFields"|"edgeFields"|"topdownFields"|"menuItems"|"overviewBlocks">) => {
     const defaults = DEFAULT_WORKSPACE_CONFIG[key];
-    const incoming = Array.isArray(source[key]) ? source[key] as ConfigItem[] : [];
+    const legacyTimeframes = ["topdownTimeframes","screenshotTimeframes","msnrTimeframes","strategyTimeframes"].includes(String(key)) && Array.isArray(source.timeframes) ? source.timeframes as ConfigItem[] : [];
+    const incoming = Array.isArray(source[key]) ? source[key] as ConfigItem[] : legacyTimeframes;
     const byId = new Map<string,ConfigItem>(incoming.filter(x=>x && typeof x.id==="string").map(x=>[x.id,x] as [string,ConfigItem]));
     const merged = defaults.map(x=>({...x,...(byId.get(x.id)||{})}));
     incoming.filter(x=>x && typeof x.id==="string" && !defaults.some(d=>d.id===x.id)).forEach(x=>merged.push(x));
