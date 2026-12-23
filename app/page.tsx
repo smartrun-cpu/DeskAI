@@ -77,12 +77,13 @@ function Overview({config}:{config:ReturnType<typeof mergeWorkspaceConfig>}) {
   const visible=(id:string)=>item(id)?.visible!==false;
   const order=(id:string)=>item(id)?.order??0;
   const label=(id:string,fallback:string)=>item(id)?.label||fallback;
+  const marketSymbols=config.instrumentCatalog.filter(x=>x.visible).sort((a,b)=>a.order-b.order).map(x=>x.label).slice(0,4);
   return <>
     <div className="page-heading"><div><div className="eyebrow">WORKSPACE</div><h1>Обзор рынка</h1><p>Единое пространство для анализа и наблюдений.</p></div><button className="secondary" onClick={()=>setShowCustomizer(true)}><SlidersHorizontal size={16}/> Настроить обзор</button></div>
     <div className="notice"><ShieldCheck size={18}/><div><b>Демонстрационный режим</b><span>Показатели ниже тестовые. Реальные котировки появятся после настройки поставщика данных.</span></div></div>
     <div className="overview-layout">
       {visible("marketStats")&&<div className="overview-block" style={{order:order("marketStats")}}><div className="section-title"><h2>{label("marketStats","Рыночные показатели")}</h2><button className="icon-btn" title="Настроить этот блок" onClick={()=>setShowCustomizer(true)}><SlidersHorizontal size={14}/></button></div><div className="stats-grid">
-        <Stat label="S&P 500" value="—" change="Источник не подключён"/><Stat label="NASDAQ 100" value="—" change="Источник не подключён"/><Stat label="DAX 40" value="—" change="Источник не подключён"/><Stat label="GOLD" value="—" change="Источник не подключён"/>
+        {marketSymbols.map(symbol=><Stat key={symbol} label={symbol} value="—" change="Источник не подключён"/>)}
       </div></div>}
       {visible("chart")&&<section className="panel overview-block" style={{order:order("chart")}}>
         <div className="panel-head"><div><h2>{label("chart","Market workspace")}</h2><p>График и рабочие инструменты</p></div><div className="settings-actions"><button className="icon-btn" title="Настроить этот блок" onClick={()=>setShowCustomizer(true)}><SlidersHorizontal size={14}/></button><button className="tag-btn">TradingView <ExternalLink size={13}/></button></div></div>
