@@ -34,6 +34,18 @@ npm run dev
 
 Open http://localhost:3000.
 
+## Private single-owner access
+
+The app is configured for one owner, not public sign-up or multiple accounts. Middleware protects the workspace and API routes with a signed, HTTP-only session cookie. Set DESKAI_ACCESS_PASSWORD (12+ characters) and DESKAI_AUTH_SECRET (32+ random characters) in the hosting environment before opening the app. If either value is missing or too short, the workspace fails closed and redirects to the setup/login screen. No password or secret belongs in Git.
+
+Sessions expire after 7 days; sign out clears the session cookie. This is an initial single-password gate, not a full identity provider. Keep the deployment private to your use and do not share the password. The repository itself may still be publicly readable if its GitHub visibility is public.
+
+## AI screenshot review
+
+Set `AI_API_KEY`, `AI_BASE_URL`, and `AI_MODEL` in the hosting provider's server-side environment settings. Never use a `NEXT_PUBLIC_` prefix for the key. The endpoint accepts 1–4 PNG, JPEG, or WebP screenshots. Images are compressed in the browser to a combined maximum of 4 MB, then sent to an OpenAI-compatible vision endpoint from the server. The UI records the selected instrument and timeframe as user-provided metadata. Supabase stores only the text description and metadata; image bytes are not persisted. The output is limited to educational visual description and alternative ways to read the visible chart; it does not provide trading bias, entry/exit levels, executable scenarios, stops, targets, or risk/reward recommendations. The daily limit is 10 analysis requests per owner, enforced atomically in Supabase.
+
+Apply migrations `0002_login_limits_and_screenshot_analyses.sql` and `0003_atomic_limits_and_multi_screenshot_analysis.sql` in the Supabase SQL Editor. Migration 0003 replaces the login check-then-record flow with atomic attempt reservation and adds the atomic daily screenshot quota. Login allows up to five attempts per IP in a 15-minute window, then locks for 15 minutes after a failed fifth attempt.
+
 ## Next engineering milestones
 
 1. Add Supabase Auth and Postgres schema.

@@ -1,22 +1,32 @@
 "use client";
 
 import { useState } from "react";
+import TradeJournal from "./components/TradeJournal";
+import Playbook from "./components/Playbook";
+import TopDownAnalysis from "./components/TopDownAnalysis";
+import MarketProfile from "./components/MarketProfile";
+import EdgeDatabase from "./components/EdgeDatabase";
+import ScreenshotAnalysis from "./components/ScreenshotAnalysis";
 import {
-  Activity, BarChart3, BookOpen, BrainCircuit, Cable, CandlestickChart,
+  Activity, BarChart3, BookOpen, BrainCircuit, Cable, CandlestickChart, FileImage,
   ChevronDown, CircleHelp, Database, LayoutDashboard, Menu, Newspaper,
   Plug, Settings, ShieldCheck, SlidersHorizontal, Sparkles, Wallet,
-  Languages, Search, Bell, Plus, ExternalLink, CheckCircle2, Circle,
+  Languages, Search, Bell, Plus, ExternalLink, CheckCircle2, Circle, LogOut,
   ArrowUpRight, ArrowDownRight, PanelLeftClose
 } from "lucide-react";
 
-type Tab = "overview" | "ai" | "mcp" | "data" | "journal" | "playbook" | "settings";
+type Tab = "overview" | "ai" | "mcp" | "data" | "topdown" | "journal" | "playbook" | "marketprofile" | "edge" | "screenshots" | "settings";
 const nav: { id: Tab; label: string; icon: any }[] = [
   { id: "overview", label: "Обзор рынка", icon: LayoutDashboard },
   { id: "ai", label: "AI Hub", icon: BrainCircuit },
   { id: "mcp", label: "MCP Hub", icon: Cable },
   { id: "data", label: "Поставщики данных", icon: Database },
+  { id: "topdown", label: "Top-Down Analysis", icon: BarChart3 },
   { id: "journal", label: "Trade Journal", icon: BookOpen },
   { id: "playbook", label: "ICT / CRT Playbook", icon: CandlestickChart },
+  { id: "marketprofile", label: "TPO / Order Flow", icon: Activity },
+  { id: "edge", label: "Edge Database", icon: Database },
+  { id: "screenshots", label: "Анализ скриншотов", icon: FileImage },
   { id: "settings", label: "Настройки", icon: Settings }
 ];
 
@@ -34,7 +44,8 @@ function Header({ title }: { title: string }) {
       <div className="market-pill"><span className="live-dot"/> Режим демонстрации</div>
       <button className="icon-btn" aria-label="Поиск"><Search size={17}/></button>
       <button className="icon-btn" aria-label="Уведомления"><Bell size={17}/></button>
-      <div className="avatar">TD</div>
+      <button className="icon-btn" aria-label="Выйти" title="Выйти" onClick={async()=>{await fetch("/api/auth/logout",{method:"POST"});window.location.assign("/login");}}><LogOut size={17}/></button>
+      <div className="avatar">ME</div>
     </div>
   </header>;
 }
@@ -136,7 +147,7 @@ export default function Home() {
       <div className="sidebar-bottom"><div className="plan-card"><div className="plan-icon"><Wallet size={16}/></div><b>Ваше пространство</b><span>Локальный прототип</span><div className="plan-line"/></div><button className="nav-item"><Languages size={17}/><span>Русский / Українська</span><ChevronDown size={14}/></button><div className="user-row"><div className="avatar">TD</div><div><b>Trader</b><span>Личный кабинет</span></div><Settings size={16}/></div></div>
     </aside>
     <main className="main-area"><Header title={title}/><button className="mobile-menu" onClick={()=>setMobileOpen(!mobileOpen)}><Menu size={19}/></button><div className="page-content">
-      {tab==="overview"?<Overview/>:tab==="ai"?<AIHub/>:tab==="mcp"?<MCPHub/>:tab==="data"?<DataHub/>:tab==="journal"?<Placeholder title="Trade Journal" desc="Журнал сделок, наблюдений и разборов."/>:tab==="playbook"?<Placeholder title="ICT / CRT Playbook" desc="Библиотека торговых моделей и правил анализа."/>:<Placeholder title="Настройки" desc="Язык, профиль, безопасность и параметры платформы."/>}
+      {tab==="overview"?<Overview/>:tab==="ai"?<AIHub/>:tab==="mcp"?<MCPHub/>:tab==="data"?<DataHub/>:tab==="topdown"?<TopDownAnalysis/>:tab==="journal"?<TradeJournal/>:tab==="playbook"?<Playbook/>:tab==="marketprofile"?<MarketProfile/>:tab==="edge"?<EdgeDatabase/>:tab==="screenshots"?<ScreenshotAnalysis/>:<Placeholder title="Настройки" desc="Язык, профиль, безопасность и параметры платформы."/>}
       <footer>TRADING DESK <span>•</span> Prototype 0.1.0 <span>•</span> Реальные данные не подключены</footer>
     </div></main>
   </div>;

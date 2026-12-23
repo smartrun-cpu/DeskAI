@@ -1,0 +1,129 @@
+"use client";
+
+import { FormEvent, useEffect, useRef, useState } from "react";
+import { FileImage, History, LoaderCircle, Upload, X } from "lucide-react";
+
+type Analysis = {
+  id: string; screenshot_name: string; mime_type: string; model_name: string;
+  instrument: string; timeframe: string; screenshot_count: number;
+  analysis_text: string; created_at: string;
+};
+
+const MAX_TOTAL_BYTES = 4 * 1024 * 1024;
+
+async function compressImage(file: File, targetBytes: number): Promise<File> {
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(1, 2200 / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+  canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+  const context = canvas.getContext("2d");
+  if (!context) throw new Error("Браузер не смог обработать изображение.");
+  context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close();
+
+  let blob: Blob | null = null;
+  for (const quality of [0.9, 0.84, 0.78, 0.7, 0.62, 0.54]) {
+    blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/webp", quality));
+    if (blob && blob.size <= targetBytes) break;
+  }
+  if (!blob) throw new Error("Не удалось сжать изображение.");
+  if (blob.size > targetBytes) {
+    const smaller = document.createElement("canvas");
+    smaller.width = Math.max(1, Math.round(canvas.width * 0.75));
+    smaller.height = Math.max(1, Math.round(canvas.height * 0.75));
+    const smallerContext = smaller.getContext("2d");
+    if (!smallerContext) throw new Error("Не удалось уменьшить изображение.");
+    smallerContext.drawImage(canvas, 0, 0, smaller.width, smaller.height);
+    blob = await new Promise((resolve) => smaller.toBlob(resolve, "image/webp", 0.5));
+  }
+  if (!blob || blob.size > targetBytes) throw new Error("Изображение слишком большое даже после сжатия.");
+  return new File([blob], file.name.replace(/\.[^.]+$/, "") + ".webp", { type: "image/webp" });
+}
+
+export default function ScreenshotAnalysis() {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [files, setFiles] = useState<File[]>([]);
+  const [instrument, setInstrument] = useState("DAX40");
+  const [timeframe, setTimeframe] = useState("15m");
+  const [items, setItems] = useState<Analysis[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [latest, setLatest] = useState<Analysis | null>(null);
+
+  useEffect(() => {
+    fetch("/api/ai/screenshot-analysis")
+      .then(async (response) => {
+        if (!response.ok) throw new Error("Не удалось загрузить историю.");
+        const data = await response.json();
+        setItems(Array.isArray(data.items) ? data.items : []);
+      })
+      .catch(() => setError("История анализа пока недоступна."));
+  }, []);
+
+  function chooseFiles(selected: FileList | null) {
+    const next = Array.from(selected || []);
+    if (next.length > 4) { setError("Можно выбрать не больше 4 скриншотов."); return; }
+    setError("");
+    setFiles(next);
+  }
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (files.length < 1 || files.length > 4 || busy) return;
+    setBusy(true); setError(""); setLatest(null);
+    try {
+      const compressed: File[] = [];
+      const targetPerImage = Math.floor(MAX_TOTAL_BYTES / files.length);
+      for (const file of files) compressed.push(await compressImage(file, targetPerImage));
+      if (compressed.reduce((sum, file) => sum + file.size, 0) > MAX_TOTAL_BYTES) {
+        throw new Error("После сжатия общий размер всё ещё превышает 4 МБ.");
+      }
+      const body = new FormData();
+      compressed.forEach((file) => body.append("screenshots", file));
+      body.set("instrument", instrument);
+      body.set("timeframe", timeframe);
+      const response = await fetch("/api/ai/screenshot-analysis", { method: "POST", body });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Не удалось выполнить анализ.");
+      setLatest(data.item);
+      setItems((current) => [data.item, ...current.filter((item) => item.id !== data.item.id)].slice(0, 20));
+      setFiles([]);
+      if (inputRef.current) inputRef.current.value = "";
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Произошла ошибка.");
+    } finally { setBusy(false); }
+  }
+
+  return (
+    <>
+      <div className="page-heading"><div><div className="eyebrow">AI VISUAL REVIEW</div><h1>Анализ скриншотов</h1><p>Учебное сопоставление до четырёх изображений с сохранением результата в Supabase.</p></div></div>
+      <div className="notice"><FileImage size={18}/><div><b>Приватность и ограничения</b><span>Изображения сжимаются в браузере и передаются AI-провайдеру с серверной стороны. В Supabase сохраняются только текст разбора и метаданные. Лимит: 10 запросов в день. Это учебное описание, не торговый сигнал.</span></div></div>
+      <section className="panel form-panel">
+        <h2>Новый разбор</h2>
+        <form onSubmit={submit}>
+          <div className="screenshot-fields">
+            <label>Инструмент<select value={instrument} onChange={(event) => setInstrument(event.target.value)}>
+              <option value="DAX40">DAX 40</option><option value="NASDAQ100">NASDAQ 100</option><option value="SP500">S&amp;P 500</option><option value="GOLD">Gold</option><option value="EURUSD">EUR/USD</option><option value="BTCUSD">BTC/USD</option><option value="OTHER">Другой / не уверен</option>
+            </select></label>
+            <label>Таймфрейм<select value={timeframe} onChange={(event) => setTimeframe(event.target.value)}>
+              <option value="1m">1m</option><option value="5m">5m</option><option value="15m">15m</option><option value="30m">30m</option><option value="1h">1H</option><option value="4h">4H</option><option value="1d">1D</option><option value="1w">1W</option><option value="unknown">Неизвестен</option>
+            </select></label>
+          </div>
+          <label className="screenshot-drop"><Upload size={20}/><span>{files.length ? `Выбрано скриншотов: ${files.length}` : "Выбери от 1 до 4 скриншотов"}</span><small>PNG, JPEG или WebP. Сжатие в браузере, общий размер до 4 МБ.</small>
+            <input ref={inputRef} type="file" multiple accept="image/png,image/jpeg,image/webp" onChange={(event) => chooseFiles(event.target.files)} />
+          </label>
+          {files.length > 0 && <div className="screenshot-selected">{files.map((file, index) => <div key={file.name + index}><span>{file.name}</span><button type="button" aria-label="Удалить файл" onClick={() => setFiles((current) => current.filter((_, i) => i !== index))}><X size={14}/></button></div>)}</div>}
+          <div className="form-actions"><button className="primary" type="submit" disabled={files.length === 0 || busy}>{busy ? <><LoaderCircle size={16} className="spin"/> Сжатие и анализ...</> : <><FileImage size={16}/> Разобрать изображения</>}</button></div>
+        </form>
+        {error && <p role="alert" className="screenshot-error">{error}</p>}
+      </section>
+      {latest && <section className="panel screenshot-result"><div className="panel-head"><div><h2>Результат</h2><p>{latest.screenshot_name} · {latest.instrument} · {latest.timeframe} · {latest.model_name}</p></div><span className="status-pill">Сохранено</span></div><pre>{latest.analysis_text}</pre></section>}
+      <section className="panel">
+        <div className="panel-head"><div><h2>История</h2><p>Последние 20 сохранённых разборов</p></div><History size={17} className="muted"/></div>
+        {items.length === 0 ? <div className="empty-state"><History size={24}/><b>Сохранённых разборов пока нет</b><span>После анализа результат появится здесь.</span></div> :
+          <div className="screenshot-history">{items.map((item) => <article key={item.id}><div><b>{item.screenshot_name}</b><small>{item.instrument} · {item.timeframe} · {item.screenshot_count} изображ. · {new Date(item.created_at).toLocaleString("ru-RU")}</small></div><details><summary>Показать разбор</summary><pre>{item.analysis_text}</pre></details></article>)}</div>}
+      </section>
+    </>
+  );
+}
