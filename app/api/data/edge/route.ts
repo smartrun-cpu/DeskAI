@@ -20,10 +20,10 @@ function validItem(value: unknown): value is EdgeInput {
   const item = value as Record<string, unknown>;
   return typeof item.id === "string" && /^[0-9a-f-]{36}$/i.test(item.id) &&
     typeof item.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(item.date) &&
-    typeof item.instrument === "string" && item.instrument.length > 0 && item.instrument.length <= 40 &&
-    typeof item.setup === "string" && item.setup.length > 0 && item.setup.length <= 160 &&
+    typeof item.instrument === "string" && item.instrument.length <= 40 &&
+    typeof item.setup === "string" && item.setup.length <= 160 &&
     typeof (item.context ?? "") === "string" && String(item.context ?? "").length <= 10000 &&
-    typeof item.condition === "string" && item.condition.length > 0 && item.condition.length <= 10000 &&
+    typeof item.condition === "string" && item.condition.length <= 10000 &&
     typeof item.outcome === "string" && item.outcome.length > 0 && item.outcome.length <= 80 &&
     typeof (item.notes ?? "") === "string" && String(item.notes ?? "").length <= 10000 &&\n    (!item.customFields || (typeof item.customFields === "object" && !Array.isArray(item.customFields) && JSON.stringify(item.customFields).length <= 20000));
 }
