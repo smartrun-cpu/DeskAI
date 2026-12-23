@@ -33,7 +33,7 @@ function mapRow(row: Record<string, unknown>) {
   return {
     id: row.id, date: row.observation_date, instrument: row.instrument,
     setup: row.setup, context: row.market_context, condition: row.condition_text,
-    outcome: row.outcome, notes: row.notes
+    outcome: row.outcome, notes: row.notes, customFields: row.custom_fields || {}
   };
 }
 
@@ -61,7 +61,8 @@ export async function POST(request: NextRequest) {
       body: JSON.stringify([{
         user_id: DESKAI_OWNER_ID, id: item.id, observation_date: item.date, instrument: item.instrument,
         setup: item.setup, market_context: item.context || "",
-        condition_text: item.condition, outcome: item.outcome, notes: item.notes || ""
+        condition_text: item.condition, outcome: item.outcome, notes: item.notes || "",
+        custom_fields: item.customFields || {}
       }])
     });
     return NextResponse.json({ item: rows[0] ? mapRow(rows[0]) : item });
