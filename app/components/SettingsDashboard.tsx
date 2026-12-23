@@ -180,7 +180,7 @@ export default function SettingsDashboard() {
     <section className="panel settings-section">
       <h2>Подключения и версия</h2>
       <p>Ключи и секреты не отображаются. Статус «подключён» допустим только после успешной проверки доступа.</p>
-      <p>Контакт поддержки: <a href="mailto:support@deskai.app">support@deskai.app</a>. Если адрес ещё не подтверждён владельцем проекта, используй копирование диагностики для обращения через канал сопровождения.</p>
+      <p>Поддержка проекта: <a href="https://github.com/smartrun-cpu/DeskAI/issues" target="_blank" rel="noreferrer">сообщить о проблеме в GitHub Issues</a>. Перед отправкой не прикладывай ключи, пароли и приватные данные.</p>
       <p>Версия интерфейса: 0.2.0</p>
     </section>
 
