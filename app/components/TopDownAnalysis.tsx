@@ -80,7 +80,7 @@ export default function TopDownAnalysis() {
   }
 
   async function saveAnalysis() {
-    const hasContent = frames.some((frame) => frame.bias || frame.structure || frame.levels || frame.notes) || summary.trim();
+    const hasContent = frames.some((frame) => frame.bias || frame.structure || frame.levels || frame.notes || Object.values(frame.customFields||{}).some(Boolean)) || summary.trim();
     if (!hasContent) {
       setMessage("Добавь хотя бы одно наблюдение перед сохранением.");
       return;
@@ -117,7 +117,7 @@ export default function TopDownAnalysis() {
 
   function resetForm() {
     setTitle("Разбор рынка");
-    setFrames(defaults.map((frame) => ({ ...frame })));
+    setFrames(workspaceConfig.timeframes.filter(x=>x.visible).sort((a,b)=>a.order-b.order).map(x=>({timeframe:x.label,bias:"",structure:"",levels:"",notes:""})));
     setSummary("");
     setMessage("");
   }
