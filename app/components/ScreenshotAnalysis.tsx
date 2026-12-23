@@ -133,7 +133,7 @@ export default function ScreenshotAnalysis() {
         {items.length === 0 ? <div className="empty-state"><History size={24}/><b>Сохранённых разборов пока нет</b><span>После анализа результат появится здесь.</span></div> :
           <div className="screenshot-history">{items.map((item) => <article key={item.id}><div><b>{item.screenshot_name}</b><small>{item.instrument} · {item.timeframe} · {item.screenshot_count} изображ. · {formatSiteDateTime(item.created_at)}</small></div><details><summary>Показать разбор</summary><pre>{item.analysis_text}</pre></details></article>)}</div>}
       </section>
-      {showCustomizer&&<WorkspaceCustomizer scope="topdown" onClose={()=>setShowCustomizer(false)}/>}
+      {showCustomizer&&<WorkspaceCustomizer scope="screenshots" onClose={()=>setShowCustomizer(false)}/>}
     </>
   );
 }
