@@ -60,37 +60,35 @@ function Stat({ label, value, change, positive }: { label: string; value: string
   </div>;
 }
 
-function Overview() {
+function Overview({config}:{config:ReturnType<typeof mergeWorkspaceConfig>}) {
+  const [showCustomizer,setShowCustomizer]=useState(false);
+  const item=(id:string)=>config.overviewBlocks.find(x=>x.id===id);
+  const visible=(id:string)=>item(id)?.visible!==false;
+  const order=(id:string)=>item(id)?.order??0;
+  const label=(id:string,fallback:string)=>item(id)?.label||fallback;
   return <>
-    <div className="page-heading"><div><div className="eyebrow">WORKSPACE</div><h1>Обзор рынка</h1><p>Единое пространство для анализа и наблюдений.</p></div><button className="secondary"><SlidersHorizontal size={16}/> Настроить обзор</button></div>
+    <div className="page-heading"><div><div className="eyebrow">WORKSPACE</div><h1>Обзор рынка</h1><p>Единое пространство для анализа и наблюдений.</p></div><button className="secondary" onClick={()=>setShowCustomizer(true)}><SlidersHorizontal size={16}/> Настроить обзор</button></div>
     <div className="notice"><ShieldCheck size={18}/><div><b>Демонстрационный режим</b><span>Показатели ниже тестовые. Реальные котировки появятся после настройки поставщика данных.</span></div></div>
-    <div className="stats-grid">
-      <Stat label="S&P 500" value="—" change="Источник не подключён"/>
-      <Stat label="NASDAQ 100" value="—" change="Источник не подключён"/>
-      <Stat label="DAX 40" value="—" change="Источник не подключён"/>
-      <Stat label="GOLD" value="—" change="Источник не подключён"/>
-    </div>
-    <div className="content-grid">
-      <section className="panel chart-panel">
-        <div className="panel-head"><div><h2>Market workspace</h2><p>График и рабочие инструменты</p></div><button className="tag-btn">TradingView <ExternalLink size={13}/></button></div>
-        <div className="chart-placeholder"><div className="chart-watermark"><CandlestickChart size={32}/><b>График будет подключён здесь</b><span>TradingView Widget или собственный Datafeed</span></div>
-          <div className="chart-grid-lines"><i/><i/><i/><i/></div>
-        </div>
+    <div className="overview-layout">
+      {visible("marketStats")&&<div className="overview-block" style={{order:order("marketStats")}}><div className="section-title"><h2>{label("marketStats","Рыночные показатели")}</h2></div><div className="stats-grid">
+        <Stat label="S&P 500" value="—" change="Источник не подключён"/><Stat label="NASDAQ 100" value="—" change="Источник не подключён"/><Stat label="DAX 40" value="—" change="Источник не подключён"/><Stat label="GOLD" value="—" change="Источник не подключён"/>
+      </div></div>}
+      {visible("chart")&&<section className="panel overview-block" style={{order:order("chart")}}>
+        <div className="panel-head"><div><h2>{label("chart","Market workspace")}</h2><p>График и рабочие инструменты</p></div><button className="tag-btn">TradingView <ExternalLink size={13}/></button></div>
+        <div className="chart-placeholder"><div className="chart-watermark"><CandlestickChart size={32}/><b>График будет подключён здесь</b><span>TradingView Widget или собственный Datafeed</span></div><div className="chart-grid-lines"><i/><i/><i/><i/></div></div>
         <div className="chart-foot"><span>Источник данных: не выбран</span><span>Таймфрейм: 1H</span><span>Инструмент: выбрать</span></div>
-      </section>
-      <section className="panel">
-        <div className="panel-head"><div><h2>Подключения</h2><p>Состояние интеграций</p></div><Plug size={17} className="muted"/></div>
-        {["AI Provider","MCP Server","Market Data","TradingView"].map((x,i)=><div className="connection-row" key={x}><div className="connection-icon"><Cable size={16}/></div><div className="connection-text"><b>{x}</b><span>{i===0?"Модель не выбрана":i===1?"Серверы не добавлены":i===2?"Поставщик не выбран":"Ожидает настройки"}</span></div><span className="status-dot"/> </div>)}
+      </section>}
+      {visible("connections")&&<section className="panel overview-block" style={{order:order("connections")}}>
+        <div className="panel-head"><div><h2>{label("connections","Подключения")}</h2><p>Состояние интеграций</p></div><Plug size={17} className="muted"/></div>
+        {["AI Provider","MCP Server","Market Data","TradingView"].map((x,i)=><div className="connection-row" key={x}><div className="connection-icon"><Cable size={16}/></div><div className="connection-text"><b>{x}</b><span>{i===0?"Модель не выбрана":i===1?"Серверы не добавлены":i===2?"Поставщик не выбран":"Ожидает настройки"}</span></div><span className="status-dot"/></div>)}
         <button className="text-button">Управлять подключениями <ArrowUpRight size={14}/></button>
-      </section>
+      </section>}
+      {visible("aiAnalysis")&&<section className="panel overview-block" style={{order:order("aiAnalysis")}}><div className="panel-head"><div><h2>{label("aiAnalysis","AI Analysis")}</h2><p>Аналитика по запросу</p></div><Sparkles size={17} className="muted"/></div><div className="empty-state"><BrainCircuit size={25}/><b>AI-модель пока не подключена</b><span>Добавьте провайдера в AI Hub, чтобы включить анализ.</span></div></section>}
+      {visible("observations")&&<section className="panel overview-block" style={{order:order("observations")}}><div className="panel-head"><div><h2>{label("observations","Последние наблюдения")}</h2><p>Ваш журнал рынка</p></div><BookOpen size={17} className="muted"/></div><div className="empty-state"><BookOpen size={25}/><b>Записей пока нет</b><span>Сохраняйте сценарии и результаты анализа в журнал.</span></div></section>}
     </div>
-    <div className="content-grid lower">
-      <section className="panel"><div className="panel-head"><div><h2>AI Analysis</h2><p>Аналитика по запросу</p></div><Sparkles size={17} className="muted"/></div><div className="empty-state"><BrainCircuit size={25}/><b>AI-модель пока не подключена</b><span>Добавьте провайдера в AI Hub, чтобы включить анализ.</span></div></section>
-      <section className="panel"><div className="panel-head"><div><h2>Последние наблюдения</h2><p>Ваш журнал рынка</p></div><BookOpen size={17} className="muted"/></div><div className="empty-state"><BookOpen size={25}/><b>Записей пока нет</b><span>Сохраняйте сценарии и результаты анализа в журнал.</span></div></section>
-    </div>
+    {showCustomizer&&<WorkspaceCustomizer scope="layout" onClose={()=>setShowCustomizer(false)}/>}
   </>;
 }
-
 function AIHub() {
   const [providers, setProviders] = useState(initialProviders);
   const [showForm, setShowForm] = useState(false);
@@ -151,7 +149,7 @@ export default function Home() {
       <div className="sidebar-bottom"><div className="plan-card"><div className="plan-icon"><Wallet size={16}/></div><b>Ваше пространство</b><span>Локальный прототип</span><div className="plan-line"/></div><button className="nav-item"><Languages size={17}/><span>Русский / Українська</span><ChevronDown size={14}/></button><div className="user-row"><div className="avatar">TD</div><div><b>Trader</b><span>Личный кабинет</span></div><Settings size={16}/></div></div>
     </aside>
     <main className="main-area"><Header title={title}/><button className="mobile-menu" onClick={()=>setMobileOpen(!mobileOpen)}><Menu size={19}/></button><div className="page-content">
-      {tab==="overview"?<Overview/>:tab==="ai"?<AIHub/>:tab==="mcp"?<MCPHub/>:tab==="data"?<DataHub/>:tab==="topdown"?<TopDownAnalysis/>:tab==="journal"?<TradeJournal/>:tab==="playbook"?<Playbook/>:tab==="marketprofile"?<MarketProfile/>:tab==="edge"?<EdgeDatabase/>:tab==="screenshots"?<ScreenshotAnalysis/>:tab==="settings"?<WorkspaceCustomizer scope="all"/>:<Placeholder title={title} desc="Пользовательский раздел рабочего пространства."/>}
+      {tab==="overview"?<Overview config={workspaceConfig}/>:tab==="ai"?<AIHub/>:tab==="mcp"?<MCPHub/>:tab==="data"?<DataHub/>:tab==="topdown"?<TopDownAnalysis/>:tab==="journal"?<TradeJournal/>:tab==="playbook"?<Playbook/>:tab==="marketprofile"?<MarketProfile/>:tab==="edge"?<EdgeDatabase/>:tab==="screenshots"?<ScreenshotAnalysis/>:tab==="settings"?<WorkspaceCustomizer scope="all"/>:<Placeholder title={title} desc="Пользовательский раздел рабочего пространства."/>}
       <footer>TRADING DESK <span>•</span> Prototype 0.1.0 <span>•</span> Реальные данные не подключены</footer>
     </div></main>
   </div>;
