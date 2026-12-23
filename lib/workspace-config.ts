@@ -59,7 +59,7 @@ export function mergeWorkspaceConfig(value: unknown): WorkspaceConfig {
   const catalogSource = savedCatalog || [...DEFAULT_WORKSPACE_CONFIG.instrumentCatalog, ...Array.from(new Set(legacyInstrumentValues)).map((label,index)=>({id:`legacy-${label.toLowerCase().replace(/[^a-z0-9]+/g,"-")}-${index}`,label,visible:true,order:100+index}))];
   const catalogById = new Map<string,ConfigItem>();
   const catalogLabels = new Set<string>();
-  catalogSource.filter(x=>x&&typeof x.id==="string"&&typeof x.label==="string").forEach(x=>{const normalized=x.label.trim().toLowerCase();if(!normalized||catalogLabels.has(normalized))return;catalogLabels.add(normalized);catalogById.set(x.id,{visible:true,order:catalogById.size,...x,label:x.label.trim()});});
+  catalogSource.filter(x=>x&&typeof x.id==="string"&&typeof x.label==="string").forEach(x=>{const normalized=x.label.trim().toLowerCase();if(!normalized||catalogLabels.has(normalized))return;catalogLabels.add(normalized);const fallbackOrder=catalogById.size;catalogById.set(x.id,{...x,visible:x.visible!==false,order:Number.isFinite(x.order)?x.order:fallbackOrder,label:x.label.trim()});});
   const instrumentCatalog = Array.from(catalogById.values()).sort((a,b)=>(a.order??0)-(b.order??0)).map((x,index)=>({...x,order:index}));
   return {
     instrumentCatalog,
