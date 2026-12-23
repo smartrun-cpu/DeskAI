@@ -21,7 +21,7 @@ export async function POST(request:NextRequest){
  if(!hasValidDeskAISession(request)) return NextResponse.json({error:"Unauthorized"},{status:401});
  if(!isSameOriginMutation(request)) return NextResponse.json({error:"Invalid origin"},{status:403});
  const apiKey=process.env.AI_API_KEY,baseUrl=(process.env.AI_BASE_URL||"https://api.openai.com/v1").replace(/\/+$/,""),model=process.env.AI_MODEL||"gpt-4o-mini";
- const base=(process.env.SUPABASE_URL||"").replace(/\/+$/,""),serviceKey=process.env.SUPABASE_SERVICE_ROLE_KEY||"";
+ const base=(process.env.SUPABASE_URL||"").replace(/\/+$/,""),serviceKey=process.env.SUPABASE_SERVICE_ROLE_KEY||"",authSecret=process.env.DESKAI_AUTH_SECRET||"";
  if(!apiKey||!base||!serviceKey||!authSecret) return NextResponse.json({error:"Не настроены AI API, Supabase или DESKAI_AUTH_SECRET."},{status:503});
  const form=await request.formData().catch(()=>null);if(!form)return NextResponse.json({error:"Некорректная форма."},{status:400});
  const screenshot=form.get("screenshot"),strategyId=String(form.get("strategyId")||""),instrument=String(form.get("instrument")||""),timeframe=String(form.get("timeframe")||"");
