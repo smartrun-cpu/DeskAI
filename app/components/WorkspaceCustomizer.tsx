@@ -28,7 +28,7 @@ export default function WorkspaceCustomizer({scope="all",onClose}:{scope?:Scope;
   const [message,setMessage] = useState("");
   const [newValue,setNewValue] = useState<Record<string,string>>({});
   const visibleSections = useMemo(()=>sections.filter(s=>scope==="all"||s.scope===scope||(s.key==="timeframes"&&(scope==="screenshots"||scope==="msnr"))),[scope]);
-  const listGroups = scope==="all" ? ["instruments","setups","outcomes"] as const : scope==="journal"||scope==="edge" ? ["instruments","setups","outcomes"] as const : scope==="screenshots"||scope==="msnr" ? ["instruments"] as const : [] as const;
+  const listGroups = scope==="all" ? ["journal.instruments","journal.setups","edge.instruments","edge.setups","edge.outcomes","screenshots.instruments","msnr.instruments","strategies.instruments"] : scope==="journal" ? ["journal.instruments","journal.setups"] : scope==="edge" ? ["edge.instruments","edge.setups","edge.outcomes"] : scope==="screenshots" ? ["screenshots.instruments"] : scope==="msnr" ? ["msnr.instruments"] : scope==="strategies" ? ["strategies.instruments"] : [];
 
   useEffect(()=>{
     let active=true;
@@ -70,9 +70,9 @@ export default function WorkspaceCustomizer({scope="all",onClose}:{scope?:Scope;
     setConfig(current=>{
       const next=clone(current);
       if(scope==="all") return clone(DEFAULT_WORKSPACE_CONFIG);
-      if(scope==="journal"){next.journalFields=clone(DEFAULT_WORKSPACE_CONFIG.journalFields);next.lists={...next.lists,instruments:[...DEFAULT_WORKSPACE_CONFIG.lists.instruments],setups:[...DEFAULT_WORKSPACE_CONFIG.lists.setups]};}
-      if(scope==="edge"){next.edgeFields=clone(DEFAULT_WORKSPACE_CONFIG.edgeFields);next.lists={...next.lists,instruments:[...DEFAULT_WORKSPACE_CONFIG.lists.instruments],setups:[...DEFAULT_WORKSPACE_CONFIG.lists.setups],outcomes:[...DEFAULT_WORKSPACE_CONFIG.lists.outcomes]};}
-      if(scope==="topdown"||scope==="screenshots"||scope==="msnr"){next.timeframes=clone(DEFAULT_WORKSPACE_CONFIG.timeframes);if(scope==="topdown")next.topdownFields=clone(DEFAULT_WORKSPACE_CONFIG.topdownFields);if(scope==="screenshots"||scope==="msnr")next.lists={...next.lists,instruments:[...DEFAULT_WORKSPACE_CONFIG.lists.instruments]};}
+      if(scope==="journal"){next.journalFields=clone(DEFAULT_WORKSPACE_CONFIG.journalFields);next.listsByBlock={...next.listsByBlock,journal:clone(DEFAULT_WORKSPACE_CONFIG.listsByBlock.journal)};}
+      if(scope==="edge"){next.edgeFields=clone(DEFAULT_WORKSPACE_CONFIG.edgeFields);next.listsByBlock={...next.listsByBlock,edge:clone(DEFAULT_WORKSPACE_CONFIG.listsByBlock.edge)};}
+      if(scope==="topdown"||scope==="screenshots"||scope==="msnr"){next.timeframes=clone(DEFAULT_WORKSPACE_CONFIG.timeframes);if(scope==="topdown")next.topdownFields=clone(DEFAULT_WORKSPACE_CONFIG.topdownFields);if(scope==="screenshots")next.listsByBlock={...next.listsByBlock,screenshots:clone(DEFAULT_WORKSPACE_CONFIG.listsByBlock.screenshots)};if(scope==="msnr")next.listsByBlock={...next.listsByBlock,msnr:clone(DEFAULT_WORKSPACE_CONFIG.listsByBlock.msnr)};}
       if(scope==="layout") next.menuItems=clone(DEFAULT_WORKSPACE_CONFIG.menuItems);
       if(scope==="overview") next.overviewBlocks=clone(DEFAULT_WORKSPACE_CONFIG.overviewBlocks);
       return next;
@@ -90,9 +90,12 @@ export default function WorkspaceCustomizer({scope="all",onClose}:{scope?:Scope;
     } catch(error) { setMessage(error instanceof Error?error.message:"Ошибка сохранения."); }
     finally { setSaving(false); }
   }
-  function updateList(key:"instruments"|"setups"|"outcomes",next:string[]) {
-    setConfig(current=>({...current,lists:{...current.lists,[key]:next}}));
+  function updateList(key:string,next:string[]) {
+    const [block,list]=key.split(".") as [keyof WorkspaceConfig["listsByBlock"],"instruments"|"setups"|"outcomes"];
+    setConfig(current=>({...current,listsByBlock:{...current.listsByBlock,[block]:{...current.listsByBlock[block],[list]:next}}}));
   }
+  function getList(key:string){const [block,list]=key.split(".") as [keyof WorkspaceConfig["listsByBlock"],"instruments"|"setups"|"outcomes"];return config.listsByBlock[block][list];}
+  function listTitle(key:string){const list=key.split(".")[1];return t(list==="instruments"?"Инструменты":list==="setups"?"Сетапы":"Исходы");}
   const content=<div className="workspace-customizer">
     <div className="workspace-customizer-head"><div><span className="eyebrow">WORKSPACE SETTINGS</span><h2>{t("Настройка блоков")}</h2><p>Изменения сохраняются в общем профиле Supabase.</p></div>{onClose&&<button className="icon-btn" onClick={onClose} aria-label="Закрыть"><X size={18}/></button>}</div>
     {!ready?<div className="empty-state">Загрузка настроек...</div>:<>
@@ -114,7 +117,7 @@ export default function WorkspaceCustomizer({scope="all",onClose}:{scope?:Scope;
         <div className="customizer-add"><input value={newValue[section.key]||""} onChange={e=>setNewValue(current=>({...current,[section.key]:e.target.value}))} placeholder={section.key==="timeframes"?"Например, M5": "Добавить своё поле или блок"}/><button className="secondary small" onClick={()=>addItem(section.key)} disabled={!(newValue[section.key]||"").trim()}><Plus size={14}/> {t("Добавить")}</button></div>
       </section>)}
       {listGroups.length>0&&<section className="customizer-section"><div className="customizer-section-title"><h3>{t("Списки значений")}</h3><span>Настройки только выбранного блока</span></div>
-        {listGroups.map(key=><div className="customizer-list" key={key}><b>{t(key==="instruments"?"Инструменты":key==="setups"?"Сетапы":"Исходы")}</b><div>{config.lists[key].map((value,index)=><span className="customizer-chip" key={key+index}><input value={value} onChange={e=>updateList(key,config.lists[key].map((item,i)=>i===index?e.target.value:item))}/><button onClick={()=>updateList(key,config.lists[key].filter((_,i)=>i!==index))} aria-label="Удалить значение">×</button></span>)}</div><div className="customizer-add"><input value={newValue[key]||""} onChange={e=>setNewValue(current=>({...current,[key]:e.target.value}))} placeholder="Новое значение"/><button className="secondary small" onClick={()=>{const value=(newValue[key]||"").trim();if(value&&!config.lists[key].includes(value))updateList(key,[...config.lists[key],value]);setNewValue(current=>({...current,[key]:""}));}}><Plus size={14}/> Добавить</button></div></div>)}
+        {listGroups.map(key=>{const values=getList(key);return <div className="customizer-list" key={key}><b>{listTitle(key)}</b><div>{values.map((value,index)=><span className="customizer-chip" key={key+index}><input value={value} onChange={e=>updateList(key,values.map((item,i)=>i===index?e.target.value:item))}/><button onClick={()=>updateList(key,values.filter((_,i)=>i!==index))} aria-label="Удалить значение">×</button></span>)}</div><div className="customizer-add"><input value={newValue[key]||""} onChange={e=>setNewValue(current=>({...current,[key]:e.target.value}))} placeholder="Новое значение"/><button className="secondary small" onClick={()=>{const value=(newValue[key]||"").trim();if(value&&!values.includes(value))updateList(key,[...values,value]);setNewValue(current=>({...current,[key]:""}));}}><Plus size={14}/> {t("Добавить")}</button></div></div>;})}
       </section>}
       <div className="customizer-footer"><button className="secondary" onClick={reset}><RotateCcw size={14}/> {t("По умолчанию")}</button><button className="primary" onClick={save} disabled={saving}><Save size={14}/>{saving?"Сохраняю...":"Сохранить"}</button></div>
     </>}
