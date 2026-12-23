@@ -53,10 +53,11 @@ export default function ScreenshotAnalysis() {
   const [error, setError] = useState("");
   const [latest, setLatest] = useState<Analysis | null>(null);
   const [timeframes,setTimeframes]=useState(["MN","W1","D1","H4","H1","M15"]);
+  const [instruments,setInstruments]=useState(["DAX40","NASDAQ100","SP500","GOLD","EURUSD","BTCUSD"]);
   const [showCustomizer,setShowCustomizer]=useState(false);
 
   useEffect(() => {
-    fetch("/api/data/settings",{cache:"no-store"}).then(async r=>{if(!r.ok)throw new Error("settings");return r.json();}).then(data=>{const row=(data.settings||[]).find((x:{setting_key:string})=>x.setting_key==="workspace_customization");const config=mergeWorkspaceConfig(row?.setting_value);const list=config.timeframes.filter(x=>x.visible).sort((a,b)=>a.order-b.order).map(x=>x.label);if(list.length){setTimeframes(list);setTimeframe(list[0]);}}).catch(()=>{});
+    fetch("/api/data/settings",{cache:"no-store"}).then(async r=>{if(!r.ok)throw new Error("settings");return r.json();}).then(data=>{const row=(data.settings||[]).find((x:{setting_key:string})=>x.setting_key==="workspace_customization");const config=mergeWorkspaceConfig(row?.setting_value);const list=config.timeframes.filter(x=>x.visible).sort((a,b)=>a.order-b.order).map(x=>x.label);const symbols=config.lists.instruments;if(list.length){setTimeframes(list);setTimeframe(list[0]);}if(symbols.length){setInstruments(symbols);setInstrument(symbols[0]);}}).catch(()=>{});
     fetch("/api/ai/screenshot-analysis")
       .then(async (response) => {
         if (!response.ok) throw new Error("Не удалось загрузить историю.");
@@ -109,7 +110,7 @@ export default function ScreenshotAnalysis() {
         <form onSubmit={submit}>
           <div className="screenshot-fields">
             <label>Инструмент<select value={instrument} onChange={(event) => setInstrument(event.target.value)}>
-              <option value="DAX40">DAX 40</option><option value="NASDAQ100">NASDAQ 100</option><option value="SP500">S&amp;P 500</option><option value="GOLD">Gold</option><option value="EURUSD">EUR/USD</option><option value="BTCUSD">BTC/USD</option><option value="OTHER">Другой / не уверен</option>
+              {instruments.map(symbol=><option key={symbol} value={symbol}>{symbol}</option>)}
             </select></label>
             <label>Таймфрейм<select value={timeframe} onChange={(event) => setTimeframe(event.target.value)}>
               {timeframes.map(frame=><option key={frame} value={frame}>{frame}</option>)}<option value="unknown">Неизвестен</option>
