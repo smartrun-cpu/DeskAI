@@ -2,6 +2,7 @@ export type CustomFieldType = "text" | "number" | "date" | "select" | "checkbox"
 export type ConfigItem = { id: string; label: string; visible: boolean; order: number; type?: CustomFieldType; options?: string[]; builtin?: boolean };
 export type BlockValueLists = {instruments:string[];setups:string[];outcomes:string[]};
 export type WorkspaceConfig = {
+  instrumentCatalog: ConfigItem[];
   timeframes: ConfigItem[];
   topdownTimeframes:ConfigItem[];
   screenshotTimeframes:ConfigItem[];
@@ -18,6 +19,7 @@ export type WorkspaceConfig = {
 const items = (rows: Array<[string,string,CustomFieldType?]>): ConfigItem[] =>
   rows.map(([id,label,type="text"],order)=>({id,label,type,visible:true,order,builtin:true}));
 export const DEFAULT_WORKSPACE_CONFIG: WorkspaceConfig = {
+  instrumentCatalog: items([["eur","EUR"],["gbp","GBP"],["dax","DAX"],["sp","S&P"],["nas100","NAS100"],["xau","XAU"],["dax40","DAX40"],["nasdaq100","NASDAQ100"],["sp500","SP500"],["gold","GOLD"],["eurusd","EURUSD"],["btcusd","BTCUSD"]]),
   timeframes: items([["mn","MN"],["w1","W1"],["d1","D1"],["h4","H4"],["h1","H1"],["m15","M15"]]),
   topdownTimeframes:items([["mn","MN"],["w1","W1"],["d1","D1"],["h4","H4"],["h1","H1"],["m15","M15"]]),
   screenshotTimeframes:items([["mn","MN"],["w1","W1"],["d1","D1"],["h4","H4"],["h1","H1"],["m15","M15"]]),
@@ -49,7 +51,17 @@ export function mergeWorkspaceConfig(value: unknown): WorkspaceConfig {
     return merged.sort((a,b)=>(a.order??0)-(b.order??0));
   };
   const lists = source.lists && typeof source.lists==="object" ? source.lists : DEFAULT_WORKSPACE_CONFIG.lists;
+  const legacyInstrumentValues = [
+    ...(Array.isArray(lists.instruments) ? lists.instruments : []),
+    ...Object.values((source as any).listsByBlock || {}).flatMap((group:any) => Array.isArray(group?.instruments) ? group.instruments : [])
+  ].filter((value): value is string => typeof value === "string" && value.trim().length > 0);
+  const savedCatalog = Array.isArray((source as any).instrumentCatalog) ? (source as any).instrumentCatalog as ConfigItem[] : null;
+  const catalogSource = savedCatalog || [...DEFAULT_WORKSPACE_CONFIG.instrumentCatalog, ...Array.from(new Set(legacyInstrumentValues)).map((label,index)=>({id:`legacy-${label.toLowerCase().replace(/[^a-z0-9]+/g,"-")}-${index}`,label,visible:true,order:100+index}))];
+  const catalogById = new Map<string,ConfigItem>();
+  catalogSource.filter(x=>x&&typeof x.id==="string"&&typeof x.label==="string").forEach(x=>catalogById.set(x.id,{visible:true,order:catalogById.size,...x}));
+  const instrumentCatalog = Array.from(catalogById.values()).sort((a,b)=>(a.order??0)-(b.order??0)).map((x,index)=>({...x,order:index}));
   return {
+    instrumentCatalog,
     timeframes: mergeItems("timeframes"),
     topdownTimeframes: mergeItems("topdownTimeframes"), screenshotTimeframes: mergeItems("screenshotTimeframes"), msnrTimeframes: mergeItems("msnrTimeframes"), strategyTimeframes: mergeItems("strategyTimeframes"),
     journalFields: mergeItems("journalFields"),
