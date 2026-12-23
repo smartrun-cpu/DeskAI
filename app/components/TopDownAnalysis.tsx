@@ -26,7 +26,7 @@ export default function TopDownAnalysis() {
 
   useEffect(()=>{
     let active=true;
-    const loadConfig=()=>fetch("/api/data/settings",{cache:"no-store"}).then(async r=>{if(!r.ok)throw new Error("settings");return r.json();}).then(data=>{const row=(data.settings||[]).find((x:{setting_key:string})=>x.setting_key==="workspace_customization");const config=mergeWorkspaceConfig(row?.setting_value);if(active){setWorkspaceConfig(config);const timeframes=config.timeframes.filter(x=>x.visible).sort((a,b)=>a.order-b.order);if(timeframes.length)setFrames(timeframes.map(x=>({timeframe:x.label,bias:"",structure:"",levels:"",notes:""})));}}).catch(()=>{});
+    const loadConfig=()=>fetch("/api/data/settings",{cache:"no-store"}).then(async r=>{if(!r.ok)throw new Error("settings");return r.json();}).then(data=>{const row=(data.settings||[]).find((x:{setting_key:string})=>x.setting_key==="workspace_customization");const config=mergeWorkspaceConfig(row?.setting_value);if(active){setWorkspaceConfig(config);const timeframes=config.timeframesByBlock.topdown.filter(x=>x.visible).sort((a,b)=>a.order-b.order);if(timeframes.length)setFrames(timeframes.map(x=>({timeframe:x.label,bias:"",structure:"",levels:"",notes:""})));}}).catch(()=>{});
     loadConfig();window.addEventListener("deskai:workspace-customization-updated",loadConfig);
     return()=>{active=false;window.removeEventListener("deskai:workspace-customization-updated",loadConfig);};
   },[]);
@@ -120,7 +120,7 @@ export default function TopDownAnalysis() {
 
   function resetForm() {
     setTitle("Разбор рынка");
-    setFrames(workspaceConfig.timeframes.filter(x=>x.visible).sort((a,b)=>a.order-b.order).map(x=>({timeframe:x.label,bias:"",structure:"",levels:"",notes:""})));
+    setFrames(workspaceConfig.timeframesByBlock.topdown.filter(x=>x.visible).sort((a,b)=>a.order-b.order).map(x=>({timeframe:x.label,bias:"",structure:"",levels:"",notes:""})));
     setSummary("");
     setMessage("");
   }
