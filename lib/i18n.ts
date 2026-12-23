@@ -104,7 +104,7 @@ const translations:Record<string,{uk:string;en:string}>={
 "Скриншот":{uk:"Скріншот",en:"Screenshot"},
 "Поддержка проекта":{uk:"Підтримка проєкту",en:"Project support"},
 "Контакт поддержки":{uk:"Контакт підтримки",en:"Support contact"},
-"Срок сессии":{uk:"Тривалість сесії",en:"Session duration"},
+"Срок сессии":{uk:"Тривалість сеансу",en:"Session duration"},
 "Сохраняю...":{uk:"Зберігаю...",en:"Saving..."},
 "Поля Trade Journal":{uk:"Поля Trade Journal",en:"Trade Journal fields"},
 "Поля Edge Database":{uk:"Поля Edge Database",en:"Edge Database fields"},
@@ -149,7 +149,7 @@ const translations:Record<string,{uk:string;en:string}>={
 "Настроить блоки MSNR":{uk:"Налаштувати блоки MSNR",en:"Customize MSNR blocks"},
 "Временные отметки хранятся в UTC. Часовой пояс применяется при отображении; часть старых экранов пока использует прежний формат даты.":{uk:"Часові мітки зберігаються в UTC. Часовий пояс і формат дати застосовуються під час відображення.",en:"Timestamps are stored in UTC. The selected time zone and date format are applied when displayed."},
 "Пользовательские тексты не переводятся. Полный перевод всех модулей ещё не включён.":{uk:"Тексти, введені користувачем, не перекладаються.",en:"User-entered text is not translated."},
-"Временные отметки хранятся в UTC. Часовой пояс нужен только для отображения. Даты сделок без времени хранятся как календарная дата.":{uk:"Часові мітки зберігаються в UTC. Часовий пояс використовується лише для відображення. Дати угод без часу зберігаються як календарні дати.",en:"Timestamps are stored in UTC. The time zone is used only for display. Trade dates without a time are stored as calendar dates."},
+"Временные отметки хранятся в UTC. Часовой пояс нужен только для отображения. Даты сделок без времени хранятся как календарная дата.":{uk:"Часові мітки зберігаються в UTC. Часовий пояс потрібен лише для відображення. Дати угод без часу зберігаються як календарні дати.",en:"Timestamps are stored in UTC. The time zone is only used for display. Trade dates without a time are stored as calendar dates."},
 "Импорт добавляет отсутствующие записи и не перезаписывает существующие. Скриншоты и файлы Storage в JSON не входят и не переносятся при импорте. Для восстановления изображений используй исходные файлы и повторную загрузку. Удалённые карточки MSNR можно восстановить в разделе MSNR.":{uk:"Імпорт додає відсутні записи та не перезаписує наявні. Скріншоти й файли Storage не входять до JSON і не переносяться під час імпорту. Щоб відновити зображення, завантаж їх повторно з оригінальних файлів. Видалені картки MSNR можна відновити в розділі MSNR.",en:"Import adds missing records and does not overwrite existing ones. Screenshots and Storage files are not included in JSON and are not transferred during import. Re-upload original image files to restore them. Deleted MSNR cards can be restored in MSNR."},
 "Восстановление файлов Storage не поддерживается.":{uk:"Відновлення файлів Storage не підтримується.",en:"Storage file restoration is not supported."},
 "Всего записей":{uk:"Усього записів",en:"Total entries"},
@@ -188,6 +188,19 @@ const translations:Record<string,{uk:string;en:string}>={
 "Сопоставление колонок":{uk:"Відповідність стовпців",en:"Column mapping"},
 "Предпросмотр":{uk:"Попередній перегляд",en:"Preview"},
 "Отмена":{uk:"Скасувати",en:"Cancel"},
-"Провайдеры":{uk:"Провайдери",en:"Providers"}
+"Провайдеры":{uk:"Провайдери",en:"Providers"},
+"Таймфреймы":{uk:"Таймфрейми",en:"Timeframes"},
+"Настройки выбранного блока возвращены по умолчанию. Нажми «Сохранить».":{uk:"Налаштування вибраного блоку повернуто до типових. Натисни «Зберегти».",en:"The selected block has been restored to defaults. Click Save."},
+"Изменения сохраняются в общем профиле Supabase.":{uk:"Зміни зберігаються в спільному профілі Supabase.",en:"Changes are saved to the shared Supabase profile."},
+"Выход завершает текущую сессию. Пароль меняется в Vercel → Project → Settings → Environment Variables → DESKAI_ACCESS_PASSWORD, затем нужен новый deployment. Срок сессии задаётся при входе; после изменения выйди и войди снова.":{uk:"Вихід завершує поточний сеанс. Пароль змінюється у Vercel → Project → Settings → Environment Variables → DESKAI_ACCESS_PASSWORD, після чого потрібен новий deployment. Тривалість сеансу задається під час входу; після зміни вийди й увійди знову.",en:"Signing out ends the current session. Change the password in Vercel → Project → Settings → Environment Variables → DESKAI_ACCESS_PASSWORD, then redeploy. Session duration is set at login; sign out and back in after changing it."},
+"Ключи и секреты не отображаются. Статус «подключён» допустим только после успешной проверки доступа.":{uk:"Ключі та секрети не відображаються. Статус «підключено» можна показувати лише після успішної перевірки доступу.",en:"Keys and secrets are not displayed. A provider is marked connected only after a successful access check."},
+"Поддержка проекта: сообщить о проблеме в GitHub Issues. Перед отправкой не прикладывай ключи, пароли и приватные данные.":{uk:"Підтримка проєкту: повідомити про проблему в GitHub Issues. Не додавай ключі, паролі чи приватні дані.",en:"Project support: report an issue in GitHub Issues. Do not include keys, passwords or private data."},
+"Где меняется пароль?":{uk:"Де змінити пароль?",en:"Where do I change the password?"},
+"Где хранятся даты и время?":{uk:"Де зберігаються дата й час?",en:"Where are dates and times stored?"},
+"Что входит в экспорт?":{uk:"Що входить до експорту?",en:"What is included in the export?"},
+"Почему поставщик не отмечен как подключённый?":{uk:"Чому постачальник не позначено як підключений?",en:"Why isn't the provider marked as connected?"},
+"JSON содержит доступные записи и настройки; CSV содержит журнал сделок. Файлы приватного Storage не включаются.":{uk:"JSON містить доступні записи й налаштування; CSV містить журнал угод. Файли приватного Storage не включаються.",en:"JSON contains available records and settings; CSV contains the trade journal. Private Storage files are not included."},
+"CSV-импорт не означает подключение к счёту. Статус API можно менять только после успешной проверки доступа.":{uk:"Імпорт CSV не означає підключення до рахунку. Статус API можна змінити лише після успішної перевірки доступу.",en:"CSV import does not mean an account is connected. API status can only change after a successful access check."},
+"Важливо:":{uk:"Важливо:",en:"Important:"}
 };
 export function t(source:string){if(typeof document==="undefined")return source;const language=document.documentElement.lang;if(language==="uk")return translations[source]?.uk||source;if(language==="en")return translations[source]?.en||source;return source;}
