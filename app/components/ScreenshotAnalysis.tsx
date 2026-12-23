@@ -1,5 +1,6 @@
 "use client";
 
+import { t } from "@/lib/i18n";
 import { formatSiteDateTime } from "@/lib/site-format";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { FileImage, History, LoaderCircle, Upload, X, SlidersHorizontal } from "lucide-react";
@@ -111,10 +112,10 @@ export default function ScreenshotAnalysis() {
 
   return (
     <>
-      <div className="page-heading"><div><div className="eyebrow">AI VISUAL REVIEW</div><h1>Анализ скриншотов</h1><p>Учебное сопоставление до четырёх изображений с сохранением результата в Supabase.</p></div><div className="journal-actions"><button className="secondary" onClick={()=>setShowCustomizer(true)}><SlidersHorizontal size={15}/> Настроить списки</button><button className="secondary" onClick={()=>setShowModuleCustomizer(true)}>Настроить блоки</button></div></div>
+      <div className="page-heading"><div><div className="eyebrow">AI VISUAL REVIEW</div><h1>Анализ скриншотов</h1><p>Учебное сопоставление до четырёх изображений с сохранением результата в Supabase.</p></div><div className="journal-actions"><button className="secondary" onClick={()=>setShowCustomizer(true)}><SlidersHorizontal size={15}/> {t("Настроить списки")}</button><button className="secondary" onClick={()=>setShowModuleCustomizer(true)}>{t("Настроить блоки")}</button></div></div>
       <div className="notice"><FileImage size={18}/><div><b>Приватность и ограничения</b><span>Изображения сжимаются в браузере и передаются AI-провайдеру с серверной стороны. В Supabase сохраняются только текст разбора и метаданные. Лимит: 10 запросов в день. Это учебное описание, не торговый сигнал.</span></div></div>
       {moduleShown("form")&&<section className="panel form-panel">
-        <h2>Новый разбор</h2>
+        <h2>{t("Новый разбор")}</h2>
         <form onSubmit={submit}>
           <div className="screenshot-fields">
             <label>Инструмент<select value={instrument} onChange={(event) => setInstrument(event.target.value)}>
