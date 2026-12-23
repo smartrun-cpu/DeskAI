@@ -25,7 +25,8 @@ function validItem(value: unknown): value is EdgeInput {
     typeof (item.context ?? "") === "string" && String(item.context ?? "").length <= 10000 &&
     typeof item.condition === "string" && item.condition.length <= 10000 &&
     typeof item.outcome === "string" && item.outcome.length > 0 && item.outcome.length <= 80 &&
-    typeof (item.notes ?? "") === "string" && String(item.notes ?? "").length <= 10000 &&\n    (!item.customFields || (typeof item.customFields === "object" && !Array.isArray(item.customFields) && JSON.stringify(item.customFields).length <= 20000));
+    typeof (item.notes ?? "") === "string" && String(item.notes ?? "").length <= 10000 &&
+    (!item.customFields || (typeof item.customFields === "object" && !Array.isArray(item.customFields) && JSON.stringify(item.customFields).length <= 20000));
 }
 
 function mapRow(row: Record<string, unknown>) {
