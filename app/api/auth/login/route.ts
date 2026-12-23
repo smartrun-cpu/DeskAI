@@ -68,12 +68,12 @@ export async function POST(request: NextRequest) {
   }
   if (diff !== 0) return NextResponse.json({ error: "Неверный пароль." }, { status: 401 });
 
-  let sessionHours = 168;
+  let sessionHours = 24;
   try {
     const prefs = await supabaseRequest<Array<{setting_value: {sessionHours?: number}}>>("app_settings?setting_key=eq.site_preferences&select=setting_value&limit=1");
     const configured = Number(prefs[0]?.setting_value?.sessionHours);
     if ([1,8,24,72,168].includes(configured)) sessionHours = configured;
-  } catch { /* Keep the secure seven-day default if preferences cannot be read. */ }
+  } catch { /* Keep the 24-hour default if preferences cannot be read. */ }
   const maxAge = sessionHours * 60 * 60;
   const payload = base64url(encoder.encode(JSON.stringify({ exp: Date.now() + maxAge * 1000 })));
   const key = await crypto.subtle.importKey("raw", encoder.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
