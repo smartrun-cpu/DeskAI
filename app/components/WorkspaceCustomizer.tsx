@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { DEFAULT_WORKSPACE_CONFIG, mergeWorkspaceConfig, WorkspaceConfig, ConfigItem, CustomFieldType } from "@/lib/workspace-config";
 import { Plus, RotateCcw, Save, X, ChevronUp, ChevronDown, Eye, EyeOff, Trash2 } from "lucide-react";
+import { t } from "@/lib/i18n";
 
 type Scope = "all" | "journal" | "edge" | "topdown" | "layout" | "overview" | "screenshots" | "msnr";
 type SectionKey = "timeframes" | "journalFields" | "edgeFields" | "topdownFields" | "menuItems" | "overviewBlocks";
@@ -93,10 +94,10 @@ export default function WorkspaceCustomizer({scope="all",onClose}:{scope?:Scope;
     setConfig(current=>({...current,lists:{...current.lists,[key]:next}}));
   }
   const content=<div className="workspace-customizer">
-    <div className="workspace-customizer-head"><div><span className="eyebrow">WORKSPACE SETTINGS</span><h2>Настройка блоков</h2><p>Изменения сохраняются в общем профиле Supabase.</p></div>{onClose&&<button className="icon-btn" onClick={onClose} aria-label="Закрыть"><X size={18}/></button>}</div>
+    <div className="workspace-customizer-head"><div><span className="eyebrow">WORKSPACE SETTINGS</span><h2>{t("Настройка блоков")}</h2><p>Изменения сохраняются в общем профиле Supabase.</p></div>{onClose&&<button className="icon-btn" onClick={onClose} aria-label="Закрыть"><X size={18}/></button>}</div>
     {!ready?<div className="empty-state">Загрузка настроек...</div>:<>
       {visibleSections.map(section=><section className="customizer-section" key={section.key}>
-        <div className="customizer-section-title"><h3>{section.title}</h3><span>{config[section.key].filter(x=>x.visible).length} активно</span></div>
+        <div className="customizer-section-title"><h3>{t(section.title)}</h3><span>{config[section.key].filter(x=>x.visible).length} активно</span></div>
         {config[section.key].map((item,index)=><div className={"customizer-item "+(!item.visible?"is-hidden":"")} key={item.id}>
           <div className="customizer-item-main">
             <input aria-label="Название" value={item.label} onChange={e=>updateItem(section.key,item.id,{label:e.target.value})}/>
@@ -110,12 +111,12 @@ export default function WorkspaceCustomizer({scope="all",onClose}:{scope?:Scope;
             {!item.builtin&&<button className="icon-btn danger" title="Удалить с подтверждением" onClick={()=>removeItem(section.key,item.id)}><Trash2 size={15}/></button>}
           </div>
         </div>)}
-        <div className="customizer-add"><input value={newValue[section.key]||""} onChange={e=>setNewValue(current=>({...current,[section.key]:e.target.value}))} placeholder={section.key==="timeframes"?"Например, M5": "Добавить своё поле или блок"}/><button className="secondary small" onClick={()=>addItem(section.key)} disabled={!(newValue[section.key]||"").trim()}><Plus size={14}/> Добавить</button></div>
+        <div className="customizer-add"><input value={newValue[section.key]||""} onChange={e=>setNewValue(current=>({...current,[section.key]:e.target.value}))} placeholder={section.key==="timeframes"?"Например, M5": "Добавить своё поле или блок"}/><button className="secondary small" onClick={()=>addItem(section.key)} disabled={!(newValue[section.key]||"").trim()}><Plus size={14}/> {t("Добавить")}</button></div>
       </section>)}
-      {listGroups.length>0&&<section className="customizer-section"><div className="customizer-section-title"><h3>Списки значений</h3><span>Настройки только выбранного блока</span></div>
-        {listGroups.map(key=><div className="customizer-list" key={key}><b>{key==="instruments"?"Инструменты":key==="setups"?"Сетапы":"Исходы"}</b><div>{config.lists[key].map((value,index)=><span className="customizer-chip" key={key+index}><input value={value} onChange={e=>updateList(key,config.lists[key].map((item,i)=>i===index?e.target.value:item))}/><button onClick={()=>updateList(key,config.lists[key].filter((_,i)=>i!==index))} aria-label="Удалить значение">×</button></span>)}</div><div className="customizer-add"><input value={newValue[key]||""} onChange={e=>setNewValue(current=>({...current,[key]:e.target.value}))} placeholder="Новое значение"/><button className="secondary small" onClick={()=>{const value=(newValue[key]||"").trim();if(value&&!config.lists[key].includes(value))updateList(key,[...config.lists[key],value]);setNewValue(current=>({...current,[key]:""}));}}><Plus size={14}/> Добавить</button></div></div>)}
+      {listGroups.length>0&&<section className="customizer-section"><div className="customizer-section-title"><h3>{t("Списки значений")}</h3><span>Настройки только выбранного блока</span></div>
+        {listGroups.map(key=><div className="customizer-list" key={key}><b>{t(key==="instruments"?"Инструменты":key==="setups"?"Сетапы":"Исходы")}</b><div>{config.lists[key].map((value,index)=><span className="customizer-chip" key={key+index}><input value={value} onChange={e=>updateList(key,config.lists[key].map((item,i)=>i===index?e.target.value:item))}/><button onClick={()=>updateList(key,config.lists[key].filter((_,i)=>i!==index))} aria-label="Удалить значение">×</button></span>)}</div><div className="customizer-add"><input value={newValue[key]||""} onChange={e=>setNewValue(current=>({...current,[key]:e.target.value}))} placeholder="Новое значение"/><button className="secondary small" onClick={()=>{const value=(newValue[key]||"").trim();if(value&&!config.lists[key].includes(value))updateList(key,[...config.lists[key],value]);setNewValue(current=>({...current,[key]:""}));}}><Plus size={14}/> Добавить</button></div></div>)}
       </section>}
-      <div className="customizer-footer"><button className="secondary" onClick={reset}><RotateCcw size={14}/> По умолчанию</button><button className="primary" onClick={save} disabled={saving}><Save size={14}/>{saving?"Сохраняю...":"Сохранить"}</button></div>
+      <div className="customizer-footer"><button className="secondary" onClick={reset}><RotateCcw size={14}/> {t("По умолчанию")}</button><button className="primary" onClick={save} disabled={saving}><Save size={14}/>{saving?"Сохраняю...":"Сохранить"}</button></div>
     </>}
     {message&&<p className="customizer-message">{message}</p>}
   </div>;
