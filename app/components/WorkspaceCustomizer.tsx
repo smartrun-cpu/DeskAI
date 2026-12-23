@@ -54,7 +54,11 @@ export default function WorkspaceCustomizer({scope="all",onClose}:{scope?:Scope;
     updateSection(key,[...config[key],item]);
     setNewValue(current=>({...current,[key]:""}));
   }
-  function removeItem(key:SectionKey,id:string) {\n    if(!window.confirm("Удалить этот пользовательский элемент? Уже сохранённые значения в старых записях останутся.")) return;\n    updateSection(key,config[key].filter(item=>item.id!==id));\n  }\n  function move(key:SectionKey,index:number,delta:number) {
+  function removeItem(key:SectionKey,id:string) {
+    if(!window.confirm("Удалить этот пользовательский элемент? Уже сохранённые значения в старых записях останутся.")) return;
+    updateSection(key,config[key].filter(item=>item.id!==id));
+  }
+  function move(key:SectionKey,index:number,delta:number) {
     const next=[...config[key]], target=index+delta;
     if(target<0||target>=next.length)return;
     [next[index],next[target]]=[next[target],next[index]];
