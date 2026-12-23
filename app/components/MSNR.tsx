@@ -97,13 +97,13 @@ export default function MSNR(){
    {moduleShown("form")&&<section className="panel">
     <div className="panel-head"><div><h2>{selected?"Редактирование карточки":"Новая карточка уровня"}</h2><p>Все поля можно изменить после сохранения.</p></div></div>
     <div className="msnr-fields">
-     <label>Инструмент<input list="msnr-instruments" value={instrument} onChange={e=>setInstrument(e.target.value)} placeholder="Например, DAX40"/><datalist id="msnr-instruments">{instruments.map(x=><option key={x} value={x}/>)}</datalist></label>
-     <label>Таймфрейм<select value={timeframe} onChange={e=>setTimeframe(e.target.value)}><option value="">Выбрать</option>{timeframes.map(x=><option key={x} value={x}>{x}</option>)}</select></label>
-     <label>Тип уровня<select value={levelType} onChange={e=>setLevelType(e.target.value)}>{["Classic","RBS","SBR","QML","Gap","Trendline"].map(x=><option key={x}>{x}</option>)}</select></label>
-     <label>Цена<input type="number" step="any" value={price} onChange={e=>setPrice(e.target.value)} placeholder="Необязательно"/></label>
-     <label>Статус<select value={status} onChange={e=>setStatus(e.target.value)}>{["Fresh","Unfresh","Touch","Miss","Engulfing","Hidden","Archived"].map(x=><option key={x}>{x}</option>)}</select></label>
+     <label>{t("Инструмент")}<input list="msnr-instruments" value={instrument} onChange={e=>setInstrument(e.target.value)} placeholder="Например, DAX40"/><datalist id="msnr-instruments">{instruments.map(x=><option key={x} value={x}/>)}</datalist></label>
+     <label>{t("Таймфрейм")}<select value={timeframe} onChange={e=>setTimeframe(e.target.value)}><option value="">Выбрать</option>{timeframes.map(x=><option key={x} value={x}>{x}</option>)}</select></label>
+     <label>{t("Тип уровня")}<select value={levelType} onChange={e=>setLevelType(e.target.value)}>{["Classic","RBS","SBR","QML","Gap","Trendline"].map(x=><option key={x}>{x}</option>)}</select></label>
+     <label>{t("Цена")}<input type="number" step="any" value={price} onChange={e=>setPrice(e.target.value)} placeholder="Необязательно"/></label>
+     <label>{t("Статус")}<select value={status} onChange={e=>setStatus(e.target.value)}>{["Fresh","Unfresh","Touch","Miss","Engulfing","Hidden","Archived"].map(x=><option key={x}>{x}</option>)}</select></label>
      <label className="wide">Storyline<input value={storyline} onChange={e=>setStoryline(e.target.value)} placeholder="Контекст от уровня к уровню"/></label>
-     <label className="wide">Заметка<textarea value={note} onChange={e=>setNote(e.target.value)} rows={3}/></label>
+     <label className="wide">{t("Заметка")}<textarea value={note} onChange={e=>setNote(e.target.value)} rows={3}/></label>
      <label className="wide">Скриншот (PNG/JPEG/WebP, до 3 МБ)<input type="file" accept="image/png,image/jpeg,image/webp" onChange={e=>setImage(e.target.files?.[0]||null)}/></label>
     </div>
     {moduleShown("checklist")&&<div className="msnr-checklist"><div className="panel-head"><div><h2>{t("Чек-лист сетапа")}</h2><span>{completed}/{ruleGroups.reduce((n,g)=>n+g.items.length,0)}</span></div><button className="secondary small" onClick={()=>editingRules?saveRules():setEditingRules(true)}>{editingRules?"Сохранить правила":"Настроить"}</button></div>
