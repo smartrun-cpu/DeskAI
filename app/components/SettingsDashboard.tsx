@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Copy, FileJson, FileSpreadsheet, LogOut, Upload } from "lucide-react";
 import { t } from "@/lib/i18n";
+import InstrumentCatalogSettings from "./InstrumentCatalogSettings";
 
 type Prefs = {
   workspaceName: string;
@@ -163,6 +164,8 @@ export default function SettingsDashboard() {
       </div>
       <p className="helper">{t("Временные отметки хранятся в UTC. Часовой пояс и формат даты применяются при отображении.")}</p>
     </section>
+
+    <InstrumentCatalogSettings />
 
     <section className="panel settings-section">
       <h2>{t("Безопасность")}</h2>
