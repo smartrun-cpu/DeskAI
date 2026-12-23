@@ -1,4 +1,5 @@
 "use client";
+import { t } from "@/lib/i18n";
 import {useState} from "react";
 import ModuleBlockCustomizer,{useModuleBlocks,ModuleBlock} from "./ModuleBlockCustomizer";
 import {Upload,ShieldCheck,RefreshCw} from "lucide-react";
@@ -17,20 +18,20 @@ export default function ProviderDataHub(){
  async function makePreview(){setBusy(true);setMessage("");try{const r=await fetch("/api/data/import",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({source,csv,preview:true,mapping})});const d=await r.json();if(!r.ok)throw new Error(d.error||"Не удалось прочитать CSV");setHeaders(d.headers||[]);setMapping(d.mapping||d.suggestedMapping||{});setPreview(d.preview||[]);setTotal(d.total||0);setSkipped(d.skipped||0);setMessage(d.total?"Предпросмотр готов. Проверь сопоставление колонок.":"Колонки прочитаны. Укажи обязательные поля и повтори предпросмотр.");}catch(e){setMessage(e instanceof Error?e.message:"Ошибка");}finally{setBusy(false);}}
  async function commit(){if(!confirm("Импортировать эти строки в Trade Journal? Повторные строки будут пропущены."))return;setBusy(true);try{const r=await fetch("/api/data/import",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({source,csv,preview:false,mapping})});const d=await r.json();if(!r.ok)throw new Error(d.error||"Импорт не выполнен");setMessage("Добавлено: "+(d.result?.inserted??0)+", дубликатов пропущено: "+(d.result?.duplicates??0)+".");setPreview([]);}catch(e){setMessage(e instanceof Error?e.message:"Ошибка");}finally{setBusy(false);}}
  return <div className="provider-hub">
-  <div className="page-heading"><div><div className="eyebrow">READ ONLY · CSV IMPORT</div><h1>Поставщики данных</h1><p>Загрузка истории сделок в Trade Journal. Ордеров и торговых команд здесь нет.</p></div><button className="secondary" onClick={()=>setShowCustomizer(true)}>Настроить</button></div>
+  <div className="page-heading"><div><div className="eyebrow">READ ONLY · CSV IMPORT</div><h1>Поставщики данных</h1><p>Загрузка истории сделок в Trade Journal. Ордеров и торговых команд здесь нет.</p></div><button className="secondary" onClick={()=>setShowCustomizer(true)}>{t("Настроить")}</button></div>
   <div className="notice"><ShieldCheck size={18}/><div><b>Только чтение</b><span>Прямого API-доступа к счетам нет. Ключи не запрашиваются, ордера не отправляются, котировки не загружаются и не генерируются.</span></div></div>
   {shown("status")&&<div className="provider-status-grid">
    <article className="panel"><b>OANDA TMS</b><span>v20 API недоступен для OANDA TMS Brokers S.A. В этом модуле предусмотрен CSV.</span><small>API: не подключён · CSV: импорт</small></article>
    <article className="panel"><b>FXCM</b><span>Официально описаны FIX, Java и ForexConnect. Их совместимость с Vercel не подтверждена; пока используется CSV.</span><small>API: не проверен · CSV: импорт</small></article>
    <article className="panel"><b>FTMO</b><span>Подтверждённого публичного API FTMO для котировок нет. История сделок загружается из CSV.</span><small>API: не подключён · CSV: импорт</small></article>
   </div>}
-  {shown("import")&&<section className="panel form-panel"><h2>Импорт истории сделок</h2><div className="settings-grid">
+  {shown("import")&&<section className="panel form-panel"><h2>{t("Импорт истории сделок")}</h2><div className="settings-grid">
    <label>Источник<select value={source} onChange={e=>{setSource(e.target.value);setPreview([]);}}><option>OANDA</option><option>FXCM</option><option>FTMO</option></select></label>
    <label>CSV-файл<input type="file" accept=".csv,text/csv" onChange={e=>read(e.target.files?.[0])}/><small>{fileName||"Файл не выбран"}</small></label>
   </div><p className="helper">Поддерживаются разделители запятая, точка с запятой и табуляция. Можно вручную сопоставить заголовки CSV с полями журнала. Обязательны дата, инструмент, направление, вход и выход.</p>
-  <div className="settings-actions"><button className="secondary" disabled={!csv||busy} onClick={makePreview}><RefreshCw size={14}/> Прочитать колонки</button></div>
-  {headers.length>0&&<div className="csv-mapping"><b>Сопоставление колонок</b><div className="settings-grid">{fields.map(([key,label,required])=><label key={key}>{label}{required?" *":""}<select value={mapping[key]||""} onChange={e=>{setMapping(v=>({...v,[key]:e.target.value}));setPreview([]);}}><option value="">Не выбрано</option>{headers.map(h=><option key={h} value={h}>{h}</option>)}</select></label>)}</div><button className="secondary" disabled={busy} onClick={makePreview}>Проверить предпросмотр</button></div>}
-  <div className="settings-actions"><button className="primary" disabled={!preview.length||busy} onClick={commit}><Upload size={14}/> Импортировать в журнал</button></div>
+  <div className="settings-actions"><button className="secondary" disabled={!csv||busy} onClick={makePreview}><RefreshCw size={14}/> {t("Прочитать колонки")}</button></div>
+  {headers.length>0&&<div className="csv-mapping"><b>Сопоставление колонок</b><div className="settings-grid">{fields.map(([key,label,required])=><label key={key}>{label}{required?" *":""}<select value={mapping[key]||""} onChange={e=>{setMapping(v=>({...v,[key]:e.target.value}));setPreview([]);}}><option value="">Не выбрано</option>{headers.map(h=><option key={h} value={h}>{h}</option>)}</select></label>)}</div><button className="secondary" disabled={busy} onClick={makePreview}>{t("Проверить предпросмотр")}</button></div>}
+  <div className="settings-actions"><button className="primary" disabled={!preview.length||busy} onClick={commit}><Upload size={14}/> {t("Импортировать в журнал")}</button></div>
   {message&&<p className="customizer-message">{message}</p>}
   {preview.length>0&&<div className="csv-preview"><div className="panel-head"><b>Предпросмотр · {total} строк · пропущено: {skipped}</b><span>Показаны первые {Math.min(10,preview.length)}</span></div><div className="table-scroll"><table><thead><tr><th>Дата</th><th>Инструмент</th><th>Сторона</th><th>Вход</th><th>Выход</th><th>R</th></tr></thead><tbody>{preview.slice(0,10).map(x=><tr key={x.fingerprint}><td>{x.date}</td><td>{x.instrument}</td><td>{x.direction}</td><td>{x.entry}</td><td>{x.exit}</td><td>{x.resultR??"—"}</td></tr>)}</tbody></table></div></div>}
   </section>}
