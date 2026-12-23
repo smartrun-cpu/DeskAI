@@ -145,7 +145,7 @@ export default function Playbook() {
   }
 
   return <>
-    <div className="page-heading"><div><div className="eyebrow">EDUCATION & REVIEW</div><h1>ICT / CRT Playbook</h1><p>Справочник понятий и единый процесс разбора графика.</p></div><div className="journal-actions"><button className="secondary" onClick={()=>setShowCustomizer(true)}><SlidersHorizontal size={15}/> {t("Настроить")}</button><div className="playbook-progress"><span>Изучено тем</span><b>{completed.length} / {lessons.length}</b><div className="playbook-progress-track"><i style={{width: progress + "%"}}/></div></div></div></div>
+    <div className="page-heading"><div><div className="eyebrow">EDUCATION & REVIEW</div><h1>{t("ICT / CRT Playbook")}</h1><p>Справочник понятий и единый процесс разбора графика.</p></div><div className="journal-actions"><button className="secondary" onClick={()=>setShowCustomizer(true)}><SlidersHorizontal size={15}/> {t("Настроить")}</button><div className="playbook-progress"><span>Изучено тем</span><b>{completed.length} / {lessons.length}</b><div className="playbook-progress-track"><i style={{width: progress + "%"}}/></div></div></div></div>
     <div className="notice"><ShieldCheck size={18}/><div><b>Учебный режим</b><span>Материалы предназначены для изучения и разбора исторических графиков. Это не торговые сигналы и не рекомендации совершать сделки.</span></div></div>
 
     {shown("lessons")&&<div className="playbook-layout">
@@ -163,7 +163,7 @@ export default function Playbook() {
         <div className="lesson-kicker">{selected.group}</div>
         <h2>{selected.title}</h2>
         <p className="lesson-lead">{selected.short}</p>
-        <div className="lesson-section"><h3>Что это означает</h3><p>{selected.explanation}</p></div>
+        <div className="lesson-section"><h3>{t("Что это означает")}</h3><p>{selected.explanation}</p></div>
         <div className="lesson-section"><h3><ClipboardCheck size={15}/> Что фиксировать в разборе</h3><ul>{selected.watch.map((item) => <li key={item}>{item}</li>)}</ul></div>
         <div className="lesson-caution"><b>Ограничение интерпретации</b><span>{selected.caution}</span></div>
         <button className={completed.includes(selected.id) ? "secondary lesson-complete completed" : "primary lesson-complete"} onClick={() => toggleCompleted(selected.id)}>{completed.includes(selected.id) ? <CheckCircle2 size={15}/> : <BookOpen size={15}/>}{completed.includes(selected.id) ? "Отметить как не изученное" : "Отметить тему изученной"}</button>
