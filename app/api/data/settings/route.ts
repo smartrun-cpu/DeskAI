@@ -9,7 +9,8 @@ const ALLOWED_KEYS = new Set([
   "data_source_preferences",
   "ai_task_routing",
   "display_preferences",
-  "workspace_customization"
+  "workspace_customization",
+  "site_preferences"
 ]);
 
 function validValue(value: unknown): boolean {
