@@ -57,7 +57,6 @@ export default function EdgeDatabase() {
   useEffect(() => {
     let active=true;
     fetch("/api/data/settings",{cache:"no-store"}).then(async r=>{if(!r.ok)throw new Error("settings");return r.json();}).then(data=>{const row=(data.settings||[]).find((x:{setting_key:string})=>x.setting_key==="workspace_customization");if(active)setConfig(mergeWorkspaceConfig(row?.setting_value));}).catch(()=>{});
-    let active = true;
     async function initialize() {
       let localItems: Evidence[] = [];
       try {
@@ -114,7 +113,7 @@ export default function EdgeDatabase() {
 
   async function addItem(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!instrument.trim() || !setup.trim() || !condition.trim()) {
+    if ((shown("instrument")&&!instrument.trim()) || (shown("setup")&&!setup.trim()) || (shown("condition")&&!condition.trim())) {
       setError("Заполни инструмент, название модели и проверяемое условие.");
       return;
     }
