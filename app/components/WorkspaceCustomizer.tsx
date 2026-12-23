@@ -69,9 +69,9 @@ export default function WorkspaceCustomizer({scope="all",onClose}:{scope?:Scope;
     setConfig(current=>{
       const next=clone(current);
       if(scope==="all") return clone(DEFAULT_WORKSPACE_CONFIG);
-      if(scope==="journal") next.journalFields=clone(DEFAULT_WORKSPACE_CONFIG.journalFields);
-      if(scope==="edge") next.edgeFields=clone(DEFAULT_WORKSPACE_CONFIG.edgeFields);
-      if(scope==="topdown"){next.timeframes=clone(DEFAULT_WORKSPACE_CONFIG.timeframes);next.topdownFields=clone(DEFAULT_WORKSPACE_CONFIG.topdownFields);}
+      if(scope==="journal"){next.journalFields=clone(DEFAULT_WORKSPACE_CONFIG.journalFields);next.lists={...next.lists,instruments:[...DEFAULT_WORKSPACE_CONFIG.lists.instruments],setups:[...DEFAULT_WORKSPACE_CONFIG.lists.setups]};}
+      if(scope==="edge"){next.edgeFields=clone(DEFAULT_WORKSPACE_CONFIG.edgeFields);next.lists={...next.lists,instruments:[...DEFAULT_WORKSPACE_CONFIG.lists.instruments],setups:[...DEFAULT_WORKSPACE_CONFIG.lists.setups],outcomes:[...DEFAULT_WORKSPACE_CONFIG.lists.outcomes]};}
+      if(scope==="topdown"||scope==="screenshots"||scope==="msnr"){next.timeframes=clone(DEFAULT_WORKSPACE_CONFIG.timeframes);if(scope==="topdown")next.topdownFields=clone(DEFAULT_WORKSPACE_CONFIG.topdownFields);if(scope==="screenshots"||scope==="msnr")next.lists={...next.lists,instruments:[...DEFAULT_WORKSPACE_CONFIG.lists.instruments]};}
       if(scope==="layout") next.menuItems=clone(DEFAULT_WORKSPACE_CONFIG.menuItems);
       if(scope==="overview") next.overviewBlocks=clone(DEFAULT_WORKSPACE_CONFIG.overviewBlocks);
       return next;
