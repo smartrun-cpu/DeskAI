@@ -8,13 +8,14 @@ const ALLOWED_KEYS = new Set([
   "market_overview",
   "data_source_preferences",
   "ai_task_routing",
-  "display_preferences"
+  "display_preferences",
+  "workspace_customization"
 ]);
 
 function validValue(value: unknown): boolean {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
   try {
-    return JSON.stringify(value).length <= 20000;
+    return JSON.stringify(value).length <= 50000;
   } catch {
     return false;
   }
