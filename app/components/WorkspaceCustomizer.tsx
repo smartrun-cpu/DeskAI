@@ -54,7 +54,7 @@ export default function WorkspaceCustomizer({scope="all",onClose}:{scope?:Scope;
     updateSection(key,[...config[key],item]);
     setNewValue(current=>({...current,[key]:""}));
   }
-  function move(key:SectionKey,index:number,delta:number) {
+  function removeItem(key:SectionKey,id:string) {\n    if(!window.confirm("Удалить этот пользовательский элемент? Уже сохранённые значения в старых записях останутся.")) return;\n    updateSection(key,config[key].filter(item=>item.id!==id));\n  }\n  function move(key:SectionKey,index:number,delta:number) {
     const next=[...config[key]], target=index+delta;
     if(target<0||target>=next.length)return;
     [next[index],next[target]]=[next[target],next[index]];
@@ -90,7 +90,7 @@ export default function WorkspaceCustomizer({scope="all",onClose}:{scope?:Scope;
             <button className="icon-btn" title="Выше" onClick={()=>move(section.key,index,-1)} disabled={index===0}><ChevronUp size={15}/></button>
             <button className="icon-btn" title="Ниже" onClick={()=>move(section.key,index,1)} disabled={index===config[section.key].length-1}><ChevronDown size={15}/></button>
             <button className="icon-btn" title={item.visible?"Скрыть":"Показать"} onClick={()=>updateItem(section.key,item.id,{visible:!item.visible})}>{item.visible?<Eye size={15}/>:<EyeOff size={15}/>}</button>
-            {!item.builtin&&<button className="icon-btn danger" title="Скрыть поле" onClick={()=>updateItem(section.key,item.id,{visible:false})}><Trash2 size={15}/></button>}
+            {!item.builtin&&<button className="icon-btn danger" title="Удалить с подтверждением" onClick={()=>removeItem(section.key,item.id)}><Trash2 size={15}/></button>}
           </div>
         </div>)}
         <div className="customizer-add"><input value={newValue[section.key]||""} onChange={e=>setNewValue(current=>({...current,[section.key]:e.target.value}))} placeholder={section.key==="timeframes"?"Например, M5": "Добавить своё поле или блок"}/><button className="secondary small" onClick={()=>addItem(section.key)} disabled={!(newValue[section.key]||"").trim()}><Plus size={14}/> Добавить</button></div>
