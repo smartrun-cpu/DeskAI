@@ -66,6 +66,7 @@ export default function ScreenshotAnalysis() {
         setItems(Array.isArray(data.items) ? data.items : []);
       })
       .catch(() => setError("История анализа пока недоступна."));
+    return()=>window.removeEventListener("deskai:workspace-customization-updated",loadConfig);
   }, []);
 
   function chooseFiles(selected: FileList | null) {
