@@ -159,7 +159,7 @@ export default function Home() {
     </aside>
     <main className="main-area"><Header title={title} workspaceName={workspaceName}/><button className="mobile-menu" onClick={()=>setMobileOpen(!mobileOpen)}><Menu size={19}/></button><div className="page-content">
       {tab==="overview"?<Overview config={workspaceConfig}/>:tab==="ai"?<AIHub/>:tab==="mcp"?<MCPHub/>:tab==="data"?<ProviderDataHub/>:tab==="topdown"?<TopDownAnalysis/>:tab==="journal"?<TradeJournal/>:tab==="playbook"?<Playbook/>:tab==="marketprofile"?<MarketProfile/>:tab==="msnr"?<MSNR/>:tab==="edge"?<EdgeDatabase/>:tab==="screenshots"?<ScreenshotAnalysis/>:tab==="strategies"?<Strategies/>:tab==="settings"?<SettingsDashboard/>:<Placeholder title={title} desc="Пользовательский раздел рабочего пространства."/>}
-      <footer>TRADING DESK <span>•</span> Prototype 0.1.0 <span>•</span> Реальные данные не подключены</footer>
+      <footer>TRADING DESK <span>•</span> DeskAI 0.2.0 <span>•</span> Реальные данные не подключены</footer>
     </div></main>
   </div>;
 }
