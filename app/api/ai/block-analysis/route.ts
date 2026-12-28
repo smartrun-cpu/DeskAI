@@ -44,7 +44,7 @@ export async function POST(req:NextRequest){
  const payload=await response.json();if(!response.ok)return NextResponse.json({error:String(payload?.error?.message||"AI-провайдер вернул ошибку.").slice(0,300)},{status:502});
  const report=payload?.choices?.[0]?.message?.content;if(typeof report!=="string"||!report.trim())return NextResponse.json({error:"AI не вернул текстовый разбор."},{status:502});
  const usage=payload?.usage||{},tokens={prompt: Number.isInteger(usage.prompt_tokens)?usage.prompt_tokens:null,completion:Number.isInteger(usage.completion_tokens)?usage.completion_tokens:null};
- const rows=await supabaseRequest<any[]>("block_ai_reports",{method:"POST",headers:{Prefer:"return=representation"},body:JSON.stringify([{user_id:DESKAI_OWNER_ID,module_key:moduleKey,model_name:model,prompt_summary:prompt.slice(0,500),report_text:report,materials_used:used,analysis_phase:phase,analysis_thread_id:threadId,parent_report_id:parentReportId,prompt_tokens:tokens.prompt,completion_tokens:tokens.completion}])});
+ const rows=await supabaseRequest<any[]>("block_ai_reports",{method:"POST",headers:{Prefer:"return=representation"},body:JSON.stringify([{user_id:DESKAI_OWNER_ID,module_key:moduleKey,model_name:model,prompt_summary:prompt.slice(0,500),report_text:report,materials_used:used,screenshot_metadata:screenshotMeta,analysis_phase:phase,analysis_thread_id:threadId,parent_report_id:parentReportId,prompt_tokens:tokens.prompt,completion_tokens:tokens.completion}])});
  return NextResponse.json({report:rows[0]||null,text:report,materialsUsed:used,tokens,model,dailyLimit:LIMIT,threadId,phase,imagesSent:imageCount});
  }catch{return NextResponse.json({error:"Не удалось выполнить или сохранить AI-разбор."},{status:502});}
 }
