@@ -5,7 +5,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const MAX_TOTAL_IMAGE_BYTES = 4 * 1024 * 1024;
-const MAX_SCREENSHOTS = 4;
+const MAX_SCREENSHOTS = 6;
 const DAILY_LIMIT = 10;
 const ALLOWED_TYPES = new Set(["image/png", "image/jpeg", "image/webp"]);
 
@@ -58,7 +58,7 @@ export async function POST(request: NextRequest) {
   const instrument = String(form.get("instrument") || "");
   const timeframe = String(form.get("timeframe") || "");
   if (screenshots.length < 1 || screenshots.length > MAX_SCREENSHOTS) {
-    return NextResponse.json({ error: "Выбери от 1 до 4 скриншотов." }, { status: 400 });
+    return NextResponse.json({ error: "Выбери от 1 до 6 скриншотов." }, { status: 400 });
   }
   if (!instrument.trim() || instrument.length > 40 || !timeframe.trim() || timeframe.length > 12) {
     return NextResponse.json({ error: "Выбери инструмент и таймфрейм из списка." }, { status: 400 });
@@ -68,7 +68,7 @@ export async function POST(request: NextRequest) {
   }
   const totalBytes = screenshots.reduce((sum, file) => sum + file.size, 0);
   if (screenshots.some((file) => file.size === 0) || totalBytes > MAX_TOTAL_IMAGE_BYTES) {
-    return NextResponse.json({ error: "Общий размер 1–4 скриншотов должен быть не больше 4 МБ." }, { status: 413 });
+    return NextResponse.json({ error: "Общий размер 1–6 скриншотов должен быть не больше 4 МБ." }, { status: 413 });
   }
 
   const ownerHash = await getOwnerQuotaHash(authSecret);
