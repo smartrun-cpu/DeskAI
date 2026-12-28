@@ -2,9 +2,9 @@ name: Validate Trading Desk
 
 on:
   pull_request:
-    branches: [main, stage-3.7/settings-msnr-data-providers]
+    branches: [main, stage-3.7/settings-msnr-data-providers, stage-3.8/market-knowledge-ai-review]
   push:
-    branches: [main, feature/trade-journal, stage-3.7/settings-msnr-data-providers, stage-3.8/market-knowledge-ai]
+    branches: [main, feature/trade-journal, stage-3.7/settings-msnr-data-providers, stage-3.8/market-knowledge-ai, stage-3.8/workspace-ui-consistency]
 
 permissions:
   contents: read
