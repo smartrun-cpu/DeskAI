@@ -4,6 +4,7 @@ import { t } from "@/lib/i18n";
 import { ChangeEvent, FormEvent, useEffect, useMemo, useState } from "react";
 import { Download, Plus, Search, Trash2, X, SlidersHorizontal } from "lucide-react";
 import WorkspaceCustomizer from "./WorkspaceCustomizer";
+import BlockAIAnalysis from "./BlockAIAnalysis";
 import { DEFAULT_WORKSPACE_CONFIG, mergeWorkspaceConfig, WorkspaceConfig, ConfigItem } from "@/lib/workspace-config";
 import { siteToday, formatSiteDate } from "@/lib/site-format";
 
@@ -153,6 +154,7 @@ export default function TradeJournal(){
           {config.journalFields.filter(x=>!x.builtin&&x.visible).map(x=><td key={x.id}>{String(item.customFields?.[x.id]??"—")}</td>)}<td><button className="delete-entry" onClick={()=>removeEntry(item.id)} aria-label="Удалить запись"><Trash2 size={15}/></button></td></tr>)}
       </tbody></table></div>}
     </section>
+    <BlockAIAnalysis moduleKey="journal" title="AI-анализ Trade Journal" context={JSON.stringify({entries:filtered,statistics:{count:filtered.length}})} />
     <p className="journal-footnote">Пустые значения R исключены из статистики. Поля, скрытые в настройках, остаются в старых записях и не удаляют сохранённые данные.</p>
     {showCustomizer&&<WorkspaceCustomizer scope="journal" onClose={()=>setShowCustomizer(false)}/>}
   </>;
