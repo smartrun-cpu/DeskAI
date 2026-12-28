@@ -79,14 +79,14 @@ export default function ScreenshotAnalysis() {
 
   function chooseFiles(selected: FileList | null) {
     const next = Array.from(selected || []);
-    if (next.length > 4) { setError("Можно выбрать не больше 4 скриншотов."); return; }
+    if (next.length > 6) { setError("Можно выбрать не больше 6 скриншотов."); return; }
     setError("");
     setFiles(next);
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (files.length < 1 || files.length > 4 || busy) return;
+    if (files.length < 1 || files.length > 6 || busy) return;
     setBusy(true); setError(""); setLatest(null);
     try {
       const compressed: File[] = [];
@@ -126,7 +126,7 @@ export default function ScreenshotAnalysis() {
               {timeframes.map(frame=><option key={frame} value={frame}>{frame}</option>)}<option value="unknown">Неизвестен</option>
             </select></label>
           </div>
-          <label className="screenshot-drop"><Upload size={20}/><span>{files.length ? `Выбрано скриншотов: ${files.length}` : "Выбери от 1 до 4 скриншотов"}</span><small>PNG, JPEG или WebP. Сжатие в браузере, общий размер до 4 МБ.</small>
+          <label className="screenshot-drop"><Upload size={20}/><span>{files.length ? `Выбрано скриншотов: ${files.length}` : "Выбери от 1 до 6 скриншотов"}</span><small>PNG, JPEG или WebP. Сжатие в браузере, общий размер до 4 МБ.</small>
             <input ref={inputRef} type="file" multiple accept="image/png,image/jpeg,image/webp" onChange={(event) => chooseFiles(event.target.files)} />
           </label>
           {files.length > 0 && <div className="screenshot-selected">{files.map((file, index) => <div key={file.name + index}><span>{file.name}</span><button type="button" aria-label="Удалить файл" onClick={() => setFiles((current) => current.filter((_, i) => i !== index))}><X size={14}/></button></div>)}</div>}
