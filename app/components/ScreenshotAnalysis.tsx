@@ -53,7 +53,8 @@ export default function ScreenshotAnalysis() {
   const moduleBlocks=useModuleBlocks("screenshots",moduleDefaults);
   const moduleShown=(id:string)=>moduleBlocks.find(x=>x.id===id)?.visible!==false;
   const inputRef = useRef<HTMLInputElement>(null);
-  const [files, setFiles] = useState<File[]>([]);\n  const [fileMeta,setFileMeta]=useState<{chartType:string;timeframe:string}[]>([]);
+  const [files, setFiles] = useState<File[]>([]);
+  const [fileMeta,setFileMeta]=useState<{chartType:string;timeframe:string}[]>([]);
   const [instrument, setInstrument] = useState("DAX40");
   const [timeframe, setTimeframe] = useState("15m");
   const [items, setItems] = useState<Analysis[]>([]);
