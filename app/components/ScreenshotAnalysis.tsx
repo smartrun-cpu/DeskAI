@@ -97,7 +97,8 @@ export default function ScreenshotAnalysis() {
         throw new Error("После сжатия общий размер всё ещё превышает 4 МБ.");
       }
       const body = new FormData();
-      compressed.forEach((file) => body.append("screenshots", file));\n      body.set("screenshotsMeta",JSON.stringify(fileMeta));
+      compressed.forEach((file) => body.append("screenshots", file));
+      body.set("screenshotsMeta",JSON.stringify(fileMeta));
       body.set("instrument", instrument);
       body.set("timeframe", timeframe);
       const response = await fetch("/api/ai/screenshot-analysis", { method: "POST", body });
