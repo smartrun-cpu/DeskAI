@@ -4,6 +4,7 @@ import { t } from "@/lib/i18n";
 import { useMemo, useState } from "react";
 import { Activity, BarChart3, Info, Layers3, RefreshCw, SlidersHorizontal } from "lucide-react";
 import ModuleBlockCustomizer, {useModuleBlocks, ModuleBlock} from "./ModuleBlockCustomizer";
+import LearningMaterialsTools from "./LearningMaterialsTools";
 
 type ProfileRow = { price: number; tpo: number; buy: number; sell: number };
 
@@ -131,6 +132,7 @@ export default function MarketProfile() {
           <div><b>Delta</b><span>Разница между условным объёмом покупок и продаж за выбранный интервал.</span></div>
         </div>
       </section>}
+      <LearningMaterialsTools moduleKey="marketprofile" title="TPO / Order Flow" />
       {showCustomizer&&<ModuleBlockCustomizer moduleKey="marketprofile" title="Настроить TPO / Order Flow" defaults={moduleDefaults} onClose={()=>setShowCustomizer(false)}/>}
     </div>
   );
