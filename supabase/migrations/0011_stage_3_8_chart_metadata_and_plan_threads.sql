@@ -3,6 +3,7 @@ alter table public.screenshot_analyses
   add column if not exists screenshot_metadata jsonb not null default '[]'::jsonb;
 
 alter table public.block_ai_reports
+  add column if not exists screenshot_metadata jsonb not null default '[]'::jsonb,
   add column if not exists analysis_phase text not null default 'standalone'
     check (analysis_phase in ('standalone','morning','update','post')),
   add column if not exists analysis_thread_id uuid,
