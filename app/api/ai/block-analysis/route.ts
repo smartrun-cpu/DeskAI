@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { DESKAI_OWNER_ID, hasValidDeskAISession, isSameOriginMutation, supabaseRequest } from "@/lib/server-data";
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
-const MODULES=new Set(["overview","topdown","journal","playbook","marketprofile","msnr","edge","screenshots","strategies"]);
+const MODULES=new Set(["overview","topdown","journal","playbook","marketprofile","msnr","edge","screenshots","strategies","data"]);
 const LIMIT=10,MAX_IMAGES=4,MAX_BYTES=4*1024*1024;
 async function quotaHash(secret:string){const d=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(secret+":deskai-screenshot-daily-quota"));return Array.from(new Uint8Array(d),b=>b.toString(16).padStart(2,"0")).map(x=>x).join("");}
 export async function POST(req:NextRequest){
