@@ -5,6 +5,7 @@ import ModuleBlockCustomizer,{useModuleBlocks,ModuleBlock} from "./ModuleBlockCu
 import {formatSiteDate} from "@/lib/site-format";
 import {Upload,ShieldCheck,RefreshCw} from "lucide-react";
 import ProviderCatalogManager from "./ProviderCatalogManager";
+import BlockAIAnalysis from "./BlockAIAnalysis";
 type Preview={date:string;instrument:string;direction:string;entry:number;exit:number;stop:number|null;resultR:number|null;setup:string;notes:string;fingerprint:string};
 const fields:[string,string,boolean][]=[["date","Дата",true],["instrument","Инструмент",true],["direction","Направление",true],["entry","Цена входа",true],["exit","Цена выхода",true],["stop","Стоп",false],["resultR","Результат R",false],["setup","Сетап",false],["notes","Комментарий",false]];
 const moduleDefaults:ModuleBlock[]=[{id:"status",label:"Статусы поставщиков",visible:true,order:0},{id:"import",label:"Импорт истории сделок",visible:true,order:1},{id:"connection",label:"Проверка подключения",visible:true,order:2}];
@@ -39,6 +40,7 @@ export default function ProviderDataHub(){
   </section>}
   {shown("connection")&&<section className="panel"><h2>{t("Статус подключения")}</h2><p>CSV-импорт сам по себе не означает подключение к счёту. Ни один источник не отмечается как «подключён» без успешной проверки API.</p></section>}
   <ProviderCatalogManager />
+  <BlockAIAnalysis moduleKey="data" title="AI-анализ поставщиков данных" context={JSON.stringify({status:"Только справочник поставщиков. Ни один источник не подключён.",csvSource:source,importedRows:preview})} />
   {showCustomizer&&<ModuleBlockCustomizer moduleKey="providers" title="Настроить поставщиков данных" defaults={moduleDefaults} onClose={()=>setShowCustomizer(false)}/>}
  </div>;
 }
