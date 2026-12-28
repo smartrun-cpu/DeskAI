@@ -5,6 +5,7 @@ import { formatSiteDateTime } from "@/lib/site-format";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { FileImage, History, LoaderCircle, Upload, X, SlidersHorizontal } from "lucide-react";
 import WorkspaceCustomizer from "./WorkspaceCustomizer";
+import BlockAIAnalysis from "./BlockAIAnalysis";
 import { mergeWorkspaceConfig } from "@/lib/workspace-config";
 import ModuleBlockCustomizer,{useModuleBlocks,ModuleBlock} from "./ModuleBlockCustomizer";
 
@@ -139,6 +140,7 @@ export default function ScreenshotAnalysis() {
         {items.length === 0 ? <div className="empty-state"><History size={24}/><b>Сохранённых разборов пока нет</b><span>После анализа результат появится здесь.</span></div> :
           <div className="screenshot-history">{items.map((item) => <article key={item.id}><div><b>{item.screenshot_name}</b><small>{item.instrument} · {item.timeframe} · {item.screenshot_count} изображ. · {formatSiteDateTime(item.created_at)}</small></div><details><summary>Показать разбор</summary><pre>{item.analysis_text}</pre></details></article>)}</div>}
       </section>}
+      <BlockAIAnalysis moduleKey="screenshots" title="Дополнительный AI-анализ" context={JSON.stringify({instrument,timeframe,history:items.slice(0,10),latest})} />
       {showCustomizer&&<WorkspaceCustomizer scope="screenshots" onClose={()=>setShowCustomizer(false)}/>}
       {showModuleCustomizer&&<ModuleBlockCustomizer moduleKey="screenshots" title="Настроить анализ скриншотов" defaults={moduleDefaults} onClose={()=>setShowModuleCustomizer(false)}/>}
     </>
