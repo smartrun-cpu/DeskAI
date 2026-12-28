@@ -6,6 +6,7 @@ import { Archive,BookOpen,Camera,FileImage,LoaderCircle,Plus,RefreshCw,Save,Shie
 import { mergeWorkspaceConfig } from "@/lib/workspace-config";
 import ModuleBlockCustomizer, {useModuleBlocks, ModuleBlock} from "./ModuleBlockCustomizer";
 import WorkspaceCustomizer from "./WorkspaceCustomizer";
+import BlockAIAnalysis from "./BlockAIAnalysis";
 
 type Strategy={id:string;title:string;description:string;status:"active"|"archived"};
 type Material={id:string;strategy_id:string;example_id:string|null;kind:string;title:string;content:string;storage_path:string|null};
@@ -97,6 +98,7 @@ export default function Strategies(){
   </section>}
   {error&&<p className="screenshot-error" role="alert">{error}</p>}{message&&<p className="customizer-message">{message}</p>}
   {shown("reports")&&<section className="panel"><div className="panel-head"><div><h2>{t("История AI-разборов")}</h2><p>Оценки сохраняются и доступны следующим разборам.</p></div></div>{currentReports.map(r=><article className="strategy-report-history" key={r.id}><b>{r.instrument} · {r.timeframe} · {formatSiteDateTime(r.created_at)}</b><p>{r.report_text.slice(0,450)}{r.report_text.length>450?"…":""}</p><small>Оценка: {r.feedback_rating??"ещё нет"} / 5 · токены: {(r.prompt_tokens??0)+(r.completion_tokens??0)}</small></article>)}</section>}
+  <BlockAIAnalysis moduleKey="strategies" title="AI-анализ раздела Стратегии" context={JSON.stringify({strategies,currentReports})} />
   {showListCustomizer&&<WorkspaceCustomizer scope="strategies" onClose={()=>setShowListCustomizer(false)}/>}
   {showCustomizer&&<ModuleBlockCustomizer moduleKey="strategies" title="Настроить раздел Стратегии" defaults={moduleDefaults} onClose={()=>setShowCustomizer(false)}/>}
  </div>;
