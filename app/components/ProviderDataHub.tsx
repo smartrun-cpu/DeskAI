@@ -4,6 +4,7 @@ import {useState} from "react";
 import ModuleBlockCustomizer,{useModuleBlocks,ModuleBlock} from "./ModuleBlockCustomizer";
 import {formatSiteDate} from "@/lib/site-format";
 import {Upload,ShieldCheck,RefreshCw} from "lucide-react";
+import ProviderCatalogManager from "./ProviderCatalogManager";
 type Preview={date:string;instrument:string;direction:string;entry:number;exit:number;stop:number|null;resultR:number|null;setup:string;notes:string;fingerprint:string};
 const fields:[string,string,boolean][]=[["date","Дата",true],["instrument","Инструмент",true],["direction","Направление",true],["entry","Цена входа",true],["exit","Цена выхода",true],["stop","Стоп",false],["resultR","Результат R",false],["setup","Сетап",false],["notes","Комментарий",false]];
 const moduleDefaults:ModuleBlock[]=[{id:"status",label:"Статусы поставщиков",visible:true,order:0},{id:"import",label:"Импорт истории сделок",visible:true,order:1},{id:"connection",label:"Проверка подключения",visible:true,order:2}];
@@ -37,6 +38,7 @@ export default function ProviderDataHub(){
   {preview.length>0&&<div className="csv-preview"><div className="panel-head"><b>{t("Предпросмотр")} · {total} строк · пропущено: {skipped}</b><span>Показаны первые {Math.min(10,preview.length)}</span></div><div className="table-scroll"><table><thead><tr><th>Дата</th><th>Инструмент</th><th>Сторона</th><th>Вход</th><th>Выход</th><th>R</th></tr></thead><tbody>{preview.slice(0,10).map(x=><tr key={x.fingerprint}><td>{formatSiteDate(x.date)}</td><td>{x.instrument}</td><td>{x.direction}</td><td>{x.entry}</td><td>{x.exit}</td><td>{x.resultR??"—"}</td></tr>)}</tbody></table></div></div>}
   </section>}
   {shown("connection")&&<section className="panel"><h2>{t("Статус подключения")}</h2><p>CSV-импорт сам по себе не означает подключение к счёту. Ни один источник не отмечается как «подключён» без успешной проверки API.</p></section>}
+  <ProviderCatalogManager />
   {showCustomizer&&<ModuleBlockCustomizer moduleKey="providers" title="Настроить поставщиков данных" defaults={moduleDefaults} onClose={()=>setShowCustomizer(false)}/>}
  </div>;
 }
