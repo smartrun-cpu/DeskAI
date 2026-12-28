@@ -1,14 +1,14 @@
 "use client";
 import {useEffect,useMemo,useState} from "react";
 import {BrainCircuit,LoaderCircle} from "lucide-react";
-type Props={moduleKey:string;context:string;title?:string};
+type Props={moduleKey:string;context:string;title?:string;strategyId?:string};
 type Phase="standalone"|"morning"|"update"|"post";
 type Report={id:string;prompt_summary:string;report_text:string;analysis_phase:Phase;analysis_thread_id:string|null;parent_report_id:string|null;created_at:string;materials_used:any[];prompt_tokens:number|null;completion_tokens:number|null};
 type ShotMeta={chartType:string;timeframe:string};
 const phaseLabels:Record<Phase,string>={standalone:"Отдельный анализ",morning:"Утренний план",update:"Внутридневное обновление",post:"Постанализ"};
 const chartTypes=[["candlestick","Свечной график"],["line","Линейный график"],["tpo","TPO / Market Profile"],["footprint","Кластерный / Footprint"],["other","Другой"]];
 const frames=["MN","W1","D1","H4","H1","M30","M15","M5","M1","Не указан"];
-export default function BlockAIAnalysis({moduleKey,context,title="Анализ ИИ"}:Props){
+export default function BlockAIAnalysis({moduleKey,context,title="Анализ ИИ",strategyId}:Props){
  const [prompt,setPrompt]=useState("Проанализируй данные этого раздела. Отдели подтверждённые факты от неопределённости.");
  const [files,setFiles]=useState<File[]>([]),[shotMeta,setShotMeta]=useState<ShotMeta[]>([]),[busy,setBusy]=useState(false),[error,setError]=useState(""),[report,setReport]=useState(""),[materials,setMaterials]=useState<any[]>([]),[tokens,setTokens]=useState<any>(null),[phase,setPhase]=useState<Phase>("standalone"),[reports,setReports]=useState<Report[]>([]),[threadId,setThreadId]=useState(""),[savedThread,setSavedThread]=useState("");
  async function loadHistory(){const r=await fetch("/api/ai/block-analysis?module="+encodeURIComponent(moduleKey),{cache:"no-store"});if(r.ok){const d=await r.json();setReports(d.reports||[]);}}
@@ -16,7 +16,7 @@ export default function BlockAIAnalysis({moduleKey,context,title="Анализ �
  const morningPlans=useMemo(()=>reports.filter(x=>x.analysis_phase==="morning"&&x.analysis_thread_id),[reports]);
  const totalBytes=files.reduce((n,x)=>n+x.size,0);
  function chooseFiles(next:FileList|null){const selected=Array.from(next||[]);if(selected.length>6){setError("Можно выбрать не больше 6 скриншотов.");return;}if(selected.reduce((n,x)=>n+x.size,0)>4*1024*1024){setError("Общий размер скриншотов не должен превышать 4 МБ.");return;}setError("");setFiles(selected);setShotMeta(selected.map(()=>({chartType:"candlestick",timeframe:"Не указан"})));}
- async function run(){setBusy(true);setError("");setReport("");try{const f=new FormData();f.set("moduleKey",moduleKey);f.set("prompt",prompt);f.set("context",context.slice(0,18000));f.set("phase",phase);if(phase==="update"||phase==="post")f.set("threadId",threadId);f.set("screenshotsMeta",JSON.stringify(shotMeta));files.forEach(x=>f.append("screenshots",x));const r=await fetch("/api/ai/block-analysis",{method:"POST",body:f});const d=await r.json();if(!r.ok)throw new Error(d.error||"AI-анализ не выполнен");setReport(d.text);setMaterials(d.materialsUsed||[]);setTokens(d.tokens);setSavedThread(d.threadId||"");await loadHistory();}catch(e){setError(e instanceof Error?e.message:"Ошибка AI");}finally{setBusy(false);}}
+ async function run(){setBusy(true);setError("");setReport("");try{const f=new FormData();f.set("moduleKey",moduleKey);f.set("prompt",prompt);f.set("context",context.slice(0,18000));if(strategyId)f.set("strategyId",strategyId);f.set("phase",phase);if(phase==="update"||phase==="post")f.set("threadId",threadId);f.set("screenshotsMeta",JSON.stringify(shotMeta));files.forEach(x=>f.append("screenshots",x));const r=await fetch("/api/ai/block-analysis",{method:"POST",body:f});const d=await r.json();if(!r.ok)throw new Error(d.error||"AI-анализ не выполнен");setReport(d.text);setMaterials(d.materialsUsed||[]);setTokens(d.tokens);setSavedThread(d.threadId||"");await loadHistory();}catch(e){setError(e instanceof Error?e.message:"Ошибка AI");}finally{setBusy(false);}}
  return <section className="panel form-panel" style={{marginTop:16}}>
   <div className="panel-head"><div><h2><BrainCircuit size={16}/> {title}</h2><p>AI получает контекст этого раздела и подходящие изображения из базы знаний. Отправка только по кнопке.</p></div></div>
   <label>Тип анализа<select value={phase} onChange={e=>{const next=e.target.value as Phase;setPhase(next);setThreadId("");setReport("");}}>{Object.entries(phaseLabels).map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></label>
