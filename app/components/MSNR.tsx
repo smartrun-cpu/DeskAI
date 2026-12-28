@@ -6,6 +6,7 @@ import { Plus, Save, Trash2, RotateCcw, Upload, Image as ImageIcon, SlidersHoriz
 import WorkspaceCustomizer from "./WorkspaceCustomizer";
 import { mergeWorkspaceConfig, WorkspaceConfig } from "@/lib/workspace-config";
 import ModuleBlockCustomizer,{useModuleBlocks,ModuleBlock} from "./ModuleBlockCustomizer";
+import LearningMaterialsTools from "./LearningMaterialsTools";
 
 type RecordItem={id:string;instrument:string;timeframe:string;level_type:string;price:number|null;status:string;storyline:string;note:string;checklist:Record<string,boolean>;screenshot_path?:string|null;deleted_at?:string|null;imageUrl?:string};
 const defaultRuleGroups=[
@@ -117,6 +118,7 @@ export default function MSNR(){
     <div className="msnr-trash"><b>Удалённые карточки</b>{deleted.length===0?<span>Корзина пуста</span>:deleted.map(x=><div key={x.id}><span>{x.instrument} · {x.timeframe} · {x.level_type}</span><button className="secondary small" onClick={()=>restore(x.id)}><RotateCcw size={13}/> Восстановить</button></div>)}</div>
    </section>}
   </div>
+  <LearningMaterialsTools moduleKey="msnr" title="MSNR" />
   {showCustomizer&&<WorkspaceCustomizer scope="msnr" onClose={()=>setShowCustomizer(false)}/>}
   {showModuleCustomizer&&<ModuleBlockCustomizer moduleKey="msnr" title="Настроить блоки MSNR" defaults={moduleDefaults} onClose={()=>setShowModuleCustomizer(false)}/>}
  </div>;
