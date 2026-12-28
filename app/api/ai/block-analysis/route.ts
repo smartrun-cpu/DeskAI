@@ -11,8 +11,8 @@ export async function POST(req:NextRequest){
  const key=process.env.AI_API_KEY,base=(process.env.AI_BASE_URL||"https://api.openai.com/v1").replace(/\/+$/,""),model=process.env.AI_MODEL||"gpt-4o-mini",secret=process.env.DESKAI_AUTH_SECRET;
  if(!key||!secret)return NextResponse.json({error:"На сервере не настроен AI API или DESKAI_AUTH_SECRET."},{status:503});
  const form=await req.formData().catch(()=>null);if(!form)return NextResponse.json({error:"Некорректная форма запроса."},{status:400});
- const moduleKey=String(form.get("moduleKey")||""),prompt=String(form.get("prompt")||"").trim(),images=form.getAll("screenshots").filter((x):x is File=>x instanceof File);
- if(!MODULES.has(moduleKey)||!prompt||prompt.length>12000||images.length>MAX_IMAGES||images.some(x=>!["image/png","image/jpeg","image/webp"].includes(x.type)||x.size<1)||images.reduce((s,x)=>s+x.size,0)>MAX_BYTES)return NextResponse.json({error:"Проверь модуль, текст и изображения (до 4 файлов, общий размер до 4 МБ)."}, {status:400});
+ const moduleKey=String(form.get("moduleKey")||""),prompt=String(form.get("prompt")||"").trim(),contextText=String(form.get("context")||""),images=form.getAll("screenshots").filter((x):x is File=>x instanceof File);
+ if(!MODULES.has(moduleKey)||!prompt||prompt.length>12000||contextText.length>18000||images.length>MAX_IMAGES||images.some(x=>!["image/png","image/jpeg","image/webp"].includes(x.type)||x.size<1)||images.reduce((s,x)=>s+x.size,0)>MAX_BYTES)return NextResponse.json({error:"Проверь модуль, текст и изображения (до 4 файлов, общий размер до 4 МБ)."}, {status:400});
  let allowed=false;try{allowed=await supabaseRequest<boolean>("rpc/consume_screenshot_daily_quota",{method:"POST",body:JSON.stringify({p_owner_hash:await quotaHash(secret),p_daily_limit:LIMIT,p_user_id:DESKAI_OWNER_ID})});}catch{return NextResponse.json({error:"Не удалось проверить общий дневной лимит в Supabase."},{status:503});}
  if(!allowed)return NextResponse.json({error:"Общий дневной лимит AI исчерпан (10 запросов). Попробуй завтра."},{status:429});
  let materials:any[]=[];
