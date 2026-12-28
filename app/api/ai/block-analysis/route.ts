@@ -6,6 +6,11 @@ const MODULES=new Set(["overview","topdown","journal","playbook","marketprofile"
 const LIMIT=10,MAX_IMAGES=6,MAX_BYTES=4*1024*1024;
 async function storedImage(bucket:string,path:string,mime:string){const base=(process.env.SUPABASE_URL||"").replace(/\\/+$/,""),key=process.env.SUPABASE_SERVICE_ROLE_KEY||"";if(!base||!key)throw new Error("Storage is not configured");const safe=path.split("/").map(encodeURIComponent).join("/");const r=await fetch(base+"/storage/v1/object/"+bucket+"/"+safe,{headers:{apikey:key,Authorization:"Bearer "+key},signal:AbortSignal.timeout(15000)});if(!r.ok)throw new Error("Stored image could not be read");const bytes=Buffer.from(await r.arrayBuffer());return {mime:mime||"image/jpeg",bytes};}
 async function quotaHash(secret:string){const d=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(secret+":deskai-screenshot-daily-quota"));return Array.from(new Uint8Array(d),b=>b.toString(16).padStart(2,"0")).map(x=>x).join("");}
+export async function GET(req:NextRequest){
+ if(!hasValidDeskAISession(req))return NextResponse.json({error:"Unauthorized"},{status:401});
+ const moduleKey=req.nextUrl.searchParams.get("module")||"";if(!MODULES.has(moduleKey))return NextResponse.json({error:"Неизвестный раздел."},{status:400});
+ try{const reports=await supabaseRequest<any[]>(`block_ai_reports?user_id=eq.${DESKAI_OWNER_ID}&module_key=eq.${moduleKey}&select=id,prompt_summary,report_text,analysis_phase,analysis_thread_id,parent_report_id,created_at,materials_used,prompt_tokens,completion_tokens&order=created_at.desc&limit=40`);return NextResponse.json({reports});}catch{return NextResponse.json({error:"Не удалось загрузить историю AI-анализа."},{status:503});}
+}
 export async function POST(req:NextRequest){
  if(!hasValidDeskAISession(req))return NextResponse.json({error:"Unauthorized"},{status:401});
  if(!isSameOriginMutation(req))return NextResponse.json({error:"Invalid origin"},{status:403});
