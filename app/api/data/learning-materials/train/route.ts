@@ -2,6 +2,11 @@ import {NextRequest,NextResponse} from "next/server";
 import {DESKAI_OWNER_ID,hasValidDeskAISession,isSameOriginMutation,supabaseRequest} from "@/lib/server-data";
 export const runtime="nodejs";
 const modules=new Set(["playbook","marketprofile","msnr"]);
+export async function GET(req:NextRequest){
+ if(!hasValidDeskAISession(req))return NextResponse.json({error:"Unauthorized"},{status:401});
+ const moduleKey=req.nextUrl.searchParams.get("module")||"";if(!modules.has(moduleKey))return NextResponse.json({error:"Неизвестный модуль."},{status:400});
+ try{const [states,current]=await Promise.all([supabaseRequest<any[]>(`learning_knowledge_state?user_id=eq.${DESKAI_OWNER_ID}&module_key=eq.${moduleKey}&select=trained_at,material_snapshot&limit=1`),supabaseRequest<any[]>(`learning_materials?user_id=eq.${DESKAI_OWNER_ID}&module_key=eq.${moduleKey}&included_in_ai=eq.true&select=id,title,updated_at`)]);const state=states[0]||null;const snapshot=Array.isArray(state?.material_snapshot)?state.material_snapshot:[];const before=new Map(snapshot.map((x:any)=>[x.id,x.updated_at]));const changed=current.filter(x=>!before.has(x.id)||x.updated_at>String(before.get(x.id)||"")).length;return NextResponse.json({trainedAt:state?.trained_at||null,changed,materials:current});}catch{return NextResponse.json({error:"Не удалось прочитать состояние базы знаний."},{status:503});}
+}
 export async function POST(req:NextRequest){
  if(!hasValidDeskAISession(req))return NextResponse.json({error:"Unauthorized"},{status:401});
  if(!isSameOriginMutation(req))return NextResponse.json({error:"Invalid origin"},{status:403});
