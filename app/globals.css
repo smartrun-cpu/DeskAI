@@ -234,3 +234,7 @@ html[data-theme="light"] .panel :where(.scenario-b,[data-scenario=b]){background
   html[data-theme="system"] .panel input[type=file]{background:#fff;color:#1d2935;border-color:#c7d2dc}
   html[data-theme="system"] .panel input[type=file]::file-selector-button{background:#edf2f6;color:#263441;border-color:#c7d2dc}
 }
+
+/* The Top-Down frame cards are siblings in the responsive workspace grid. */
+.topdown-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;min-width:0;max-width:100%}
+@media(max-width:700px){.topdown-grid{grid-template-columns:minmax(0,1fr)}}
