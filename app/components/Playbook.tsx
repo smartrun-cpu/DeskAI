@@ -4,6 +4,7 @@ import { t } from "@/lib/i18n";
 import { useEffect, useMemo, useState } from "react";
 import { BookOpen, CheckCircle2, ChevronDown, Circle, ClipboardCheck, RotateCcw, Search, ShieldCheck, SlidersHorizontal } from "lucide-react";
 import ModuleBlockCustomizer, {useModuleBlocks, ModuleBlock} from "./ModuleBlockCustomizer";
+import LearningMaterialsTools from "./LearningMaterialsTools";
 
 type Lesson = {
   id: string;
@@ -175,6 +176,7 @@ export default function Playbook() {
       <div className="checklist-items">{checklist.map((item, index) => <label key={item} className={checks[index] ? "checklist-item checked" : "checklist-item"}><input type="checkbox" checked={checks[index]} onChange={() => setChecks((current) => current.map((value, i) => i === index ? !value : value))}/><span>{item}</span></label>)}</div>
       <div className="checklist-bottom"><span>Состояние чек-листа сохраняется в этом браузере.</span><button className="text-button" onClick={() => setChecks(checklist.map(() => false))}><RotateCcw size={13}/> Сбросить</button></div>
     </section>}
+    <LearningMaterialsTools moduleKey="playbook" title="ICT / CRT Playbook" />
     <p className="journal-footnote">Термины ICT и CRT используются разными авторами не всегда одинаково. Для объективного исследования заранее зафиксируй правила разметки и проверяй их на большой выборке исторических данных.</p>
     {showCustomizer&&<ModuleBlockCustomizer moduleKey="playbook" title="Настроить ICT / CRT Playbook" defaults={moduleDefaults} onClose={()=>setShowCustomizer(false)}/>}
   </>;

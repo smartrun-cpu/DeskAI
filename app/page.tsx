@@ -12,6 +12,8 @@ import WorkspaceCustomizer from "./components/WorkspaceCustomizer";
 import MSNR from "./components/MSNR";
 import SettingsDashboard from "./components/SettingsDashboard";
 import ProviderDataHub from "./components/ProviderDataHub";
+import MarketMetricsManager from "./components/MarketMetricsManager";
+import BlockAIAnalysis from "./components/BlockAIAnalysis";
 import ModuleBlockCustomizer,{useModuleBlocks,ModuleBlock} from "./components/ModuleBlockCustomizer";
 import { mergeWorkspaceConfig } from "@/lib/workspace-config";
 import { t } from "@/lib/i18n";
@@ -82,9 +84,7 @@ function Overview({config}:{config:ReturnType<typeof mergeWorkspaceConfig>}) {
     <div className="page-heading"><div><div className="eyebrow">WORKSPACE</div><h1>Обзор рынка</h1><p>Единое пространство для анализа и наблюдений.</p></div><button className="secondary" onClick={()=>setShowCustomizer(true)}><SlidersHorizontal size={16}/> Настроить обзор</button></div>
     <div className="notice"><ShieldCheck size={18}/><div><b>Демонстрационный режим</b><span>Показатели ниже тестовые. Реальные котировки появятся после настройки поставщика данных.</span></div></div>
     <div className="overview-layout">
-      {visible("marketStats")&&<div className="overview-block" style={{order:order("marketStats")}}><div className="section-title"><h2>{label("marketStats","Рыночные показатели")}</h2><button className="icon-btn" title="Настроить этот блок" onClick={()=>setShowCustomizer(true)}><SlidersHorizontal size={14}/></button></div><div className="stats-grid">
-        {marketSymbols.map(symbol=><Stat key={symbol} label={symbol} value="—" change="Источник не подключён"/>)}
-      </div></div>}
+      {visible("marketStats")&&<MarketMetricsManager />}
       {visible("chart")&&<section className="panel overview-block" style={{order:order("chart")}}>
         <div className="panel-head"><div><h2>{label("chart","Market workspace")}</h2><p>График и рабочие инструменты</p></div><div className="settings-actions"><button className="icon-btn" title="Настроить этот блок" onClick={()=>setShowCustomizer(true)}><SlidersHorizontal size={14}/></button><button className="tag-btn">TradingView <ExternalLink size={13}/></button></div></div>
         <div className="chart-placeholder"><div className="chart-watermark"><CandlestickChart size={32}/><b>График будет подключён здесь</b><span>TradingView Widget или собственный Datafeed</span></div><div className="chart-grid-lines"><i/><i/><i/><i/></div></div>
@@ -99,6 +99,7 @@ function Overview({config}:{config:ReturnType<typeof mergeWorkspaceConfig>}) {
       {visible("observations")&&<section className="panel overview-block" style={{order:order("observations")}}><div className="panel-head"><div><h2>{label("observations","Последние наблюдения")}</h2><p>Ваш журнал рынка</p></div><div className="settings-actions"><button className="icon-btn" title="Настроить этот блок" onClick={()=>setShowCustomizer(true)}><SlidersHorizontal size={14}/></button><BookOpen size={17} className="muted"/></div></div><div className="empty-state"><BookOpen size={25}/><b>Записей пока нет</b><span>Сохраняйте сценарии и результаты анализа в журнал.</span></div></section>}
       {config.overviewBlocks.filter(x=>x.visible&&!["marketStats","chart","connections","aiAnalysis","observations"].includes(x.id)).map(block=><section className="panel overview-block" key={block.id} style={{order:block.order}}><div className="panel-head"><h2>{block.label}</h2><button className="icon-btn" title="Настроить этот блок" onClick={()=>setShowCustomizer(true)}><SlidersHorizontal size={14}/></button></div><div className="empty-state"><b>Пользовательский блок</b><span>Этот блок добавлен в настройках рабочего пространства.</span></div></section>)}
     </div>
+    <BlockAIAnalysis moduleKey="overview" title="AI-анализ Обзора рынка" context={JSON.stringify({selectedInstrument:instrument,marketCards:marketSymbols,quotes:"Не подключено"})} />
     {showCustomizer&&<WorkspaceCustomizer scope="overview" onClose={()=>setShowCustomizer(false)}/>}
   </>;
 }

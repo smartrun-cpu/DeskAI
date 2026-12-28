@@ -4,6 +4,7 @@ import { t } from "@/lib/i18n";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { Download, Plus, Search, Trash2, SlidersHorizontal } from "lucide-react";
 import WorkspaceCustomizer from "./WorkspaceCustomizer";
+import BlockAIAnalysis from "./BlockAIAnalysis";
 import { DEFAULT_WORKSPACE_CONFIG, mergeWorkspaceConfig, WorkspaceConfig, ConfigItem } from "@/lib/workspace-config";
 import { siteToday, formatSiteDate } from "@/lib/site-format";
 
@@ -211,6 +212,7 @@ export default function EdgeDatabase() {
           {Object.entries(item.customFields||{}).filter(([id])=>config.edgeFields.some(field=>field.id===id&&field.visible)).map(([id,value])=><p key={id}><b>{config.edgeFields.find(field=>field.id===id)?.label||id}:</b> {String(value)}</p>)}
         </article>)}</div>}
     </section>
+    <BlockAIAnalysis moduleKey="edge" title="AI-анализ Edge Database" context={JSON.stringify({observations:items})} />
     <p className="journal-footnote">Скрытые поля остаются в старых записях. Настройки и пользовательские значения синхронизируются через Supabase.</p>
     {showCustomizer&&<WorkspaceCustomizer scope="edge" onClose={()=>setShowCustomizer(false)}/>}
   </>;
